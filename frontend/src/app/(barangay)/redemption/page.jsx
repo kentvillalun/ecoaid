@@ -157,7 +157,7 @@ export default function RedemptionProgramPage() {
                       {p.isActive ? "Active" : "Inactive"}
                     </span>
                   </div>
-                  <div className="grid md:grid-cols-2 gap-y-2 grid-cols-3 ">
+                  <div className={`grid gap-y-2 grid-cols-3 ${data?.programs?.length === 1 ? "md:grid-cols-4" : "md:grid-cols-2"}`}>
                     <LabelValue
                       name="Budget"
                       value={formatCurrency(p.allotedBudget)}
@@ -168,7 +168,7 @@ export default function RedemptionProgramPage() {
                       value={p.isCashMode ? "Cash" : "Points"}
                     />
                     <LabelValue
-                      className="text-nowrap md:col-span-2"
+                      className={`text-nowrap ${data?.program?.length !== 1 && "md:col-span-2"}`}
                       name="Redemption Type"
                       value={p.allowDuplicates ? "Continuous" : "One-time"}
                     />

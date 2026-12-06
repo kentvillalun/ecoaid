@@ -11,7 +11,7 @@ const secret = new TextEncoder().encode(process.env.JWT_SECRET);
 async function getResidentPayload(token) {
   if (!token) return null;
 
-  try {
+  try { 
     const { payload } = await jwtVerify(token.value, secret, {
       algorithms: ["HS256"],
     });
@@ -20,7 +20,7 @@ async function getResidentPayload(token) {
 
     return payload;
   } catch (error) {
-    return null;
+    return null; 
   }
 }
 
