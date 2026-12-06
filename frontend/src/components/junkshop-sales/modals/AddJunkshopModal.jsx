@@ -3,10 +3,13 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Modal } from "@/components/ui/Modal";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { BuildingStorefrontIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { useFetch } from "@/hooks/useFetch";
 import { toast } from "sonner";
 import { useMutation } from "@/hooks/useMutation";
+
+const UNIT_LABELS = { KG: "kg", GRAMS: "gram", LBS: "lbs", PIECE: "pcs" };
 
 export function AddJunkshopModal({
   isOpen,
@@ -23,7 +26,8 @@ export function AddJunkshopModal({
   const [nameError, setNameError] = useState(null);
   const [priceItemError, setPriceItemError] = useState(null);
   const { data: materialData } = useFetch({ url: `/api/material/barangay` });
-  const { makeRequest } = useMutation();
+  const [isConfirming, setIsConfirming] = useState(false);
+  const { makeRequest, errorMessageRef, isLoading } = useMutation();
 
   const addPriceItem = () =>
     setPriceItems((prev) => [
@@ -49,6 +53,7 @@ export function AddJunkshopModal({
     setPriceItems([{ materialId: "", price: "", unit: "KG" }]);
     setNameError(null);
     setPriceItemError(null);
+    setIsConfirming(false);
     setIsModalOpen(false);
   };
 
@@ -56,7 +61,8 @@ export function AddJunkshopModal({
   const trimmedDescription = (description ?? "").trim();
   const trimmedLocation = (location ?? "").trim();
 
-  const handleSubmit = async () => {
+  // checks the form, then asks for a confirmation before anything is saved
+  const handleSubmit = () => {
     let hasError = false;
 
     if (!trimmedName) {
@@ -83,6 +89,11 @@ export function AddJunkshopModal({
 
     if (hasError) return;
 
+    setIsConfirming(true);
+  };
+
+  const handleAdd = async () => {
+    if (isLoading) return;
     toast.loading("Junkshop registration on process");
 
     const success = await makeRequest({
@@ -105,11 +116,12 @@ export function AddJunkshopModal({
       handleRefetchCount();
     } else {
       toast.dismiss();
-      toast.error("Junkshop registration failed");
+      setIsConfirming(false);
+      toast.error(errorMessageRef.current ?? "Junkshop registration failed");
     }
   };
 
-  return createPortal(
+  const main = createPortal(
     <Modal
       isOpen={isOpen}
       onClose={() => {
@@ -118,7 +130,7 @@ export function AddJunkshopModal({
       icon={<BuildingStorefrontIcon className="w-6 stroke-accent" />}
       title="Add Junkshop"
       subtitle="Register a new junkshop partner and its price listing"
-      confirmLabel="Add Junkshop"
+      confirmLabel="Review"
       confirmClassName="gradient-button"
       onConfirm={() => handleSubmit()}
     >
@@ -265,5 +277,68 @@ export function AddJunkshopModal({
       </div>
     </Modal>,
     document.body,
+  );
+
+  const materialName = (id) =>
+    materialData?.materials?.find((m) => m.id === id)?.name ?? "Material";
+
+  const summary =
+    isConfirming &&
+    createPortal(
+      <ConfirmModal
+        isOpen={true}
+        title={"Add this junkshop?"}
+        subtitle={"Check the details before adding"}
+        confirmLabel={"Add Junkshop"}
+        cancelLabel={"Go Back"}
+        isLoading={isLoading}
+        onClose={() => !isLoading && setIsConfirming(false)}
+        onConfirm={handleAdd}
+      >
+        <div className="p-6 flex flex-col gap-3 text-sm">
+          <div className="flex flex-row justify-between gap-4">
+            <span className="text-gray-500">Junkshop</span>
+            <span className="font-semibold text-text-primary text-right">
+              {trimmedName}
+            </span>
+          </div>
+          {trimmedLocation && (
+            <div className="flex flex-row justify-between gap-4">
+              <span className="text-gray-500">Location</span>
+              <span className="text-text-primary text-right">
+                {trimmedLocation}
+              </span>
+            </div>
+          )}
+          <div className="flex flex-col gap-1 pt-2 border-t border-gray-100">
+            <span className="text-gray-500">Price list</span>
+            {priceItems.map((item, index) => (
+              <div
+                key={`${item.materialId}-${index}`}
+                className="flex flex-row justify-between gap-4"
+              >
+                <span className="text-text-primary">
+                  {materialName(item.materialId)}
+                </span>
+                <span className="text-text-primary tabular-nums">
+                  ₱{parseFloat(item.price)}/{UNIT_LABELS[item.unit]}
+                </span>
+              </div>
+            ))}
+          </div>
+          <p className="text-xs text-gray-500 pt-2 border-t border-gray-100">
+            You can edit the details and prices later. Sales already recorded
+            keep the price they were sold at.
+          </p>
+        </div>
+      </ConfirmModal>,
+      document.body,
+    );
+
+  return (
+    <>
+      {main}
+      {summary}
+    </>
   );
 }

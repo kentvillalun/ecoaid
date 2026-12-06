@@ -3,10 +3,13 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Modal } from "@/components/ui/Modal";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { CubeIcon } from "@heroicons/react/24/outline";
 import { useFetch } from "@/hooks/useFetch";
 import { toast } from "sonner";
 import { useMutation } from "@/hooks/useMutation";
+
+const UNIT_LABELS = { KG: "kg", LBS: "lbs", GRAMS: "gram", PIECE: "pcs" };
 
 export function AddMaterialModal({
   isOpen,
@@ -21,7 +24,8 @@ export function AddMaterialModal({
   const [categoryError, setCategoryError] = useState(null);
   const [nameError, setNameError] = useState(null);
   const [unitError, setUnitError] = useState(null);
-  const { makeRequest } = useMutation();
+  const [isConfirming, setIsConfirming] = useState(false);
+  const { makeRequest, errorMessageRef, isLoading } = useMutation();
 
   if (!isOpen) return null;
 
@@ -32,12 +36,16 @@ export function AddMaterialModal({
     setCategoryError(null);
     setNameError(null);
     setUnitError(null);
+    setIsConfirming(false);
     setIsModalOpen(false);
   };
 
   const trimmedName = name.trim();
 
-  const handleSubmit = async () => {
+  const categoryName = data?.categories?.find((c) => c.id === category)?.name;
+
+  // checks the form, then asks for a confirmation before anything is saved
+  const handleSubmit = () => {
     let hasError = false;
 
     if (!category || category === "") {
@@ -63,6 +71,11 @@ export function AddMaterialModal({
 
     if (hasError) return;
 
+    setIsConfirming(true);
+  };
+
+  const handleAdd = async () => {
+    if (isLoading) return;
     toast.loading("Adding material");
 
     const success = await makeRequest({
@@ -81,11 +94,14 @@ export function AddMaterialModal({
       handleMaterialRefetchCount();
     } else {
       toast.dismiss();
-      toast.error("Adding material failed. Please try again.");
+      setIsConfirming(false);
+      toast.error(
+        errorMessageRef.current ?? "Adding material failed. Please try again.",
+      );
     }
   };
 
-  return createPortal(
+  const main = createPortal(
     <Modal
       isOpen={isOpen}
       onClose={() => {
@@ -94,7 +110,7 @@ export function AddMaterialModal({
       icon={<CubeIcon className="w-6 stroke-accent" />}
       title="Add Material"
       subtitle="Register a new recyclable material for your barangay"
-      confirmLabel="Add Material"
+      confirmLabel="Review"
       confirmClassName="gradient-button"
       onConfirm={() => handleSubmit()}
     >
@@ -179,5 +195,52 @@ export function AddMaterialModal({
       </div>
     </Modal>,
     document.body,
+  );
+
+  const summary =
+    isConfirming &&
+    createPortal(
+      <ConfirmModal
+        isOpen={true}
+        title={"Add this material?"}
+        subtitle={"Check the details before adding"}
+        confirmLabel={"Add Material"}
+        cancelLabel={"Go Back"}
+        isLoading={isLoading}
+        onClose={() => !isLoading && setIsConfirming(false)}
+        onConfirm={handleAdd}
+      >
+        <div className="p-6 flex flex-col gap-3 text-sm">
+          <div className="flex flex-row justify-between gap-4">
+            <span className="text-gray-500">Material</span>
+            <span className="font-semibold text-text-primary text-right">
+              {trimmedName}
+            </span>
+          </div>
+          <div className="flex flex-row justify-between gap-4">
+            <span className="text-gray-500">Category</span>
+            <span className="text-text-primary text-right">{categoryName}</span>
+          </div>
+          <div className="flex flex-row justify-between gap-4">
+            <span className="text-gray-500">Unit</span>
+            <span className="text-text-primary text-right">
+              {UNIT_LABELS[unit]}
+            </span>
+          </div>
+          <p className="text-xs text-gray-500 pt-2 border-t border-gray-100">
+            The name and unit can't be edited later, because saved records
+            depend on them. If something is wrong, retire the material and add
+            it again. A material with no records can also be deleted.
+          </p>
+        </div>
+      </ConfirmModal>,
+      document.body,
+    );
+
+  return (
+    <>
+      {main}
+      {summary}
+    </>
   );
 }

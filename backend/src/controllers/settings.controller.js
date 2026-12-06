@@ -101,29 +101,185 @@ const addMaterial = async (req, res) => {
   }
 };
 
-const updateMaterialUnit = async (req, res) => {
+// The materials page needs more than the pickers do: whether a material can
+// still be deleted (nothing was ever recorded against it), where it is still
+// listed, and, with includeRetired, the retired ones too.
+const getMaterialsForSettings = async (req, res) => {
   try {
     const { barangayId } = req.user;
-    const { id } = req.params;
-    const { defaultUnit } = req.body ?? {};
+    const includeRetired = req.query.includeRetired === "true";
 
-    if (!["KG", "GRAMS", "LBS", "PIECE"].includes(defaultUnit)) {
-      return res.status(400).json({ error: "Invalid unit" });
-    }
+    const where = { barangayId };
+    if (!includeRetired) where.isActive = true;
 
-    const result = await prisma.material.updateMany({
-      where: { id, barangayId },
-      data: { defaultUnit },
+    const materials = await prisma.material.findMany({
+      where,
+      select: {
+        id: true,
+        name: true,
+        defaultUnit: true,
+        isActive: true,
+        category: { select: { name: true } },
+        programMaterial: {
+          select: { program: { select: { isActive: true } } },
+        },
+        _count: {
+          select: {
+            pickupRequest: true,
+            collectionItem: true,
+            programMaterial: true,
+            manualIntakeItems: true,
+            stockTransactionLog: true,
+            junkshopPriceItems: true,
+            junkshopSaleItems: true,
+          },
+        },
+      },
+      orderBy: { name: "asc" },
     });
 
-    if (result.count === 0) {
-      return res.status(404).json({ error: "Material not found" });
-    }
+    const result = materials.map((m) => {
+      const { _count: usage } = m;
 
-    return res.status(200).json({ message: "Material unit updated" });
+      return {
+        id: m.id,
+        name: m.name,
+        defaultUnit: m.defaultUnit,
+        isActive: m.isActive,
+        category: m.category,
+        // price list rows are not history, so they do not stop a delete
+        canDelete:
+          usage.pickupRequest === 0 &&
+          usage.collectionItem === 0 &&
+          usage.programMaterial === 0 &&
+          usage.manualIntakeItems === 0 &&
+          usage.stockTransactionLog === 0 &&
+          usage.junkshopSaleItems === 0,
+        activePrograms: m.programMaterial.filter((pm) => pm.program.isActive)
+          .length,
+        priceLists: usage.junkshopPriceItems,
+      };
+    });
+
+    return res
+      .status(200)
+      .json({ message: "Fetch materials successful", materials: result });
   } catch (error) {
     return res.status(500).json({ error: error.message });
   }
 };
 
-export { getTheme, updateTheme, addMaterial, updateMaterialUnit };
+// A unit is the source of truth for every record saved with a material, so it
+// is never edited. A wrong material is retired and added again. Retiring hides
+// it from every picker and keeps its history. The name is freed so the
+// corrected material can be added with the same name.
+const retireMaterial = async (req, res) => {
+  try {
+    const { barangayId } = req.user;
+    const { id } = req.params;
+
+    const material = await prisma.material.findUnique({
+      where: { id, barangayId },
+      select: { id: true, name: true, isActive: true },
+    });
+
+    if (!material) {
+      return res.status(404).json({ error: "Material not found" });
+    }
+
+    if (!material.isActive) {
+      return res.status(409).json({ error: "Material is already retired" });
+    }
+
+    const stock = await prisma.stockTransactionLog.groupBy({
+      where: { barangayId, materialId: id },
+      by: ["transactionType"],
+      _sum: { quantity: true },
+    });
+
+    const inQty =
+      stock.find((s) => s.transactionType === "IN")?._sum?.quantity ?? 0;
+    const outQty =
+      stock.find((s) => s.transactionType === "OUT")?._sum?.quantity ?? 0;
+
+    if (inQty - outQty > 0.0001) {
+      return res.status(422).json({
+        error:
+          "This material still has stock. Sell it or stock it out first, then retire it.",
+      });
+    }
+
+    const baseName = `${material.name} (retired)`;
+    let retiredName = baseName;
+    let number = 2;
+
+    while (
+      await prisma.material.findFirst({
+        where: { barangayId, name: retiredName },
+        select: { id: true },
+      })
+    ) {
+      retiredName = `${baseName} ${number}`;
+      number += 1;
+    }
+
+    await prisma.material.update({
+      where: { id, barangayId },
+      data: { isActive: false, name: retiredName },
+    });
+
+    return res.status(200).json({ message: "Material retired" });
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+};
+
+// Only a material nothing was ever recorded against can be deleted. Its price
+// list rows go with it, they are not history.
+const deleteMaterial = async (req, res) => {
+  try {
+    const { barangayId } = req.user;
+    const { id } = req.params;
+
+    const material = await prisma.material.findUnique({
+      where: { id, barangayId },
+      select: {
+        id: true,
+        _count: {
+          select: {
+            pickupRequest: true,
+            collectionItem: true,
+            programMaterial: true,
+            manualIntakeItems: true,
+            stockTransactionLog: true,
+            junkshopSaleItems: true,
+          },
+        },
+      },
+    });
+
+    if (!material) {
+      return res.status(404).json({ error: "Material not found" });
+    }
+
+    const isUsed = Object.values(material._count).some((count) => count > 0);
+
+    if (isUsed) {
+      return res.status(422).json({
+        error:
+          "This material already has records, so it can't be deleted. Retire it instead.",
+      });
+    }
+
+    await prisma.$transaction(async (tx) => {
+      await tx.junkshopPriceItem.deleteMany({ where: { materialId: id } });
+      await tx.material.delete({ where: { id, barangayId } });
+    });
+
+    return res.status(200).json({ message: "Material deleted" });
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+};
+
+export { getTheme, updateTheme, addMaterial, getMaterialsForSettings, retireMaterial, deleteMaterial };

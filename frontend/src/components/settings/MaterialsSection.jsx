@@ -5,7 +5,8 @@ import { useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { CubeIcon } from "@heroicons/react/24/outline";
 import { AddMaterialModal } from "@/components/settings/modals/AddMaterialModal";
-import { EditMaterialModal } from "@/components/settings/modals/EditMaterialModal";
+import { RetireMaterialModal } from "@/components/settings/modals/RetireMaterialModal";
+import { DeleteMaterialModal } from "@/components/settings/modals/DeleteMaterialModal";
 import { useFetch } from "@/hooks/useFetch";
 import { Empty } from "@/components/ui/Empty";
 import { MaterialTag } from "../ui/MaterialTag";
@@ -17,7 +18,9 @@ const MATERIALS_TABLE_HEADERS = ["Category", "Material Name", "Unit", "Action"];
 
 export const MaterialsSection = () => {
   const [isAddMaterialModalOpen, setIsAddMaterialModalOpen] = useState(false);
-  const [editingMaterial, setEditingMaterial] = useState(null);
+  const [retiringMaterial, setRetiringMaterial] = useState(null);
+  const [deletingMaterial, setDeletingMaterial] = useState(null);
+  const [showRetired, setShowRetired] = useState(false);
 
   // Materials section
   const [materialRefetchCount, setMaterialRefetchCount] = useState(0);
@@ -26,7 +29,7 @@ export const MaterialsSection = () => {
     isLoading: isMaterialsLoading,
     isError: isMaterialsError,
   } = useFetch({
-    url: "/api/material/barangay",
+    url: `/api/settings/materials?includeRetired=${showRetired}`,
     refetchCount: materialRefetchCount,
   });
   const handleMaterialRefetchCount = () =>
@@ -54,6 +57,24 @@ export const MaterialsSection = () => {
         onAction={() => setIsAddMaterialModalOpen(true)}
       />
 
+      <div className="flex flex-row items-center gap-3">
+        <button
+          className={`flex items-start ${
+            showRetired
+              ? "justify-end bg-green-500/70"
+              : "justify-start bg-[#EFEFEF]"
+          } min-w-12 p-1 rounded-full shadow-inner duration-200 transition-all ease-out cursor-pointer`}
+          role="switch"
+          type="button"
+          aria-checked={showRetired}
+          aria-label="Show retired materials"
+          onClick={() => setShowRetired(!showRetired)}
+        >
+          <span className="h-5 w-5 shadow rounded-full bg-white"></span>
+        </button>
+        <span className="text-sm text-gray-600">Show retired materials</span>
+      </div>
+
       {/* Desktop table */}
       <Card
         className={`hidden md:flex md:flex-col px-8 md:gap-3 md:items-start shadow-none! new-border`}
@@ -65,7 +86,7 @@ export const MaterialsSection = () => {
                 {MATERIALS_TABLE_HEADERS.map((h) => (
                   <th
                     key={h}
-                    className="font-medium text-start p-4 text-nowrap"
+                    className={`font-medium p-4 text-nowrap ${h === "Action" ? "text-right" : "text-start"}`}
                   >
                     {h}
                   </th>
@@ -104,7 +125,7 @@ export const MaterialsSection = () => {
                   materialsInCategory?.map((material) => (
                     <tr
                       key={material.id}
-                      className="hover:bg-bg transition-all duration-150"
+                      className={`hover:bg-bg transition-all duration-150 ${material.isActive ? "" : "opacity-60"}`}
                     >
                       <td className="p-4 text-nowrap">
                         <MaterialTag type={categoryName} />
@@ -122,12 +143,30 @@ export const MaterialsSection = () => {
                           : material.defaultUnit}
                       </td>
                       <td className="p-4">
-                        <button
-                          className="text-accent hover:underline"
-                          onClick={() => setEditingMaterial(material)}
-                        >
-                          Edit
-                        </button>
+                        {material.isActive ? (
+                          <div className="flex flex-row items-center justify-end gap-2">
+                            <button
+                              type="button"
+                              className="px-3 py-1.5 text-xs font-medium rounded-lg text-amber-700 hover:bg-amber-50 cursor-pointer"
+                              onClick={() => setRetiringMaterial(material)}
+                            >
+                              Retire
+                            </button>
+                            {material.canDelete && (
+                              <button
+                                type="button"
+                                className="px-3 py-1.5 text-xs font-medium rounded-lg text-red-600 hover:bg-red-50 cursor-pointer"
+                                onClick={() => setDeletingMaterial(material)}
+                              >
+                                Delete
+                              </button>
+                            )}
+                          </div>
+                        ) : (
+                          <p className="text-xs text-gray-500 text-right">
+                            Retired
+                          </p>
+                        )}
                       </td>
                     </tr>
                   )),
@@ -179,7 +218,7 @@ export const MaterialsSection = () => {
                 {materialsByCategory?.map((material) => (
                   <Card
                     key={material.id}
-                    className="flex flex-row items-center justify-between shadow-none! new-border"
+                    className={`flex flex-row items-center justify-between shadow-none! new-border ${material.isActive ? "" : "opacity-60"}`}
                   >
                     <MaterialTag
                       materialName={material.name}
@@ -193,12 +232,28 @@ export const MaterialsSection = () => {
                           ? "pcs"
                           : material.defaultUnit}
                       </p>
-                      <button
-                        className="text-xs text-accent font-medium new-border px-3 py-1.5 rounded-xl"
-                        onClick={() => setEditingMaterial(material)}
-                      >
-                        Edit
-                      </button>
+                      {material.isActive ? (
+                        <>
+                          <button
+                            type="button"
+                            className="px-3 py-1.5 text-xs font-medium rounded-lg border border-amber-200 text-amber-700 hover:bg-amber-50 cursor-pointer"
+                            onClick={() => setRetiringMaterial(material)}
+                          >
+                            Retire
+                          </button>
+                          {material.canDelete && (
+                            <button
+                              type="button"
+                              className="px-3 py-1.5 text-xs font-medium rounded-lg border border-red-200 text-red-600 hover:bg-red-50 cursor-pointer"
+                              onClick={() => setDeletingMaterial(material)}
+                            >
+                              Delete
+                            </button>
+                          )}
+                        </>
+                      ) : (
+                        <p className="text-xs text-gray-500">Retired</p>
+                      )}
                     </div>
                   </Card>
                 ))}
@@ -213,11 +268,17 @@ export const MaterialsSection = () => {
         setIsModalOpen={setIsAddMaterialModalOpen}
         handleMaterialRefetchCount={handleMaterialRefetchCount}
       />
-      {editingMaterial && (
-        <EditMaterialModal
-          key={editingMaterial.id}
-          material={editingMaterial}
-          onClose={() => setEditingMaterial(null)}
+      {retiringMaterial && (
+        <RetireMaterialModal
+          material={retiringMaterial}
+          onClose={() => setRetiringMaterial(null)}
+          handleMaterialRefetchCount={handleMaterialRefetchCount}
+        />
+      )}
+      {deletingMaterial && (
+        <DeleteMaterialModal
+          material={deletingMaterial}
+          onClose={() => setDeletingMaterial(null)}
           handleMaterialRefetchCount={handleMaterialRefetchCount}
         />
       )}

@@ -199,3 +199,14 @@ Sales and expenses are money records, so they are never edited or deleted. A mis
 - **Post Announcement** shows a preview of the card exactly as residents see it, and says it reaches every verified resident right away. Posting only happens on Publish.
 - **Delete Announcement** asks for confirmation first, naming the announcement. A deleted announcement can't be brought back.
 - Announcements still can't be edited after posting. Editing is a later idea, not built.
+
+## 25. Settings: Materials and Junkshops
+
+- **A material's name and unit are never edited.** Saved records (intakes, stock, programs, sales) depend on the unit, and nothing is converted if it changes. To fix a wrong material, retire it and add the right one.
+- **Add Material** shows a summary first (name, category, unit) and says it can't be edited later.
+- **Retire** (Captain, Secretary): the material disappears from every picker (record materials, programs, resident capture, junkshop price lists) and all its history stays. It is renamed to "Name (retired)" (with a number if that is taken) so the same name can be added again with the correct unit. It can't be undone. A material that still has stock can't be retired, sell it or stock it out first. Programs and junkshop price lists that already include it keep it until updated, and the confirm says how many.
+- **Delete:** only a material nothing was ever recorded against (no requests, intakes, stock, programs or sales). Its junkshop price list rows are removed with it. The Delete button only shows when this is true, and the server refuses it otherwise.
+- The Materials list has a **Show retired materials** toggle. Retired materials appear dimmed with no actions. There is no un-retire.
+- **Add Junkshop** shows a summary (name, location, price list) before saving.
+- **Edit Junkshop** saves directly when only name, description or location changed. If availability or any price changed, a summary lists each change (old to new) first. Past sales keep the price they were sold at. An unavailable junkshop is not offered when recording a sale.
+- Appearance (theme) has no confirmation, it is a preview and easy to change back.

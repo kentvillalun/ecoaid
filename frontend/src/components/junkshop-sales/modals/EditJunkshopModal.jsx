@@ -3,11 +3,14 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Modal } from "@/components/ui/Modal";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { Spinner } from "@/components/ui/Spinner";
 import { BuildingStorefrontIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { useFetch } from "@/hooks/useFetch";
 import { useMutation } from "@/hooks/useMutation";
 import { toast } from "sonner";
+
+const UNIT_LABELS = { KG: "kg", GRAMS: "gram", LBS: "lbs", PIECE: "pcs" };
 
 export function EditJunkshopModal({ junkshopId, onClose, handleRefetchCount }) {
   const { data, isError } = useFetch({
@@ -73,7 +76,8 @@ function EditJunkshopForm({
   );
   const [nameError, setNameError] = useState(null);
   const [priceItemError, setPriceItemError] = useState(null);
-  const { makeRequest, errorMessageRef } = useMutation();
+  const [isConfirming, setIsConfirming] = useState(false);
+  const { makeRequest, errorMessageRef, isLoading } = useMutation();
 
   const addPriceItem = () =>
     setPriceItems((prev) => [
@@ -94,7 +98,39 @@ function EditJunkshopForm({
   const trimmedDescription = (description ?? "").trim();
   const trimmedLocation = (location ?? "").trim();
 
-  const handleSubmit = async () => {
+  // what the staff are about to change that matters: availability and prices.
+  // Name, description and location edits save without a summary.
+  const materialNames = Object.fromEntries([
+    ...materials.map((m) => [m.id, m.name]),
+    ...junkshop.priceItems.map((item) => [item.material.id, item.material.name]),
+  ]);
+  const savedPrices = Object.fromEntries(
+    junkshop.priceItems.map((item) => [item.material.id, item]),
+  );
+  const priceChanges = [];
+  priceItems.forEach((row) => {
+    const saved = savedPrices[row.materialId];
+    const price = parseFloat(row.price);
+    if (!saved) {
+      priceChanges.push({ id: row.materialId, kind: "added", to: row });
+    } else if (price !== Number(saved.price) || row.unit !== saved.unit) {
+      priceChanges.push({
+        id: row.materialId,
+        kind: "changed",
+        from: saved,
+        to: row,
+      });
+    }
+  });
+  junkshop.priceItems.forEach((item) => {
+    if (!priceItems.some((row) => row.materialId === item.material.id)) {
+      priceChanges.push({ id: item.material.id, kind: "removed", from: item });
+    }
+  });
+  const availabilityChanged = isAvailable !== junkshop.isAvailable;
+  const needsConfirm = availabilityChanged || priceChanges.length > 0;
+
+  const handleSubmit = () => {
     let hasError = false;
 
     if (!trimmedName) {
@@ -120,6 +156,16 @@ function EditJunkshopForm({
 
     if (hasError) return;
 
+    if (needsConfirm) {
+      setIsConfirming(true);
+      return;
+    }
+
+    handleSave();
+  };
+
+  const handleSave = async () => {
+    if (isLoading) return;
     toast.loading("Saving junkshop");
 
     const success = await makeRequest({
@@ -144,11 +190,12 @@ function EditJunkshopForm({
       onClose();
       handleRefetchCount();
     } else {
+      setIsConfirming(false);
       toast.error(errorMessageRef.current ?? "Updating junkshop failed");
     }
   };
 
-  return createPortal(
+  const main = createPortal(
     <Modal
       isOpen={true}
       onClose={onClose}
@@ -334,5 +381,77 @@ function EditJunkshopForm({
       </div>
     </Modal>,
     document.body,
+  );
+
+  const priceText = (item) => `₱${Number(item.price)}/${UNIT_LABELS[item.unit]}`;
+
+  const summary =
+    isConfirming &&
+    createPortal(
+      <ConfirmModal
+        isOpen={true}
+        title={"Save these changes?"}
+        subtitle={junkshop.name}
+        confirmLabel={"Save Changes"}
+        cancelLabel={"Go Back"}
+        isLoading={isLoading}
+        onClose={() => !isLoading && setIsConfirming(false)}
+        onConfirm={handleSave}
+      >
+        <div className="p-6 flex flex-col gap-3 text-sm">
+          {availabilityChanged && (
+            <div className="flex flex-col gap-1">
+              <div className="flex flex-row justify-between gap-4">
+                <span className="text-gray-500">Availability</span>
+                <span className="font-semibold text-text-primary">
+                  {junkshop.isAvailable ? "Available" : "Unavailable"} →{" "}
+                  {isAvailable ? "Available" : "Unavailable"}
+                </span>
+              </div>
+              {!isAvailable && (
+                <p className="text-xs text-amber-700">
+                  An unavailable junkshop is not offered when recording a sale.
+                </p>
+              )}
+            </div>
+          )}
+          {priceChanges.length > 0 && (
+            <div className="flex flex-col gap-1 pt-2 border-t border-gray-100 first:pt-0 first:border-t-0">
+              <span className="text-gray-500">Price list</span>
+              {priceChanges.map((change) => (
+                <div
+                  key={change.id}
+                  className="flex flex-row justify-between gap-4"
+                >
+                  <span className="text-text-primary">
+                    {materialNames[change.id] ?? "Material"}
+                  </span>
+                  <span className="text-text-primary tabular-nums text-right">
+                    {change.kind === "added" && `New ${priceText(change.to)}`}
+                    {change.kind === "removed" &&
+                      `${priceText(change.from)} → removed`}
+                    {change.kind === "changed" &&
+                      `${priceText(change.from)} → ${priceText(change.to)}`}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+          {priceChanges.length > 0 && (
+            <p className="text-xs text-gray-500 pt-2 border-t border-gray-100">
+              Sales already recorded keep the price they were sold at. The new
+              prices only apply to sales recorded from now on.
+            </p>
+          )}
+        </div>
+      </ConfirmModal>,
+      document.body,
+    );
+
+  return (
+    <>
+      {main}
+      {summary}
+    </>
   );
 }
