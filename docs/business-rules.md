@@ -189,3 +189,13 @@ Sales and expenses are money records, so they are never edited or deleted. A mis
 - Reports leave voided records out entirely. The history screens still show them.
 - **The fund balance (sales income minus expenses) can never go below zero.** The server refuses an expense bigger than the fund balance, and refuses to void a sale when part of its money was already spent (the fund would go negative). Voiding an expense is never blocked.
 - The Program Funds history has a **Voided** tab. Voided records show only under All and Voided, so the Income and Expenses tabs match the summary cards.
+
+## 24. Reward Items and Announcements (confirmations and corrections)
+
+- **Release Reward** shows a summary before releasing: the items and quantities, the points deducted, the resident's balance before and after, and (for one-time programs) who is registered as the beneficiary. Go Back keeps the form.
+- **Delete Release** was already guarded. Its modal is just narrower now.
+- **Edit reward item** (Captain, Secretary, Treasurer, SK): the program can't be changed. Name and category can. The quantity can't go below what was already released. The point cost is locked once any release exists, because a resident's earned and spent points are computed from the item's current cost.
+- **Delete reward item:** only when nothing was ever released. The Delete button is hidden otherwise and the server refuses it too.
+- **Post Announcement** shows a preview of the card exactly as residents see it, and says it reaches every verified resident right away. Posting only happens on Publish.
+- **Delete Announcement** asks for confirmation first, naming the announcement. A deleted announcement can't be brought back.
+- Announcements still can't be edited after posting. Editing is a later idea, not built.

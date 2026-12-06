@@ -28,12 +28,19 @@ export const AddRewardItemModal = ({
   setIsModalOpen,
   handleRewardItemsRefetchCount,
   handleSummaryRefetchCount,
+  // set when an existing item is being fixed. The page gives the modal a new
+  // key for each item, so these start filled in.
+  editingItem = null,
 }) => {
-  const [programId, setProgramId] = useState("");
-  const [name, setName] = useState("");
-  const [category, setCategory] = useState("");
-  const [quantity, setQuantity] = useState("");
-  const [pointCost, setPointCost] = useState("");
+  const [programId, setProgramId] = useState(editingItem?.programId ?? "");
+  const [name, setName] = useState(editingItem?.name ?? "");
+  const [category, setCategory] = useState(editingItem?.category ?? "");
+  const [quantity, setQuantity] = useState(
+    editingItem ? String(editingItem.quantity) : "",
+  );
+  const [pointCost, setPointCost] = useState(
+    editingItem ? String(editingItem.pointCost) : "",
+  );
   const [nameError, setNameError] = useState(null);
   const [quantityError, setQuantityError] = useState(null);
   const [pointCostError, setPointCostError] = useState(null);
@@ -41,7 +48,11 @@ export const AddRewardItemModal = ({
   const [categoryError, setCategoryError] = useState(null);
 
   const { data: programData } = useFetch({ url: "/api/redemption/programs" });
-  const { makeRequest } = useMutation();
+  const { makeRequest, errorMessageRef } = useMutation();
+
+  // once a resident received this item, its point cost is locked and the
+  // quantity can't go below what was released
+  const released = editingItem?.released ?? 0;
 
   const activePrograms = programData?.programs?.filter(
     (p) => p?.isActive === true,
@@ -90,6 +101,9 @@ export const AddRewardItemModal = ({
     if (quantity <= 0 || !Number.isInteger(quantityNumber)) {
       setQuantityError("Quantity must be a whole number greater than 0");
       hasError = true;
+    } else if (quantityNumber < released) {
+      setQuantityError(`Can't be lower than ${released}, already released`);
+      hasError = true;
     } else {
       setQuantityError(null);
     }
@@ -103,10 +117,11 @@ export const AddRewardItemModal = ({
 
     if (hasError) return;
 
-    toast.loading("Adding reward item");
+    toast.loading(editingItem ? "Saving changes" : "Adding reward item");
 
     const success = await makeRequest({
-      url: "/api/rewards",
+      url: editingItem ? `/api/rewards/${editingItem.id}` : "/api/rewards",
+      method: editingItem ? "PATCH" : "POST",
       body: {
         programId,
         name: trimmedName,
@@ -118,14 +133,21 @@ export const AddRewardItemModal = ({
 
     if (success) {
       toast.dismiss();
-      toast.success("Reward item successfully added");
+      toast.success(
+        editingItem ? "Reward item updated" : "Reward item successfully added",
+      );
       resetModal();
       setIsModalOpen(false);
       handleRewardItemsRefetchCount();
       handleSummaryRefetchCount();
     } else {
       toast.dismiss();
-      toast.error("Adding reward item failed. Please try again.");
+      toast.error(
+        errorMessageRef.current ??
+          (editingItem
+            ? "Saving changes failed. Please try again."
+            : "Adding reward item failed. Please try again."),
+      );
     }
   };
 
@@ -139,9 +161,13 @@ export const AddRewardItemModal = ({
         resetModal();
       }}
       icon={<GiftIcon className="w-6 stroke-accent" />}
-      title="Add Reward Item"
-      subtitle="Add a new reward item to stock"
-      confirmLabel="Add Item"
+      title={editingItem ? "Edit Reward Item" : "Add Reward Item"}
+      subtitle={
+        editingItem
+          ? "Fix the details of this reward item"
+          : "Add a new reward item to stock"
+      }
+      confirmLabel={editingItem ? "Save Changes" : "Add Item"}
       confirmClassName="gradient-button"
       onConfirm={onSubmit}
     >
@@ -150,26 +176,36 @@ export const AddRewardItemModal = ({
           <label htmlFor="programId" className="label">
             Program <span className="text-red-500">*</span>
           </label>
-          <div className="input">
-            <select
+          {editingItem ? (
+            <input
+              type="text"
               id="programId"
-              className="w-full outline-none"
-              value={programId}
-              onChange={(e) => {
-                setProgramId(e.target.value);
-                setProgramError(null);
-              }}
-            >
-              <option value="" disabled hidden>
-                Select program
-              </option>
-              {activePrograms?.map((p) => (
-                <option value={p.id} key={p.id}>
-                  {p.name}
+              className="input mb-0 disabled:bg-gray-100"
+              value={editingItem.programName}
+              disabled
+            />
+          ) : (
+            <div className="input">
+              <select
+                id="programId"
+                className="w-full outline-none"
+                value={programId}
+                onChange={(e) => {
+                  setProgramId(e.target.value);
+                  setProgramError(null);
+                }}
+              >
+                <option value="" disabled hidden>
+                  Select program
                 </option>
-              ))}
-            </select>
-          </div>
+                {activePrograms?.map((p) => (
+                  <option value={p.id} key={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           {programError && (
             <p className="text-xs text-red-500">{programError}</p>
           )}
@@ -234,7 +270,7 @@ export const AddRewardItemModal = ({
               id="quantity"
               className="input"
               placeholder="e.g. 50"
-              min={0}
+              min={released}
               value={quantity}
               onChange={(e) => {
                 setQuantity(e.target.value);
@@ -243,6 +279,11 @@ export const AddRewardItemModal = ({
             />
             {quantityError && (
               <p className="text-xs text-red-500">{quantityError}</p>
+            )}
+            {released > 0 && !quantityError && (
+              <p className="text-xs text-gray-500">
+                At least {released}, already released
+              </p>
             )}
           </div>
 
@@ -256,6 +297,7 @@ export const AddRewardItemModal = ({
               className="input"
               placeholder="e.g. 100"
               min={0}
+              disabled={released > 0}
               value={pointCost}
               onChange={(e) => {
                 setPointCost(e.target.value);
@@ -264,6 +306,11 @@ export const AddRewardItemModal = ({
             />
             {pointCostError && (
               <p className="text-xs text-red-500">{pointCostError}</p>
+            )}
+            {released > 0 && (
+              <p className="text-xs text-gray-500">
+                Locked, it was already released at this cost
+              </p>
             )}
           </div>
         </div>

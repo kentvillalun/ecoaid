@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Modal } from "@/components/ui/Modal";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { TruckIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { useFetch } from "@/hooks/useFetch";
 import { useMutation } from "@/hooks/useMutation";
@@ -45,7 +46,9 @@ export const ReleaseRewardModal = ({
   const { data: rewardItemsData, isLoading: isRewardItemsLoading } = useFetch({
     url: programId ? `/api/rewards?programId=${programId}` : null,
   });
-  const { makeRequest, errorMessageRef } = useMutation();
+  const { makeRequest, errorMessageRef, isLoading } = useMutation();
+  // true while the "Release this reward?" summary is open
+  const [isConfirming, setIsConfirming] = useState(false);
 
   const activePrograms =
     programsData?.programs?.filter((p) => p.isActive) ?? [];
@@ -121,6 +124,7 @@ export const ReleaseRewardModal = ({
     setItemsError(null);
     setBeneficiary(emptyBeneficiary);
     setBeneficiaryError(null);
+    setIsConfirming(false);
   };
 
   const removeRow = (index) => {
@@ -139,7 +143,7 @@ export const ReleaseRewardModal = ({
     return sum + item.pointCost * row.quantity;
   }, 0);
 
-  const onSubmit = async () => {
+  const onSubmit = () => {
     let hasError = false;
 
     if (!programId) {
@@ -210,6 +214,11 @@ export const ReleaseRewardModal = ({
 
     if (hasError) return;
 
+    setIsConfirming(true);
+  };
+
+  const handleRelease = async () => {
+    if (isLoading) return;
     toast.loading("Releasing reward");
 
     const success = await makeRequest({
@@ -236,12 +245,13 @@ export const ReleaseRewardModal = ({
     } else {
       toast.dismiss();
       toast.error(errorMessageRef.current ?? "Releasing reward failed");
+      setIsConfirming(false);
     }
   };
 
   if (!isOpen) return null;
 
-  return createPortal(
+  const main = createPortal(
     <Modal
       isOpen={isOpen}
       onClose={() => {
@@ -251,7 +261,7 @@ export const ReleaseRewardModal = ({
       icon={<TruckIcon className="w-6 stroke-accent" />}
       title="Release Reward"
       subtitle="Search for a resident and release reward items"
-      confirmLabel="Release Reward"
+      confirmLabel="Review"
       confirmClassName="gradient-button"
       onConfirm={onSubmit}
     >
@@ -516,5 +526,83 @@ export const ReleaseRewardModal = ({
       </div>
     </Modal>,
     document.body,
+  );
+
+  const format = (value) => (isCashMode ? formatCurrency(value) : `${value} pts`);
+  const programName = activePrograms.find((p) => p.id === programId)?.name;
+  const beneficiaryName = [
+    beneficiary.firstName,
+    beneficiary.middleName,
+    beneficiary.lastName,
+  ]
+    .map((n) => n.trim())
+    .join(" ");
+
+  const summary =
+    isConfirming &&
+    createPortal(
+      <ConfirmModal
+        isOpen={true}
+        title={"Release this reward?"}
+        subtitle={`${selectedResident?.name} · ${programName}`}
+        confirmLabel={"Release Reward"}
+        isLoading={isLoading}
+        onClose={() => !isLoading && setIsConfirming(false)}
+        onConfirm={handleRelease}
+      >
+        <div className="p-6 flex flex-col gap-4 text-sm">
+          <div className="flex flex-col gap-2">
+            {items.map((row, index) => {
+              const item = rewardItems.find((r) => r.id === row.rewardItemId);
+              return (
+                <div key={index} className="flex flex-row justify-between gap-4">
+                  <span className="text-gray-600">
+                    {item?.name} × {Number(row.quantity)}
+                  </span>
+                  <span className="font-semibold text-text-primary text-right">
+                    {format((item?.pointCost ?? 0) * Number(row.quantity))}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+          <div className="flex flex-col gap-2 border-t border-gray-200 pt-3">
+            <div className="flex flex-row justify-between gap-4">
+              <span className="text-gray-600">Deducting</span>
+              <span className="font-semibold text-text-primary">
+                {format(totalPointCost)}
+              </span>
+            </div>
+            <div className="flex flex-row justify-between gap-4">
+              <span className="text-gray-600">
+                {selectedResident?.name}&apos;s balance
+              </span>
+              <span className="font-semibold text-text-primary">
+                {format(selectedResident?.points)} →{" "}
+                {format(selectedResident?.points - totalPointCost)}
+              </span>
+            </div>
+          </div>
+          {isOneTime && (
+            <p className="text-gray-600">
+              This reward is for {beneficiaryName}. This program gives one
+              reward per beneficiary, so they can&apos;t receive another unless
+              all of their releases here are deleted.
+            </p>
+          )}
+          <p className="text-gray-600">
+            The points are spent and the stock goes down right away. If it was
+            a mistake, you can delete the release and both come back.
+          </p>
+        </div>
+      </ConfirmModal>,
+      document.body,
+    );
+
+  return (
+    <>
+      {main}
+      {summary}
+    </>
   );
 };

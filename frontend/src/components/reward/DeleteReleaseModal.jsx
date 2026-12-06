@@ -48,6 +48,7 @@ export const DeleteReleaseModal = ({
       cancelLabel={"Go Back"}
       confirmClassName={"gradient-button-red"}
       onConfirm={() => handleDelete()}
+      modalClassName="lg:min-w-[40%] lg:max-w-[40%]"
     >
       <div className="p-6 flex flex-col gap-4">
         <p className="text-gray-600 text-sm">

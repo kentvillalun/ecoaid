@@ -3,10 +3,12 @@
 import { createPortal } from "react-dom";
 import { MegaphoneIcon, TrashIcon } from "@heroicons/react/24/outline";
 import { Modal } from "@/components/ui/Modal";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { Badge } from "@/components/ui/Badge";
 import { formatDate } from "@/lib/formatDate";
 import { useMutation } from "@/hooks/useMutation";
 import { toast } from "sonner";
+import { useState } from "react";
 
 const CATEGORY_COLORS = {
   EVENT: "bg-blue-50 text-blue-700",
@@ -31,11 +33,13 @@ export function AnnouncementDetailModal({
   handleRefetchCount,
   setIsDetailModalOpen,
 }) {
+  const [isConfirming, setIsConfirming] = useState(false);
+  const { makeRequest, errorMessageRef, isLoading } = useMutation();
+
   if (!isOpen) return null;
 
-  const { makeRequest } = useMutation();
-
   const handleDelete = async () => {
+    if (isLoading) return;
     toast.loading("Deleting announcement");
     const success = await makeRequest({
       url: `/api/announcements/${announcement.id}`,
@@ -46,14 +50,16 @@ export function AnnouncementDetailModal({
       toast.dismiss();
       toast.success("Announcement deleted");
       handleRefetchCount();
+      setIsConfirming(false);
       setIsDetailModalOpen(false);
     } else {
       toast.dismiss();
-      toast.error("Announcement deletion failed");
+      setIsConfirming(false);
+      toast.error(errorMessageRef.current ?? "Announcement deletion failed");
     }
   };
 
-  return createPortal(
+  const main = createPortal(
     <Modal
       isOpen={isOpen}
       onClose={onClose}
@@ -63,7 +69,7 @@ export function AnnouncementDetailModal({
       cancelLabel="Close"
       confirmLabel="Delete"
       confirmClassName="gradient-button-red"
-      onConfirm={() => handleDelete()}
+      onConfirm={() => setIsConfirming(true)}
     >
       <div className="p-6 flex flex-col gap-4">
         {/* Title */}
@@ -124,5 +130,39 @@ export function AnnouncementDetailModal({
       </div>
     </Modal>,
     document.body,
+  );
+
+  const summary =
+    isConfirming &&
+    createPortal(
+      <ConfirmModal
+        isOpen={true}
+        title={"Delete this announcement?"}
+        subtitle={"This action cannot be undone"}
+        confirmLabel={"Delete"}
+        cancelLabel={"Go Back"}
+        tone={"danger"}
+        isLoading={isLoading}
+        onClose={() => !isLoading && setIsConfirming(false)}
+        onConfirm={handleDelete}
+      >
+        <div className="p-6 flex flex-col gap-3">
+          <p className="text-sm text-gray-600">
+            Residents will no longer see{" "}
+            <span className="font-semibold text-text-primary">
+              {announcement?.title}
+            </span>
+            . It can't be brought back, you would have to post it again.
+          </p>
+        </div>
+      </ConfirmModal>,
+      document.body,
+    );
+
+  return (
+    <>
+      {main}
+      {summary}
+    </>
   );
 }

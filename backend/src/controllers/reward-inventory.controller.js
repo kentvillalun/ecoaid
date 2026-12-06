@@ -31,6 +31,121 @@ const addRewardItem = async (req, res) => {
   }
 };
 
+const REWARD_CATEGORIES = [
+  "MEDICINE",
+  "GOODS",
+  "SCHOOL_SUPPLIES",
+  "SERVICES",
+  "OTHERS",
+];
+
+// total quantity already released for one reward item
+const releasedQuantity = async (rewardItemId) => {
+  const released = await prisma.rewardRelease.aggregate({
+    where: { rewardItemId },
+    _sum: { quantity: true },
+  });
+
+  return released._sum.quantity ?? 0;
+};
+
+// Fix a mistake in a reward item. The stock can never go below what was
+// already released. The point cost is locked once anything was released,
+// because every past release is priced with the item's current point cost.
+const updateRewardItem = async (req, res) => {
+  try {
+    const { id: rewardItemId } = req.params;
+    const { barangayId } = req.user;
+    const { name, category, quantity, pointCost } = req.body ?? {};
+
+    const trimmedName = typeof name === "string" ? name.trim() : "";
+
+    if (!trimmedName || !REWARD_CATEGORIES.includes(category)) {
+      return res.status(400).json({ error: "Required fields are missing" });
+    }
+
+    if (!Number.isInteger(quantity) || !(quantity > 0)) {
+      return res
+        .status(422)
+        .json({ error: "Quantity must be a whole number greater than 0" });
+    }
+
+    if (!(pointCost > 0)) {
+      return res
+        .status(422)
+        .json({ error: "Point cost must be greater than 0" });
+    }
+
+    const rewardItem = await prisma.rewardItem.findUnique({
+      where: { id: rewardItemId, barangayId },
+      select: { pointCost: true },
+    });
+
+    if (!rewardItem) {
+      return res.status(404).json({ error: "Reward item not found" });
+    }
+
+    const released = await releasedQuantity(rewardItemId);
+
+    if (quantity < released) {
+      return res.status(422).json({
+        error: `${released} of this item was already released. The quantity can't be lower than that.`,
+      });
+    }
+
+    if (released > 0 && pointCost !== rewardItem.pointCost) {
+      return res.status(422).json({
+        error:
+          "The point cost can't be changed after this item was released to a resident.",
+      });
+    }
+
+    await prisma.rewardItem.update({
+      where: { id: rewardItemId, barangayId },
+      data: { name: trimmedName, category, quantity, pointCost },
+    });
+
+    return res.status(200).json({ message: "Reward item updated" });
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+};
+
+// Only an item nobody received can be deleted, so no release record is lost.
+const deleteRewardItem = async (req, res) => {
+  try {
+    const { id: rewardItemId } = req.params;
+    const { barangayId } = req.user;
+
+    const rewardItem = await prisma.rewardItem.findUnique({
+      where: { id: rewardItemId, barangayId },
+      select: { id: true },
+    });
+
+    if (!rewardItem) {
+      return res.status(404).json({ error: "Reward item not found" });
+    }
+
+    const releaseCount = await prisma.rewardRelease.count({
+      where: { rewardItemId },
+    });
+
+    if (releaseCount > 0) {
+      return res.status(422).json({
+        error: "This item was already released to a resident and can't be deleted.",
+      });
+    }
+
+    await prisma.rewardItem.delete({
+      where: { id: rewardItemId, barangayId },
+    });
+
+    return res.status(200).json({ message: "Reward item deleted" });
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+};
+
 const getRewardItems = async (req, res) => {
   try {
     const { barangayId } = req.user;
@@ -78,6 +193,8 @@ const getRewardItems = async (req, res) => {
         category: r.category,
         name: r.name,
         pointCost: r.pointCost,
+        quantity: r.quantity,
+        released: totalReleases,
         available: r.quantity - totalReleases,
         createdAt: r.createdAt,
       };
@@ -498,5 +615,7 @@ export {
   getRewardReleases,
   getRewardSummary,
   searchResident,
-  deleteRelease
+  deleteRelease,
+  updateRewardItem,
+  deleteRewardItem,
 };

@@ -16,6 +16,7 @@ import { formatFullName } from "@/lib/formatFullName";
 import { AddRewardItemModal } from "@/components/reward/AddRewardItemModal";
 import { ReleaseRewardModal } from "@/components/reward/ReleaseRewardModal";
 import { DeleteReleaseModal } from "@/components/reward/DeleteReleaseModal";
+import { DeleteRewardItemModal } from "@/components/reward/DeleteRewardItemModal";
 import {
   ArrowUpRightIcon,
   ArchiveBoxIcon,
@@ -53,7 +54,14 @@ const CATEGORY_LABELS = {
   OTHERS: "Others",
 };
 
-const REWARD_HEADERS = ["Program", "Category", "Name", "Available", "Added On"];
+const REWARD_HEADERS = [
+  "Program",
+  "Category",
+  "Name",
+  "Available",
+  "Added On",
+  "Action",
+];
 const HISTORY_HEADERS = [
   "Item",
   "Program",
@@ -72,6 +80,8 @@ export default function RewardInventoryPage() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isReleaseModalOpen, setIsReleaseModalOpen] = useState(false);
   const [releaseToDelete, setReleaseToDelete] = useState(null);
+  const [editingItem, setEditingItem] = useState(null);
+  const [deletingItem, setDeletingItem] = useState(null);
   const [summaryRefetchCount, setSummaryRefetchCount] = useState(0);
   const {
     isLoading: isSummaryLoading,
@@ -284,7 +294,7 @@ export default function RewardInventoryPage() {
                     {REWARD_HEADERS.map((h) => (
                       <th
                         key={h}
-                        className="font-medium text-start p-4 text-nowrap"
+                        className={`font-medium p-4 text-nowrap ${h === "Action" ? "text-end" : "text-start"}`}
                       >
                         {h}
                       </th>
@@ -349,6 +359,26 @@ export default function RewardInventoryPage() {
                         </td>
                         <td className="p-4 text-nowrap text-gray-400 text-xs">
                           {formatDate(item.createdAt)}
+                        </td>
+                        <td className="p-4 text-nowrap">
+                          <div className="flex flex-row items-center justify-end gap-2">
+                            <button
+                              type="button"
+                              className="px-3 py-1.5 text-xs font-medium rounded-lg text-admin-accent hover:bg-gray-100 cursor-pointer"
+                              onClick={() => setEditingItem(item)}
+                            >
+                              Edit
+                            </button>
+                            {item.released === 0 && (
+                              <button
+                                type="button"
+                                className="px-3 py-1.5 text-xs font-medium rounded-lg text-red-600 hover:bg-red-50 cursor-pointer"
+                                onClick={() => setDeletingItem(item)}
+                              >
+                                Delete
+                              </button>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     ))
@@ -421,6 +451,24 @@ export default function RewardInventoryPage() {
                     <p className="text-xs text-gray-400">
                       {formatDate(item.createdAt)}
                     </p>
+                  </div>
+                  <div className="flex flex-row items-center justify-end gap-2 w-full">
+                    <button
+                      type="button"
+                      className="px-3 py-1.5 text-xs font-medium rounded-lg border border-gray-200 text-admin-accent hover:bg-gray-100 cursor-pointer"
+                      onClick={() => setEditingItem(item)}
+                    >
+                      Edit
+                    </button>
+                    {item.released === 0 && (
+                      <button
+                        type="button"
+                        className="px-3 py-1.5 text-xs font-medium rounded-lg border border-red-200 text-red-600 hover:bg-red-50 cursor-pointer"
+                        onClick={() => setDeletingItem(item)}
+                      >
+                        Delete
+                      </button>
+                    )}
                   </div>
                 </Card>
               ))
@@ -639,6 +687,28 @@ export default function RewardInventoryPage() {
           handleRewardItemsRefetchCount={handleRewardItemsRefetchCount}
           handleSummaryRefetchCount={handleSummaryRefetchCount}
         />
+
+        {editingItem && (
+          <AddRewardItemModal
+            key={editingItem.id}
+            isOpen={true}
+            editingItem={editingItem}
+            setIsModalOpen={() => setEditingItem(null)}
+            handleRewardItemsRefetchCount={handleRewardItemsRefetchCount}
+            handleSummaryRefetchCount={handleSummaryRefetchCount}
+          />
+        )}
+
+        {deletingItem && (
+          <DeleteRewardItemModal
+            item={deletingItem}
+            onClose={() => setDeletingItem(null)}
+            onDeleted={() => {
+              handleRewardItemsRefetchCount();
+              handleSummaryRefetchCount();
+            }}
+          />
+        )}
 
         <ReleaseRewardModal
           isOpen={isReleaseModalOpen}

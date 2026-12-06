@@ -2,10 +2,31 @@
 
 import { createPortal } from "react-dom";
 import { Modal } from "@/components/ui/Modal";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { Card } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
+import { formatDate } from "@/lib/formatDate";
 import { MegaphoneIcon } from "@heroicons/react/24/outline";
 import { useState } from "react";
 import { useMutation } from "@/hooks/useMutation";
 import { toast } from "sonner";
+
+// same colors and labels the resident announcements page uses
+const CATEGORY_COLORS = {
+  EVENT: "bg-blue-50 text-blue-700",
+  REMINDER: "bg-yellow-50 text-yellow-700",
+  GENERAL: "bg-gray-100 text-gray-600",
+  NOTICE: "bg-purple-50 text-purple-700",
+  ALERT: "bg-red-50 text-red-700",
+};
+
+const CATEGORY_LABELS = {
+  EVENT: "Event",
+  REMINDER: "Reminder",
+  GENERAL: "General",
+  NOTICE: "Notice",
+  ALERT: "Alert",
+};
 
 export function CreateAnnouncementModal({
   isOpen,
@@ -18,13 +39,15 @@ export function CreateAnnouncementModal({
   const [titleError, setTitleError] = useState(null);
   const [categoryError, setCategoryError] = useState(null);
   const [contentError, setContentError] = useState(null);
-  const { makeRequest } = useMutation();
+  const [isConfirming, setIsConfirming] = useState(false);
+  const { makeRequest, errorMessageRef, isLoading } = useMutation();
   if (!isOpen) return null;
 
   const trimmedTitle = title.trim();
   const trimmedContent = content.trim();
 
-  const handleSubmit = async () => {
+  // checks the form, then shows the preview. Nothing is posted yet.
+  const handleSubmit = () => {
     let hasError = false;
 
     if (!trimmedTitle) {
@@ -50,6 +73,11 @@ export function CreateAnnouncementModal({
 
     if (hasError) return;
 
+    setIsConfirming(true);
+  };
+
+  const handlePublish = async () => {
+    if (isLoading) return;
     toast.loading("Creating announcement");
 
     const success = await makeRequest({
@@ -68,7 +96,10 @@ export function CreateAnnouncementModal({
       handleRefetchCount();
     } else {
       toast.dismiss();
-      toast.error("Announcement creation failed");
+      setIsConfirming(false);
+      toast.error(
+        errorMessageRef.current ?? "Announcement creation failed",
+      );
     }
   };
 
@@ -79,17 +110,18 @@ export function CreateAnnouncementModal({
     setTitleError(null);
     setCategoryError(null);
     setContentError(null);
+    setIsConfirming(false);
     setIsCreateModalOpen(false);
   };
 
-  return createPortal(
+  const main = createPortal(
     <Modal
       isOpen={isOpen}
       onClose={() => resetModal()}
       icon={<MegaphoneIcon className="w-6 stroke-accent" />}
       title="Create Announcement"
       subtitle="Publish a new announcement to residents"
-      confirmLabel="Publish"
+      confirmLabel="Preview"
       confirmClassName="gradient-button"
       onConfirm={() => handleSubmit()}
     >
@@ -169,5 +201,48 @@ export function CreateAnnouncementModal({
       </div>
     </Modal>,
     document.body,
+  );
+
+  const summary =
+    isConfirming &&
+    createPortal(
+      <ConfirmModal
+        isOpen={true}
+        title={"Publish this announcement?"}
+        subtitle={"This is how residents will see it"}
+        confirmLabel={"Publish"}
+        cancelLabel={"Go Back"}
+        isLoading={isLoading}
+        onClose={() => !isLoading && setIsConfirming(false)}
+        onConfirm={handlePublish}
+      >
+        <div className="p-6 flex flex-col gap-4">
+          <Card className="flex flex-col items-start gap-2 shadow-none! new-border">
+            <div className="flex flex-row items-center justify-between w-full gap-2">
+              <Badge
+                label={CATEGORY_LABELS[category]}
+                color={CATEGORY_COLORS[category]}
+              />
+              <p className="text-xs text-gray-400">
+                {formatDate(new Date())}
+              </p>
+            </div>
+            <p className="font-bold text-text-primary">{trimmedTitle}</p>
+            <p className="text-sm text-gray-600">{trimmedContent}</p>
+          </Card>
+          <p className="text-xs text-gray-500">
+            Every verified resident can see it right away. Announcements can't
+            be edited after posting, only deleted.
+          </p>
+        </div>
+      </ConfirmModal>,
+      document.body,
+    );
+
+  return (
+    <>
+      {main}
+      {summary}
+    </>
   );
 }
