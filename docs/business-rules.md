@@ -129,7 +129,7 @@ The Junkshop Sales module tracks price offers per material type from multiple ju
 
 ## 17. Core Materials
 
-Every barangay is created with the same core material list (`backend/src/utils/coreMaterials.js`), and the AI photo classification only recognizes materials in that list. Staff (CAPTAIN, SECRETARY) can add more materials in Settings; those work for intake, programs and sales, but the AI will not detect them. Materials cannot be removed or deactivated by a barangay; an unused material is simply ignored. A barangay can change a material's unit (kg, lbs, gram, pcs) in Settings; the AI classification follows the barangay's unit for each core material, and an assorted result is always in kg. A material can hold stock in two units (for example after a unit change), so MRF stock-out is checked against the balance of the chosen unit only.
+Every barangay is created with the same core material list (`backend/src/utils/coreMaterials.js`), and the AI photo classification only recognizes materials in that list. Staff (CAPTAIN, SECRETARY) can add more materials in Settings; those work for intake, programs and sales, but the AI will not detect them. A material's name and unit are never edited; a wrong material is retired or, if nothing was recorded against it, deleted (section 25). The AI classification follows the barangay's unit for each core material, and an assorted result is always in kg. A material can hold stock in two units (from before units were locked), so MRF stock-out is checked against the balance of the chosen unit only.
 
 ---
 
@@ -152,6 +152,7 @@ Staff (CAPTAIN, SECRETARY, SK, TREASURER) can fix a mistaken redemption transact
 - **Edit** changes the materials and amounts only. The resident and the program stay as recorded. A line whose material was already in the transaction keeps its old rate (`currentValue`); only a newly added material takes the program's current rate, so fixing a quantity never re-prices the transaction (rule 10).
 - **Delete** is for a transaction given to the wrong resident. It removes the transaction, its items and its stock ledger rows. Re-enter it for the right resident.
 - Both actions rewrite the transaction's own `StockTransactionLog` rows, so MRF Inventory and the resident's points correct themselves. No history of the old version is kept.
+- An edited transaction keeps its original date, and so do its new stock rows, so reports stay on the right day (fixed Dec 7, 2026; rows from earlier edits carry the edit date until the transaction is saved again).
 - Both are **blocked** when the change would take stock below zero for any material (for example the materials were already sold to a junkshop), or would take the resident's balance in that program below zero (a reward was already released). Staff must deal with the sale or the release first.
 
 ## 21. Resident Names and Sitio
@@ -210,3 +211,17 @@ Sales and expenses are money records, so they are never edited or deleted. A mis
 - **Add Junkshop** shows a summary (name, location, price list) before saving.
 - **Edit Junkshop** saves directly when only name, description or location changed. If availability or any price changed, a summary lists each change (old to new) first. Past sales keep the price they were sold at. An unavailable junkshop is not offered when recording a sale.
 - Appearance (theme) has no confirmation, it is a preview and easy to change back.
+
+## 26. Reports
+
+Full spec and QA results: `docs/reports-spec.md`.
+
+- **One table per page.** Reports has seven pages: Material Inventory, Collection & Intake, Redemptions, Rewards Released, Reward Stock, Program Funds, Program Budgets. Every staff role can open them (Captain, Secretary, Treasurer, SK, Collector).
+- **Dates are Manila days.** A range from Dec 1 to Dec 7 covers Dec 1 00:00 to Dec 8 00:00 Manila time, and every row is dated by its Manila day.
+- **Voided sales and expenses are left out of every report.** They change neither stock nor money. The history screens still show them.
+- **Material Inventory is a stock card:** opening, in, out and closing per material per day with movement. A day opens with the previous day's closing for that material. Kg and pieces of one material are kept apart.
+- **Earning and spending are separate.** Redemptions lists what residents earned (points, or pesos in a cash-mode program). Rewards Released lists what they spent, one row per release, with the beneficiary for one-time programs and who released it. "Unspent points" is all-time, as of today.
+- **Reward Stock** is a snapshot of right now (added, released, available). It has no date range.
+- **Program Funds** shows the opening balance (all income minus expenses before the range), the period's income and expenses, and the closing balance. **Program Budgets** shows each program's budget, spending in the period, spending to date and what remains; spent to date and remaining count every expense up to today.
+- **Collector** is shown for manual intakes. App pickup requests show "—", because the system does not record who collected them.
+- **Exports** follow the same rules: one sheet per page (Export) or all seven (Export all), numbers stored as numbers, and a total row on every sheet except Material Inventory.

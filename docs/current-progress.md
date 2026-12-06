@@ -300,6 +300,17 @@
 
 ---
 
+## Completed (Dec 7, 2026 update)
+
+Post-defense item 11 finished and the Reports module reworked (see `docs/compliance-matrix.md`).
+
+- **Item 11, warnings before critical actions** — confirm summaries before finalizing a collection, recording a redemption, creating and announcing a program, recording a manual intake or stock out, recording a sale, adding an expense, releasing a reward, posting an announcement, and adding a material or junkshop (`ConfirmModal`, Go Back keeps the form). Corrections: edit/delete for manual intakes and manual stock outs, void (with a reason) for junkshop sales and program expenses, edit/delete for reward items, retire/delete for materials (a material's name and unit are no longer editable), and a changes summary when editing a junkshop. The fund balance can never go below zero. Rules: `docs/business-rules.md` sections 22 to 25.
+- **Reports rework** — seven pages, one table each: Material Inventory (stock card: opening, in, out, closing), Collection & Intake (collector, sitio, registered flag), Redemptions, Rewards Released (beneficiary, released by), Reward Stock (new), Program Funds (opening and closing balance) and Program Budgets (new). Summary cards on every page and a total row on every sheet except Material Inventory. `GET /reports` answers `{ rows, totals }` for seven types; new `GET /reports/programs` (every program, every report role). Dates are Manila days (`getManilaRange`, `toManilaDay` in `reportHelpers.js`); invalid dates get 400. Excel cells are numbers with ₱/pts/kg formats; the funds sheet lists the materials sold. `RedemptionRewardsSection` and `/reports/redemption-rewards` were removed. Spec, limitations and QA results: `docs/reports-spec.md`.
+- **Fixed** — an edited redemption transaction keeps its stock rows on the original date (`createdAt: transaction.createdAt`, like the manual-intake edit); `useFetch` ignores the answer of a request whose url already changed and reports "not loading" for an empty url; report pages skip the request while a date box is empty.
+- **Known gaps** — the collector of an app pickup request is not recorded (needs a schema change); stock rows from redemption edits made before the fix keep the edit date until the transaction is saved again; ESLint could not run in the assistant's VM, so lint is checked by the maintainer.
+
+---
+
 ## Completed (Nov 21, 2026 update)
 
 Post-defense items 10, 14 and 15 (see `docs/compliance-matrix.md`).
@@ -333,7 +344,7 @@ Post-defense revisions. The panel's items are tracked in `docs/compliance-matrix
 
 ## In Progress
 
-- **Post-defense revisions** — the final defense passed. Items 1, 2 and 4 of `docs/compliance-matrix.md` are done; 5, 6 and 8 are partly done; the rest are not started or waiting on the SMS provider.
+- **Post-defense revisions** — the final defense passed. 11 of the 15 items in `docs/compliance-matrix.md` are done (as of Dec 7); 9, 12 and 13 are not started and 7 waits on the SMS provider.
 
 - Nothing else is in progress. The resident's points are now shown on the home screen and on each program card (below).
 - **Field evaluation / pilot** (planned Nov 8, 2026; the pilot-test fixes were merged on Nov 10, the outcome is not recorded here yet; real barangay, one or more days): real operations (recycling activity, scheduled Sunday pickup, MRF sorting, 5–10 residents submitting photo requests) plus scripted scenarios for junkshop sales/beautification and reports; the logbook is run in parallel and compared with the app.
@@ -351,7 +362,6 @@ Post-defense revisions. The panel's items are tracked in `docs/compliance-matrix
    - Pagination / load more pattern
    - Backend hardening (input validation, consistent error format; the `useMutation` hook only surfaces 4xx messages)
    - Dashboard rewiring (3 hardcoded stat cards — should now be unblocked since Program Funds is done)
-   - The Reports redemption section repeats a resident's releases on each of their transaction rows
    - A "who has not submitted in a period" view does not exist; non-submitters have to be found by comparing the Residents list with the Collection & Intake report (only registered residents with account-linked entries are traceable)
    - No formal accuracy evaluation of the AI classification exists
    - `docs`: `fr-process-documentation.md` is a verification snapshot; re-verify the redemption, reward and report sections against the running app after the pilot (it does not cover redemption edit/delete yet)
@@ -383,7 +393,7 @@ Post-defense revisions. The panel's items are tracked in `docs/compliance-matrix
 - The core material list (`coreMaterials.js`) is what every barangay is seeded with and what the AI recognizes; changing it needs a backfill (`seedCoreMaterials()` only adds rows, it never renames, re-units or deletes existing ones)
 - A program's redemption mode is locked once it has transactions, and a material with transactions cannot be removed from its program
 - Notifications are created server-side only, as a side effect of pickup-request status transitions (APPROVED/IN_PROGRESS/COLLECTED/REJECTED/EXPIRED) — there is no endpoint for a client to create one directly
-- Redemption report rows carry `rewardReceived` as an array (one entry per release, each with its own date), not a single nullable object — both the live report UI and the Excel export must handle multiple releases per resident per period
+- Reports keep earning and spending apart: Redemptions has one row per redemption transaction and Rewards Released one row per release. Never match releases to transactions again (there is no link between them). Report dates are Manila days through `getManilaRange`/`toManilaDay`
 - Reports export (`POST /reports/export`) and the live filter (`GET /reports`) share the same query logic via `backend/src/utils/reportHelpers.js` — any future report-shape change should go in the helper, not be duplicated in both places
 - Route-to-role mapping now lives in one place on the frontend (`ROLE_MATRIX` in `frontend/src/lib/roles.js`), consumed by both the edge middleware (`proxy.js`) and the Sidebar — a new barangay route needs an entry here or it's unreachable (`proxy.js` redirects to `/403` when no matching entry exists) and invisible in navigation
 - Super Admin (`SUPER_ADMIN` role) is a separate portal from barangay staff — its own login page/cookie (`admin_token`)/middleware (`authenticateSuperAdmin`), mounted under `/admin` on the backend and the `(admin)` route group on the frontend; it is not part of `ROLE_MATRIX` (that matrix is barangay-staff-only)

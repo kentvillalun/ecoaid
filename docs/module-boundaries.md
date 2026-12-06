@@ -63,12 +63,12 @@ CAPTAIN and SECRETARY list residents (with a sitio filter), edit their details a
 ---
 
 ## Reports
-Four independent sections (MRF Inventory, Collection & Intake, Redemption & Rewards, Program Funds), each with its own date range, and one Excel export that bundles them. The preview and the export share the same queries in `utils/reportHelpers.js`.
+Seven read-only pages, one table each (Material Inventory, Collection & Intake, Redemptions, Rewards Released, Reward Stock, Program Funds, Program Budgets), each with its own filters, plus Export (one sheet) and Export all (seven sheets). The preview and the export share the same queries in `utils/reportHelpers.js`. Reports never write anything and have their own lookups (`/reports/materials`, `/reports/programs`) so every report role can use the filters. Rules in `docs/business-rules.md` section 26, spec in `docs/reports-spec.md`.
 
 ---
 
 ## Settings
-CAPTAIN and SECRETARY choose the barangay's color theme, add materials, change a material's unit, and edit junkshops and their price lists. The AI classification does not learn materials added here, but it follows the barangay's unit for each core material.
+CAPTAIN and SECRETARY choose the barangay's color theme, add, retire or delete materials (a material's name and unit are never edited), and add or edit junkshops and their price lists. The AI classification does not learn materials added here, but it follows the barangay's unit for each core material.
 
 ---
 

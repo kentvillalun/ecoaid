@@ -687,6 +687,8 @@ Verified against the running app (barangay dashboard at `/dashboard` logged in a
 
 ### 28. Generate Operational Reports
 
+> *Revised 2026-12-07 (reworked and QA'd on the demo database, see `docs/reports-spec.md`): Reports is now seven pages under the sidebar, one table each: Material Inventory (opening, in, out, closing per material per day), Collection & Intake (adds collector, sitio, registered flag), Redemptions, Rewards Released (beneficiary, released by), Reward Stock, Program Funds (opening and closing balance) and Program Budgets. Each page has its own filters, summary cards, an **Export** (that page's sheet) and **Export all** (seven sheets, each with its own page's filters). Dates are Manila days; voided sales and expenses are left out. The walkthrough below describes the earlier four-section version and the open question at its end was answered: both exports exist.*
+
 **Roles allowed:** `CAPTAIN, SECRETARY, TREASURER, SK, COLLECTOR` — `GET /reports` (filter/preview), `POST /reports/export`. *(This is the broadest role set of any barangay-staff feature in the app — all five staff roles.)*
 
 **Process steps:**
@@ -727,7 +729,8 @@ Verified against the running app (barangay dashboard at `/dashboard` logged in a
 
 ### 30. Manage Recyclable Materials
 
-> *Revised 2026-11-18 from the code: a material's unit can be changed in Settings (kg, lbs, gram, pcs; `PATCH /settings/materials/:id`, `CAPTAIN, SECRETARY`). The AI classification keeps the fixed core material list but follows each barangay's unit setting.*
+> *Revised 2026-12-07: a material's name and unit can no longer be edited (`PATCH /settings/materials/:id` was removed). Add Material shows a confirm summary; a material is **retired** (`PATCH /settings/materials/:id/retire`, renamed "Name (retired)", hidden from every picker, blocked while it has stock) or **deleted** when nothing was ever recorded against it (`DELETE /settings/materials/:id`). See `docs/business-rules.md` section 25.*
+> *Revised 2026-11-18 from the code (superseded above): a material's unit could be changed in Settings. The AI classification keeps the fixed core material list but follows each barangay's unit setting.*
 
 *(Listed as the final row in the source FR table, under the heading "Manage Recyclable Materials.")*
 

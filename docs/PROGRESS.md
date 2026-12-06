@@ -6,6 +6,34 @@ This file tracks completed work, known technical debt, and open items across ses
 
 ---
 
+## 2026-12-07
+
+### Context
+
+Post-defense item 11 (warnings before critical actions) finished, and the Reports module reworked after an audit. The item 11 slices were committed one by one; the Reports rework and two fixes found during its QA are in the latest commits. Details in `docs/current-progress.md` (Dec 7 section) and `docs/reports-spec.md`.
+
+### Completed
+
+- **Item 11** — confirm summaries before every critical action; edit/delete for manual intakes and stock outs; void for junkshop sales and program expenses; reward item edit/delete; announcement preview and delete guard; material retire/delete (no more unit edits); junkshop confirms. Rules in `docs/business-rules.md` sections 22 to 25.
+- **Reports** — seven one-table pages (Material Inventory, Collection & Intake, Redemptions, Rewards Released, Reward Stock, Program Funds, Program Budgets), Manila-day dates, opening/closing balances, beneficiary and collector columns, totals, numeric Excel cells. Rules in section 26.
+- **Fixes** — redemption edits keep the original stock date; `useFetch` ignores stale answers.
+- **QA** — every report reconciled against its source page on `ecoaid_demo` (stock balances, fund balance, budgets, reward stock, points); exports checked by opening the workbook; 390px layout; a sweep of the main pages after the `useFetch` change.
+
+### Decisions
+
+- Reports: one table per page; voided records are left out; Material Inventory is a stock card with no source column; no separate beneficiary page.
+- A material's name and unit are never edited (retire or delete instead).
+- Money records are voided, never edited or deleted.
+
+### Open items
+
+- Collector of an app pickup request is not recorded (schema change, later).
+- Demo data: Aluminum Cans still opens Nov 20 at -4.5 kg because of a redemption edit made before the fix; saving that transaction again fixes it.
+- Not tested as the COLLECTOR role; ESLint is run by the maintainer.
+- Next: compliance items 9 (leaderboard reward, needs decisions), 12 (theme), 13 (logo), 7 (SMS, waiting on Semaphore); Terms and Conditions rewrite at the end.
+
+---
+
 ## 2026-11-18
 
 ### Context
