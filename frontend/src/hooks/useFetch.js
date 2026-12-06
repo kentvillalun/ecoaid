@@ -11,6 +11,11 @@ export const useFetch = ({ url, refetchCount }) => {
     
 
     useEffect(() => {
+        // Set when the url changes (or the page closes) before this request
+        // answers. Its answer is then ignored, so an older, slower request
+        // can't overwrite the newer one's data or error.
+        let isStale = false
+
         const fetchData = async () => {
             try {
                 setIsLoading(true)
@@ -26,6 +31,8 @@ export const useFetch = ({ url, refetchCount }) => {
 
                 const result = await response.json();
 
+                if (isStale) return
+
                 if (!response.ok) {
                     setError("There is an error fetching data")
                     setIsError(true)
@@ -37,19 +44,25 @@ export const useFetch = ({ url, refetchCount }) => {
                 setData(result)
                 return true
             } catch (error) {
+                if (isStale) return false
                 setIsError(true)
                 setError("Fetching failed")
                 return false
             } finally {
-                setIsLoading(false)
+                if (!isStale) setIsLoading(false)
             }
         }
 
         if (!url) return;
 
         if (url) fetchData()
+
+        return () => {
+            isStale = true
+        }
     }, [url, refetchCount])
 
 
-    return {isLoading, isError, data, error}
+    // with no url nothing is being fetched, even if a request was cut off
+    return {isLoading: Boolean(url) && isLoading, isError, data, error}
 };

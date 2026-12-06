@@ -1090,6 +1090,7 @@ const updateTransaction = async (req, res) => {
       };
     });
 
+    // the new rows keep the original date so reports stay on the right day
     const newLogs = items.map((item, index) => ({
       barangayId,
       userId: transaction.residentId,
@@ -1099,6 +1100,7 @@ const updateTransaction = async (req, res) => {
       materialId: materials[index].materialId,
       unit: materials[index].material.defaultUnit === "PIECE" ? "PIECE" : "KG",
       quantity: convertToKg(item.amount, materials[index].material.defaultUnit),
+      createdAt: transaction.createdAt,
     }));
 
     const problem = await findProblemWithChange(
