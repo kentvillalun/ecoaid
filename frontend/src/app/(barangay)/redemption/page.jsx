@@ -168,7 +168,7 @@ export default function RedemptionProgramPage() {
                       value={p.isCashMode ? "Cash" : "Points"}
                     />
                     <LabelValue
-                      className={`text-nowrap ${data?.programs?.length !== 1 && "md:col-span-2"}`}
+                      className={`text-nowrap ${data?.programs?.length === 1 ? "" : "md:col-span-2"}`}
                       name="Redemption Type"
                       value={p.allowDuplicates ? "Continuous" : "One-time"}
                     />
