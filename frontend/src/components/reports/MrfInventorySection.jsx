@@ -14,21 +14,23 @@ import { FilterDropdown } from "./FilterDropdown";
 import { formatReportDate } from "@/lib/formatReportDate";
 import { useFetch } from "@/hooks/useFetch";
 
-// Show a +/- sign only when the rounded value is not zero ("-0.00 kg" reads wrong).
-// Negative values already carry their own minus from formatQty.
-const signedQty = (value, unit, sign) => {
-  const text = formatQty(value, unit);
-  const isZero = Number(text.replace(/,/g, "")) === 0;
-  return isZero ? text : `${Number(value) < 0 ? "" : sign}${text}`;
-};
-
+// Stock card: what was on hand when the day opened, what came in, what went
+// out, and what was left. The next day of the same material opens with this
+// day's closing.
 const MATERIAL_STOCK_HEADERS = [
   "Date",
   "Material",
-  "Quantity In",
-  "Quantity Out",
-  "Net",
+  "Opening",
+  "In",
+  "Out",
+  "Closing",
 ];
+
+const QTY_HEADERS = ["Opening", "In", "Out", "Closing"];
+
+// the stock ledger keeps weight in kg and counts in pieces
+const formatStock = (value, unit) =>
+  `${formatQty(value, unit)} ${unit === "PIECE" ? "pcs" : "kg"}`;
 
 export const MrfInventorySection = ({
   dateRange,
@@ -38,8 +40,11 @@ export const MrfInventorySection = ({
 }) => {
   const [refetchCount, setRefetchCount] = useState(0);
 
+  // a date box is empty for a moment while it is being typed in; don't ask then
+  const hasDates = Boolean(dateRange.startDate && dateRange.endDate);
+
   const { data, isLoading, isError } = useFetch({
-    url: `/api/reports?type=mrf-inventory&startDate=${dateRange.startDate}&endDate=${dateRange.endDate}${materialId ? `&materialId=${materialId}` : ""}`,
+    url: hasDates ? `/api/reports?type=mrf-inventory&startDate=${dateRange.startDate}&endDate=${dateRange.endDate}${materialId ? `&materialId=${materialId}` : ""}` : "",
     refetchCount,
   });
 
@@ -53,13 +58,13 @@ export const MrfInventorySection = ({
 
   const handleRefetchCount = () => setRefetchCount((prev) => prev + 1);
 
-  const results = data?.results ?? [];
+  const rows = data?.rows ?? [];
 
   return (
     <section className="flex flex-col gap-3">
       <SectionHeader
         title="Material Recycling Facility Inventory"
-        subtitle="Recyclable material movement in and out of the Material Recycling Facility"
+        subtitle="Stock on hand per material: opening, in, out and closing for each day with movement"
         icon={<CubeIcon className="w-6 stroke-accent" />}
         noButton
       />
@@ -87,7 +92,10 @@ export const MrfInventorySection = ({
             <thead className="border-b border-border">
               <tr>
                 {MATERIAL_STOCK_HEADERS.map((h) => (
-                  <th key={h} className="font-medium text-start p-4 text-nowrap">
+                  <th
+                    key={h}
+                    className={`font-medium p-4 text-nowrap ${QTY_HEADERS.includes(h) ? "text-right" : "text-start"}`}
+                  >
                     {h}
                   </th>
                 ))}
@@ -110,7 +118,7 @@ export const MrfInventorySection = ({
                     />
                   </td>
                 </tr>
-              ) : results.length === 0 ? (
+              ) : rows.length === 0 ? (
                 <tr className="max-w-md">
                   <td className="text-center" colSpan={MATERIAL_STOCK_HEADERS.length}>
                     <Empty
@@ -120,9 +128,9 @@ export const MrfInventorySection = ({
                   </td>
                 </tr>
               ) : (
-                results.map((row, i) => (
+                rows.map((row, i) => (
                   <tr
-                    key={`${row.material}-${row.date}-${i}`}
+                    key={`${row.material}-${row.unit}-${row.date}-${i}`}
                     className="hover:bg-bg transition-all duration-150"
                   >
                     <td className="p-4 text-nowrap text-gray-400 text-xs">
@@ -135,16 +143,17 @@ export const MrfInventorySection = ({
                         textOnly
                       />
                     </td>
-                    <td className="p-4 text-green-600 font-medium tabular-nums text-nowrap">
-                      {signedQty(row.quantityIn, row.unit, "+")} {row.unit === "PIECE" ? "pcs" : "kg"}
+                    <td className="p-4 text-right tabular-nums text-nowrap">
+                      {formatStock(row.opening, row.unit)}
                     </td>
-                    <td className="p-4 text-red-600 font-medium tabular-nums text-nowrap">
-                      {signedQty(row.quantityOut, row.unit, "-")} {row.unit === "PIECE" ? "pcs" : "kg"}
+                    <td className="p-4 text-right text-green-600 font-medium tabular-nums text-nowrap">
+                      {formatStock(row.quantityIn, row.unit)}
                     </td>
-                    <td
-                      className={`p-4 font-bold tabular-nums text-nowrap ${row.net >= 0 ? "text-green-600" : "text-red-600"}`}
-                    >
-                      {signedQty(row.net, row.unit, row.net >= 0 ? "+" : "")} {row.unit === "PIECE" ? "pcs" : "kg"}
+                    <td className="p-4 text-right text-red-600 font-medium tabular-nums text-nowrap">
+                      {formatStock(row.quantityOut, row.unit)}
+                    </td>
+                    <td className="p-4 text-right font-bold text-text-primary tabular-nums text-nowrap">
+                      {formatStock(row.closing, row.unit)}
                     </td>
                   </tr>
                 ))
@@ -166,40 +175,44 @@ export const MrfInventorySection = ({
             text={"Unable to get material stock report"}
             subtext={"Unable to get material stock report. Please try again."}
           />
-        ) : results.length === 0 ? (
+        ) : rows.length === 0 ? (
           <Empty
             text={"No stock movement yet"}
             subtext={"No material transactions recorded for this date range."}
           />
         ) : (
-          results.map((row, i) => (
+          rows.map((row, i) => (
             <Card
-              key={`${row.material}-${row.date}-${i}`}
+              key={`${row.material}-${row.unit}-${row.date}-${i}`}
               className="shadow-none! new-border flex-col! items-start! gap-3"
             >
               <div className="flex flex-row items-center justify-between w-full">
                 <MaterialTag materialName={row.material} type={row.category} textOnly />
                 <p className="text-xs text-gray-400">{formatReportDate(row.date)}</p>
               </div>
-              <div className="grid grid-cols-3 gap-2 w-full pt-2 border-t border-gray-100">
+              <div className="grid grid-cols-2 gap-2 w-full pt-2 border-t border-gray-100">
+                <div className="flex flex-col gap-0.5">
+                  <p className="text-xs text-gray-400">Opening</p>
+                  <p className="text-sm font-semibold text-text-primary tabular-nums">
+                    {formatStock(row.opening, row.unit)}
+                  </p>
+                </div>
+                <div className="flex flex-col gap-0.5">
+                  <p className="text-xs text-gray-400">Closing</p>
+                  <p className="text-sm font-bold text-text-primary tabular-nums">
+                    {formatStock(row.closing, row.unit)}
+                  </p>
+                </div>
                 <div className="flex flex-col gap-0.5">
                   <p className="text-xs text-gray-400">In</p>
                   <p className="text-sm font-semibold text-green-600 tabular-nums">
-                    {signedQty(row.quantityIn, row.unit, "+")} {row.unit === "PIECE" ? "pcs" : "kg"}
+                    {formatStock(row.quantityIn, row.unit)}
                   </p>
                 </div>
                 <div className="flex flex-col gap-0.5">
                   <p className="text-xs text-gray-400">Out</p>
                   <p className="text-sm font-semibold text-red-600 tabular-nums">
-                    {signedQty(row.quantityOut, row.unit, "-")} {row.unit === "PIECE" ? "pcs" : "kg"}
-                  </p>
-                </div>
-                <div className="flex flex-col gap-0.5">
-                  <p className="text-xs text-gray-400">Net</p>
-                  <p
-                    className={`text-sm font-bold tabular-nums ${row.net >= 0 ? "text-green-600" : "text-red-600"}`}
-                  >
-                    {signedQty(row.net, row.unit, row.net >= 0 ? "+" : "")} {row.unit === "PIECE" ? "pcs" : "kg"}
+                    {formatStock(row.quantityOut, row.unit)}
                   </p>
                 </div>
               </div>

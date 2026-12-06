@@ -10,20 +10,24 @@ import { BarangayHeaderCard } from "@/components/ui/BarangayHeaderCard";
 import { handleUnauthorized } from "@/lib/handleUnauthorized";
 import { useReportFilters } from "./ReportFiltersContext";
 
-// Shared frame for the four report pages: top bar, header, two export buttons
+// Shared frame for the report pages: top bar, header, two export buttons
 // and the section itself as children.
 // - Export: this page's section only. exportBody holds just that section,
 //   e.g. { mrfInventory: { startDate, endDate } }.
 // - Export all: every section in one workbook, each with its own filters from
-//   ReportFiltersContext (so a range set on another report page still applies).
+//   ReportFiltersContext (so a filter set on another report page still applies).
 export const ReportPageShell = ({ exportBody, fileName, children }) => {
   const {
     mrfDateRange,
     mrfMaterialId,
     collectionDateRange,
     redemptionDateRange,
-    programId,
+    redemptionProgramId,
+    releasesDateRange,
+    releasesProgramId,
+    stockProgramId,
     fundsDateRange,
+    budgetsDateRange,
   } = useReportFilters();
 
   // "section" | "all" | null. One state so both buttons are locked while exporting.
@@ -35,8 +39,11 @@ export const ReportPageShell = ({ exportBody, fileName, children }) => {
   const exportAllBody = {
     mrfInventory: { ...datesOf(mrfDateRange), materialId: mrfMaterialId },
     collectionIntake: datesOf(collectionDateRange),
-    redemption: { ...datesOf(redemptionDateRange), programId },
+    redemption: { ...datesOf(redemptionDateRange), programId: redemptionProgramId },
+    rewardReleases: { ...datesOf(releasesDateRange), programId: releasesProgramId },
+    rewardStock: { programId: stockProgramId },
     programFunds: datesOf(fundsDateRange),
+    programBudgets: datesOf(budgetsDateRange),
   };
 
   const download = async (kind, body, downloadName) => {

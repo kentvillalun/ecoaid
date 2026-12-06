@@ -1,20 +1,20 @@
 "use client";
 
 import { ReportPageShell } from "@/components/reports/ReportPageShell";
-import { RedemptionRewardsSection } from "@/components/reports/RedemptionRewardsSection";
+import { RedemptionsSection } from "@/components/reports/RedemptionsSection";
 import { useReportFilters } from "@/components/reports/ReportFiltersContext";
 
-export default function RedemptionRewardsReportPage() {
+export default function RedemptionsReportPage() {
   const {
     redemptionDateRange: dateRange,
     setRedemptionDateRange: setDateRange,
-    programId,
-    setProgramId,
+    redemptionProgramId: programId,
+    setRedemptionProgramId: setProgramId,
   } = useReportFilters();
 
   return (
     <ReportPageShell
-      fileName="Redemption_Rewards_Report.xlsx"
+      fileName="Redemptions_Report.xlsx"
       exportBody={{
         redemption: {
           startDate: dateRange.startDate,
@@ -23,7 +23,7 @@ export default function RedemptionRewardsReportPage() {
         },
       }}
     >
-      <RedemptionRewardsSection
+      <RedemptionsSection
         dateRange={dateRange}
         setDateRange={setDateRange}
         programId={programId}

@@ -9,7 +9,8 @@ import { MaterialTag } from "@/components/ui/MaterialTag";
 import { Spinner } from "@/components/ui/Spinner";
 import { Error } from "@/components/ui/Error";
 import { Empty } from "@/components/ui/Empty";
-import { DateRangePicker, getDefaultDateRange } from "./DateRangePicker";
+import { DateRangePicker } from "./DateRangePicker";
+import { ReportStats } from "./ReportStats";
 import { formatReportDate } from "@/lib/formatReportDate";
 import { useFetch } from "@/hooks/useFetch";
 
@@ -17,6 +18,7 @@ const COLLECTION_INTAKE_HEADERS = [
   "Resident",
   "Date",
   "Channel",
+  "Collector",
   "Materials",
   "Quantity",
 ];
@@ -59,17 +61,37 @@ const MaterialsList = ({ materials }) => (
   </div>
 );
 
+// Name with the sitio under it, or "Not registered" for a household typed in
+// at manual intake. Nothing under it when a registered resident has no sitio.
+const ResidentCell = ({ row }) => (
+  <div className="flex flex-col">
+    <p className="font-medium text-text-primary">{row.residentName}</p>
+    {!row.isRegistered ? (
+      <p className="text-xs text-gray-400 italic">Not registered</p>
+    ) : (
+      row.sitio && <p className="text-xs text-gray-400">{row.sitio}</p>
+    )}
+  </div>
+);
+
+// the collect endpoint does not save who collected an app request
+const collectorLabel = (row) => row.collector ?? "—";
+
 export const CollectionIntakeSection = ({dateRange, setDateRange}) => {
   const [refetchCount, setRefetchCount] = useState(0);
 
+  // a date box is empty for a moment while it is being typed in; don't ask then
+  const hasDates = Boolean(dateRange.startDate && dateRange.endDate);
+
   const { data, isLoading, isError } = useFetch({
-    url: `/api/reports?type=collection-intake&startDate=${dateRange.startDate}&endDate=${dateRange.endDate}`,
+    url: hasDates ? `/api/reports?type=collection-intake&startDate=${dateRange.startDate}&endDate=${dateRange.endDate}` : "",
     refetchCount,
   });
 
   const handleRefetchCount = () => setRefetchCount((prev) => prev + 1);
 
-  const records = data?.mergedRecords ?? [];
+  const records = data?.rows ?? [];
+  const totals = data?.totals;
 
   return (
     <section className="flex flex-col gap-3">
@@ -85,6 +107,20 @@ export const CollectionIntakeSection = ({dateRange, setDateRange}) => {
         endDate={dateRange.endDate}
         mode={dateRange.mode}
         onChange={setDateRange}
+      />
+
+      <ReportStats
+        isLoading={isLoading}
+        isError={isError}
+        stats={[
+          { label: "Records", value: totals?.records ?? 0 },
+          {
+            label: "Total weight",
+            value: `${formatQty(totals?.weightKg, "kg")} kg`,
+            note: "grams and lbs counted as kg",
+          },
+          { label: "Total pieces", value: `${formatQty(totals?.pieces, "pcs")} pcs` },
+        ]}
       />
 
       {/* Desktop table */}
@@ -129,14 +165,17 @@ export const CollectionIntakeSection = ({dateRange, setDateRange}) => {
               ) : (
                 records.map((row, i) => (
                   <tr key={i} className="hover:bg-bg transition-all duration-150">
-                    <td className="p-4 font-medium text-text-primary text-nowrap">
-                      {row.residentName}
+                    <td className="p-4 text-nowrap">
+                      <ResidentCell row={row} />
                     </td>
                     <td className="p-4 text-nowrap text-gray-400 text-xs">
                       {formatReportDate(row.date)}
                     </td>
                     <td className="p-4 text-gray-600 text-nowrap">
                       {row.channel}
+                    </td>
+                    <td className="p-4 text-gray-600 text-nowrap">
+                      {collectorLabel(row)}
                     </td>
                     <td className="p-4">
                       <MaterialTagsList materials={row.materials} />
@@ -175,16 +214,21 @@ export const CollectionIntakeSection = ({dateRange, setDateRange}) => {
               key={i}
               className="shadow-none! new-border flex-col! items-start! gap-3"
             >
-              <div className="flex flex-row items-center justify-between w-full">
-                <p className="text-sm font-semibold text-text-primary">
-                  {row.residentName}
-                </p>
-                <p className="text-xs text-gray-500">{row.channel}</p>
+              <div className="flex flex-row items-start justify-between w-full gap-2">
+                <div className="text-sm">
+                  <ResidentCell row={row} />
+                </div>
+                <p className="text-xs text-gray-500 text-nowrap">{row.channel}</p>
               </div>
               <MaterialsList materials={row.materials} />
-              <p className="text-xs text-gray-400 pt-2 border-t border-gray-100 w-full">
-                {formatReportDate(row.date)}
-              </p>
+              <div className="flex flex-row items-center justify-between w-full pt-2 border-t border-gray-100 gap-2">
+                <p className="text-xs text-gray-500">
+                  Collector: {collectorLabel(row)}
+                </p>
+                <p className="text-xs text-gray-400 text-nowrap">
+                  {formatReportDate(row.date)}
+                </p>
+              </div>
             </Card>
           ))
         )}

@@ -99,8 +99,11 @@ export const Sidebar = () => {
     subItems: [
       { label: "Material Inventory", href: "/reports/material-inventory" },
       { label: "Collection & Intake", href: "/reports/collection-intake" },
-      { label: "Redemption & Rewards", href: "/reports/redemption-rewards" },
+      { label: "Redemptions", href: "/reports/redemptions" },
+      { label: "Rewards Released", href: "/reports/reward-releases" },
+      { label: "Reward Stock", href: "/reports/reward-stock" },
       { label: "Program Funds", href: "/reports/program-funds" },
+      { label: "Program Budgets", href: "/reports/program-budgets" },
     ],
   };
 

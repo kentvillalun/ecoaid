@@ -93,15 +93,20 @@ const PerformedByCell = ({ row }) => (
 export const ProgramFundsSection = ({ dateRange, setDateRange }) => {
   const [refetchCount, setRefetchCount] = useState(0);
 
+  // a date box is empty for a moment while it is being typed in; don't ask then
+  const hasDates = Boolean(dateRange.startDate && dateRange.endDate);
+
   const { data, isLoading, isError } = useFetch({
-    url: `/api/reports?type=program-funds&startDate=${dateRange.startDate}&endDate=${dateRange.endDate}`,
+    url: hasDates ? `/api/reports?type=program-funds&startDate=${dateRange.startDate}&endDate=${dateRange.endDate}` : "",
     refetchCount,
   });
 
   const handleRefetchCount = () => setRefetchCount((prev) => prev + 1);
 
-  const rows = data?.mergedRows ?? [];
-  const net = data?.net ?? 0;
+  const rows = data?.rows ?? [];
+  const totals = data?.totals;
+  const net = totals?.net ?? 0;
+  const closing = totals?.closingBalance ?? 0;
 
   return (
     <section className="flex flex-col gap-3">
@@ -120,7 +125,26 @@ export const ProgramFundsSection = ({ dateRange, setDateRange }) => {
       />
 
       {/* Summary cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+        <Card className="shadow-none! new-border flex flex-col items-start">
+          <div className="flex flex-row items-start justify-between w-full">
+            <p className="text-xs font-medium text-text-secondary">Opening Balance</p>
+            <IconContainer
+              icon={<ArrowUpRightIcon className="w-3 stroke-text-secondary" />}
+              className="rounded-full! p-2!"
+              containerColor="var(--color-icon-bg)"
+            />
+          </div>
+          <p className="md:text-2xl font-bold text-text-primary text-lg flex flex-row items-center gap-1.5">
+            {isLoading || isError ? "—" : formatCurrency(totals?.openingBalance ?? 0)}
+            <WalletIcon className="w-5 stroke-text-primary" />
+          </p>
+          <div className="flex flex-row items-center w-auto bg-gray-100 px-3 py-1 rounded-xl text-xs gap-2">
+            <WalletIcon className="w-3 stroke-gray-600" />
+            <p className="text-gray-600 font-medium">Before this date range</p>
+          </div>
+        </Card>
+
         <Card className="shadow-none! new-border flex flex-col items-start">
           <div className="flex flex-row items-start justify-between w-full">
             <p className="text-xs font-medium text-text-secondary">Total Income</p>
@@ -131,7 +155,7 @@ export const ProgramFundsSection = ({ dateRange, setDateRange }) => {
             />
           </div>
           <p className="md:text-2xl font-bold text-green-600 text-lg flex flex-row items-center gap-1.5">
-            {isLoading || isError ? "—" : formatCurrency(data?.totalIncome ?? 0)}
+            {isLoading || isError ? "—" : formatCurrency(totals?.totalIncome ?? 0)}
             <ArrowTrendingUpIcon className="w-5 stroke-green-600" />
           </p>
           <div className="flex flex-row items-center w-auto bg-green-50 px-3 py-1 rounded-xl text-xs gap-2">
@@ -150,7 +174,7 @@ export const ProgramFundsSection = ({ dateRange, setDateRange }) => {
             />
           </div>
           <p className="md:text-2xl font-bold text-red-600 text-lg flex flex-row items-center gap-1.5">
-            {isLoading || isError ? "—" : formatCurrency(data?.totalExpense ?? 0)}
+            {isLoading || isError ? "—" : formatCurrency(totals?.totalExpense ?? 0)}
             <ArrowTrendingDownIcon className="w-5 stroke-red-600" />
           </p>
           <div className="flex flex-row items-center w-auto bg-red-50 px-3 py-1 rounded-xl text-xs gap-2">
@@ -161,7 +185,7 @@ export const ProgramFundsSection = ({ dateRange, setDateRange }) => {
 
         <Card className="shadow-none! new-border flex flex-col items-start">
           <div className="flex flex-row items-start justify-between w-full">
-            <p className="text-xs font-medium text-text-secondary">Net</p>
+            <p className="text-xs font-medium text-text-secondary">Closing Balance</p>
             <IconContainer
               icon={<ArrowUpRightIcon className="w-3 stroke-text-secondary" />}
               className="rounded-full! p-2!"
@@ -169,17 +193,17 @@ export const ProgramFundsSection = ({ dateRange, setDateRange }) => {
             />
           </div>
           <p
-            className={`md:text-2xl font-bold text-lg flex flex-row items-center gap-1.5 ${net >= 0 ? "text-green-600" : "text-red-600"}`}
+            className={`md:text-2xl font-bold text-lg flex flex-row items-center gap-1.5 ${closing >= 0 ? "text-green-600" : "text-red-600"}`}
           >
-            {isLoading || isError ? "—" : formatCurrency(net)}
-            <ScaleIcon className={`w-5 ${net >= 0 ? "stroke-green-600" : "stroke-red-600"}`} />
+            {isLoading || isError ? "—" : formatCurrency(closing)}
+            <ScaleIcon className={`w-5 ${closing >= 0 ? "stroke-green-600" : "stroke-red-600"}`} />
           </p>
           <div
             className={`flex flex-row items-center w-auto px-3 py-1 rounded-xl text-xs gap-2 ${net >= 0 ? "bg-green-50" : "bg-red-50"}`}
           >
             <ScaleIcon className={`w-3 ${net >= 0 ? "stroke-green-700" : "stroke-red-700"}`} />
             <p className={`font-medium ${net >= 0 ? "text-green-700" : "text-red-700"}`}>
-              For this date range
+              Net {isLoading || isError ? "—" : formatCurrency(net)} this period
             </p>
           </div>
         </Card>
