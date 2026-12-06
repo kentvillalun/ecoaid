@@ -611,7 +611,7 @@ export default function JunkshopSalesPage() {
                     {HISTORY_HEADERS.map((h) => (
                       <th
                         key={h}
-                        className={`font-medium p-4 text-nowrap ${MONEY_HEADERS.includes(h) ? "text-right" : "text-start"}`}
+                        className={`font-medium p-4 text-nowrap ${MONEY_HEADERS.includes(h) || h === "Action" ? "text-right" : "text-start"}`}
                       >
                         {h}
                       </th>
@@ -698,9 +698,9 @@ export default function JunkshopSalesPage() {
                           <td className="p-4 text-nowrap text-gray-400 text-xs">
                             {formatDate(row.createdAt)}
                           </td>
-                          <td className="p-4">
+                          <td className="p-4 text-right">
                             {row.voidedAt ? (
-                              <div className="flex flex-col min-w-56">
+                              <div className="flex flex-col items-end text-right min-w-56">
                                 <span className="text-xs font-medium text-red-700">
                                   Voided by {row.voidedBy}
                                 </span>
@@ -797,7 +797,7 @@ export default function JunkshopSalesPage() {
                     <button
                       type="button"
                       onClick={() => setVoidingSale(row)}
-                      className="px-3 py-1.5 text-xs font-medium rounded-lg border border-red-200 text-red-600 hover:bg-red-50 hover:cursor-pointer"
+                      className="px-3 py-1.5 text-xs font-medium self-end rounded-lg border border-red-200 text-red-600 hover:bg-red-50 hover:cursor-pointer"
                     >
                       Void
                     </button>
