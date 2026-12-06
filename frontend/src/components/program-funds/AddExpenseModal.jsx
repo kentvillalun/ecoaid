@@ -115,72 +115,77 @@ export const AddExpenseModal = ({
       confirmLabel="Add Expense"
       confirmClassName="gradient-button"
       onConfirm={onSubmit}
+      modalClassName="max-w-[40%]"
     >
       <div className="p-6 flex flex-col gap-3">
-        <div className="flex flex-col gap-1">
-          <label htmlFor="programId" className="label">
-            Program <span className="text-red-500">*</span>
-          </label>
-          <div className="input">
-            <select
-              id="programId"
-              className="w-full outline-none"
-              value={programId}
-              onChange={(e) => {
-                setProgramId(e.target.value);
-                setProgramError(null);
-              }}
-            >
-              <option value="" disabled hidden>
-                Select program
-              </option>
-              {data?.programs?.map((p) => (
-                <option value={p.id} key={p.id}>
-                  {p.name}
+        <div className="grid md:grid-cols-3 grid-cols-2 gap-3">
+          <div className="flex flex-col gap-1 max-sm:col-span-2">
+            <label htmlFor="programId" className="label">
+              Program <span className="text-red-500">*</span>
+            </label>
+            <div className="input">
+              <select
+                id="programId"
+                className="w-full outline-none"
+                value={programId}
+                onChange={(e) => {
+                  setProgramId(e.target.value);
+                  setProgramError(null);
+                }}
+              >
+                <option value="" disabled hidden>
+                  Select program
                 </option>
-              ))}
-            </select>
+                {data?.programs?.map((p) => (
+                  <option value={p.id} key={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {programError && (
+              <p className="text-xs text-red-500">{programError}</p>
+            )}
           </div>
-          {programError && (
-            <p className="text-xs text-red-500">{programError}</p>
-          )}
-        </div>
 
-        <div className="flex flex-col gap-1">
-          <label htmlFor="expenseName" className="label">
-            Expense Name <span className="text-red-500">*</span>
-          </label>
-          <input
-            type="text"
-            id="expenseName"
-            className="input"
-            placeholder="Input expense name here"
-            value={expenseName}
-            onChange={(e) => {
-              setExpenseName(e.target.value);
-              setNameError(null);
-            }}
-          />
-          {nameError && <p className="text-xs text-red-500">{nameError}</p>}
-        </div>
+          <div className="flex flex-col gap-1">
+            <label htmlFor="expenseName" className="label">
+              Expense Name <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              id="expenseName"
+              className="input"
+              placeholder="Input expense name here"
+              value={expenseName}
+              onChange={(e) => {
+                setExpenseName(e.target.value);
+                setNameError(null);
+              }}
+            />
+            {nameError && <p className="text-xs text-red-500">{nameError}</p>}
+          </div>
 
-        <div className="flex flex-col gap-1">
-          <label htmlFor="amount" className="label">
-            Amount <span className="text-red-500">*</span>
-          </label>
-          <input
-            type="number"
-            id="amount"
-            className="input"
-            placeholder="Input amount here"
-            min={0}
-            value={amount}
-            onChange={(e) => {
-              setAmount(e.target.value);
-              setAmountError(null);
-            }}
-          />
-          {amountError && <p className="text-xs text-red-500">{amountError}</p>}
+          <div className="flex flex-col gap-1">
+            <label htmlFor="amount" className="label">
+              Amount <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="number"
+              id="amount"
+              className="input"
+              placeholder="Input amount here"
+              min={0}
+              value={amount}
+              onChange={(e) => {
+                setAmount(e.target.value);
+                setAmountError(null);
+              }}
+            />
+            {amountError && (
+              <p className="text-xs text-red-500">{amountError}</p>
+            )}
+          </div>
         </div>
 
         <div className="flex flex-col gap-1">

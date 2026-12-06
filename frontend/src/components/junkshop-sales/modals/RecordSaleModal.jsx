@@ -114,6 +114,7 @@ export function RecordSaleModal({
       confirmLabel="Record Sale"
       confirmClassName="gradient-button"
       onConfirm={() => handleSubmit()}
+      modalClassName="max-w-[40%]"
     >
       <div className="p-6 flex flex-col gap-4">
         {/* Junkshop select */}
@@ -170,33 +171,34 @@ export function RecordSaleModal({
                   </button>
                 </div>
 
-                {/* Material select */}
-                <div className="input flex items-center">
-                  <select
-                    className="w-full outline-none"
-                    defaultValue=""
-                    onChange={(e) => {
-                      updateRow(index, "materialId", e.target.value);
-                      setMaterialItemError(null);
-                    }}
-                    disabled={preselectedJunkshopId === ""}
-                  >
-                    <option value="" disabled hidden>
-                      {preselectedJunkshopId === ""
-                        ? "Please select a junkshop first"
-                        : "Select material"}
-                    </option>
-                    {selectedJunkshop?.priceItems?.map((item) => (
-                      <option value={item.material.id} key={item.material.id}>
-                        {item.material.name}
+                <div className="grid grid-cols-3 gap-2">
+                  {/* Material select */}
+                  <div className="input flex items-center mb-0">
+                    <select
+                      className="w-full outline-none"
+                      defaultValue=""
+                      onChange={(e) => {
+                        updateRow(index, "materialId", e.target.value);
+                        setMaterialItemError(null);
+                      }}
+                      disabled={preselectedJunkshopId === ""}
+                    >
+                      <option value="" disabled hidden>
+                        {preselectedJunkshopId === ""
+                          ? "Please select a junkshop first"
+                          : "Select material"}
                       </option>
-                    ))}
-                  </select>
-                </div>
+                      {selectedJunkshop?.priceItems?.map((item) => (
+                        <option value={item.material.id} key={item.material.id}>
+                          {item.material.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
 
-                {/* Quantity + Unit */}
-                <div className="flex flex-row gap-2">
-                  <div className="input flex-1 flex items-center mb-0">
+                  {/* Quantity + Unit */}
+
+                  <div className="input flex items-center mb-0">
                     <input
                       type="number"
                       className="w-full outline-none flex-1"
@@ -208,7 +210,7 @@ export function RecordSaleModal({
                       }}
                     />
                   </div>
-                  <div className="input w-24 flex items-center mb-0">
+                  <div className="input flex items-center mb-0 w-full">
                     <select
                       className="w-full outline-none"
                       defaultValue="KG"

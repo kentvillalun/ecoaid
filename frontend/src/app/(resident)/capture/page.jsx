@@ -164,6 +164,9 @@ export default function CapturePage() {
   };
 
   const onSubmit = async (data) => {
+    // a second press while the first is still uploading or sending would create a duplicate request
+    if (isSubmitting) return;
+
     try {
       setIsSubmitting(true);
 
@@ -661,11 +664,12 @@ export default function CapturePage() {
             </div>
 
             <button
-              className="gradient-button text-white py-2.5 rounded-xl mb-10"
+              className="gradient-button text-white py-2.5 rounded-xl mb-10 disabled:opacity-50"
               type="submit"
+              disabled={isSubmitting}
               onClick={() => checkCategory()}
             >
-              Submit Request
+              {isSubmitting ? "Submitting..." : "Submit Request"}
             </button>
           </form>
         )}

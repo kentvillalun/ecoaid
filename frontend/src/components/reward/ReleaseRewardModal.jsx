@@ -159,7 +159,9 @@ export const ReleaseRewardModal = ({
     }
 
     if (isOneTime && Object.values(beneficiary).some((n) => !n.trim())) {
-      setBeneficiaryError("Enter the beneficiary's first, middle and last name");
+      setBeneficiaryError(
+        "Enter the beneficiary's first, middle and last name",
+      );
       hasError = true;
     } else {
       setBeneficiaryError(null);
@@ -254,106 +256,108 @@ export const ReleaseRewardModal = ({
       onConfirm={onSubmit}
     >
       <div className="p-6 flex flex-col gap-3">
-        <div className="flex flex-col gap-1">
-          <label className="label">
-            Program <span className="text-red-500">*</span>
-          </label>
-          <div className="input flex items-center mb-0">
-            <select
-              className="w-full outline-none"
-              value={programId}
-              onChange={(e) => {
-                handleProgramChange(e);
-                setProgramError(null);
-              }}
-            >
-              <option value="" disabled hidden>
-                Select program
-              </option>
-              {activePrograms.map((p) => (
-                <option value={p.id} key={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          {programError && (
-            <p className="text-xs text-red-500 text-start">{programError}</p>
-          )}
-        </div>
-
-        <div className="flex flex-col gap-1">
-          <label className="label">
-            Resident <span className="text-red-500">*</span>
-          </label>
-          <div className="input flex flex-row items-center relative mb-0 gap-2">
-            <input
-              type="text"
-              className="w-full outline-none "
-              placeholder={
-                programId
-                  ? "Search registered resident"
-                  : "Select program first"
-              }
-              disabled={!programId}
-              value={searchQuery}
-              onChange={(e) => {
-                handleSearchChange(e);
-                setResidentError(null);
-              }}
-            />
-
-            {selectedResident && (
-              <span className="text-xs font-medium text-accent bg-accent-light rounded-3xl py-1 px-2 text-nowrap ">
-                {isCashMode
-                  ? formatCurrency(selectedResident.points)
-                  : `${selectedResident.points} pts`}
-              </span>
-            )}
-            {selectedResident && (
-              <button
-                className=" hover:cursor-pointer"
-                type="button"
-                onClick={() => {
-                  setSelectedResident(null);
-                  setSearchQuery("");
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full">
+          <div className="flex flex-col gap-1">
+            <label className="label">
+              Program <span className="text-red-500">*</span>
+            </label>
+            <div className="input flex items-center mb-0">
+              <select
+                className="w-full outline-none"
+                value={programId}
+                onChange={(e) => {
+                  handleProgramChange(e);
+                  setProgramError(null);
                 }}
               >
-                <XMarkIcon className="w-5 stroke-gray-400" />
-              </button>
-            )}
-            {searchQuery && !selectedResident && (
-              <div className="absolute bg-surface flex flex-col w-full items-start z-40 rounded-lg new-border text-sm py-2.5 top-11.5 left-0">
-                {searchResults.length > 0 ? (
-                  searchResults.map((r) => (
-                    <div
-                      key={r.id}
-                      className="px-3.5 hover:cursor-pointer hover:bg-gray-50 w-full py-1 flex flex-row items-center justify-between"
-                      onClick={() => {
-                        setSelectedResident(r);
-                        setSearchQuery(r.name);
-                        setResidentError(null);
-                      }}
-                    >
-                      <p className="text-text-primary">{r.name}</p>
-                      <p className="text-xs text-gray-500">
-                        {isCashMode
-                          ? formatCurrency(r.points)
-                          : `${r.points} pts`}
-                      </p>
-                    </div>
-                  ))
-                ) : (
-                  <p className="px-3.5 py-1 text-gray-500">
-                    No registered resident found
-                  </p>
-                )}
-              </div>
+                <option value="" disabled hidden>
+                  Select program
+                </option>
+                {activePrograms.map((p) => (
+                  <option value={p.id} key={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {programError && (
+              <p className="text-xs text-red-500 text-start">{programError}</p>
             )}
           </div>
-          {residentError && (
-            <p className="text-xs text-red-500 text-start">{residentError}</p>
-          )}
+
+          <div className="flex flex-col gap-1">
+            <label className="label">
+              Resident <span className="text-red-500">*</span>
+            </label>
+            <div className="input flex flex-row items-center relative mb-0 gap-2">
+              <input
+                type="text"
+                className="w-full outline-none "
+                placeholder={
+                  programId
+                    ? "Search registered resident"
+                    : "Select program first"
+                }
+                disabled={!programId}
+                value={searchQuery}
+                onChange={(e) => {
+                  handleSearchChange(e);
+                  setResidentError(null);
+                }}
+              />
+
+              {selectedResident && (
+                <span className="text-xs font-medium text-accent bg-accent-light rounded-3xl py-1 px-2 text-nowrap ">
+                  {isCashMode
+                    ? formatCurrency(selectedResident.points)
+                    : `${selectedResident.points} pts`}
+                </span>
+              )}
+              {selectedResident && (
+                <button
+                  className=" hover:cursor-pointer"
+                  type="button"
+                  onClick={() => {
+                    setSelectedResident(null);
+                    setSearchQuery("");
+                  }}
+                >
+                  <XMarkIcon className="w-5 stroke-gray-400" />
+                </button>
+              )}
+              {searchQuery && !selectedResident && (
+                <div className="absolute bg-surface flex flex-col w-full items-start z-40 rounded-lg new-border text-sm py-2.5 top-11.5 left-0">
+                  {searchResults.length > 0 ? (
+                    searchResults.map((r) => (
+                      <div
+                        key={r.id}
+                        className="px-3.5 hover:cursor-pointer hover:bg-gray-50 w-full py-1 flex flex-row items-center justify-between"
+                        onClick={() => {
+                          setSelectedResident(r);
+                          setSearchQuery(r.name);
+                          setResidentError(null);
+                        }}
+                      >
+                        <p className="text-text-primary">{r.name}</p>
+                        <p className="text-xs text-gray-500">
+                          {isCashMode
+                            ? formatCurrency(r.points)
+                            : `${r.points} pts`}
+                        </p>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="px-3.5 py-1 text-gray-500">
+                      No registered resident found
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+            {residentError && (
+              <p className="text-xs text-red-500 text-start">{residentError}</p>
+            )}
+          </div>
         </div>
 
         {isOneTime && (
@@ -423,58 +427,59 @@ export const ReleaseRewardModal = ({
                       <XMarkIcon className="w-5 stroke-gray-400" />
                     </button>
                   </div>
-
-                  <div className="input mb-2 flex items-center">
-                    <select
-                      className="w-full outline-none"
-                      disabled={!programId}
-                      onChange={(e) => {
-                        updateRow(index, "rewardItemId", e.target.value);
-                        setItemsError(null);
-                      }}
-                      value={row.rewardItemId}
-                    >
-                      <option value="" disabled hidden>
-                        {!programId
-                          ? "Select program first"
-                          : isRewardItemsLoading
-                            ? "Loading reward items"
-                            : rewardItems.length === 0
-                              ? "No reward items in this program"
-                              : "Select reward item"}
-                      </option>
-                      {rewardItems.map((r) => (
-                        <option
-                          value={r.id}
-                          key={r.id}
-                          disabled={r.available <= 0}
-                        >
-                          {r.available > 0
-                            ? `${r.name} (${r.available} available)`
-                            : `${r.name} (out of stock)`}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="flex flex-row gap-2">
-                    <div className="flex-1 input flex items-center gap-2">
-                      <input
-                        type="number"
-                        className="w-full outline-none flex-1"
-                        min={0}
-                        placeholder="e.g. 1"
+                  <div className="flex flex-row  gap-2">
+                    <div className="input mb-2 flex items-center">
+                      <select
+                        className="w-full outline-none"
+                        disabled={!programId}
                         onChange={(e) => {
-                          updateRow(index, "quantity", e.target.value);
+                          updateRow(index, "rewardItemId", e.target.value);
                           setItemsError(null);
                         }}
-                        value={row.quantity}
-                      />
-                      <label className="text-sm text-nowrap">
-                        {isCashMode
-                          ? `${formatCurrency(selectedItem?.pointCost ?? 0)}/item`
-                          : `${selectedItem?.pointCost ?? 0} pts/item`}
-                      </label>
+                        value={row.rewardItemId}
+                      >
+                        <option value="" disabled hidden>
+                          {!programId
+                            ? "Select program first"
+                            : isRewardItemsLoading
+                              ? "Loading reward items"
+                              : rewardItems.length === 0
+                                ? "No reward items in this program"
+                                : "Select reward item"}
+                        </option>
+                        {rewardItems.map((r) => (
+                          <option
+                            value={r.id}
+                            key={r.id}
+                            disabled={r.available <= 0}
+                          >
+                            {r.available > 0
+                              ? `${r.name} (${r.available} available)`
+                              : `${r.name} (out of stock)`}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="flex flex-row gap-2">
+                      <div className="flex-1 input flex items-center gap-2">
+                        <input
+                          type="number"
+                          className="w-full outline-none flex-1"
+                          min={0}
+                          placeholder="e.g. 1"
+                          onChange={(e) => {
+                            updateRow(index, "quantity", e.target.value);
+                            setItemsError(null);
+                          }}
+                          value={row.quantity}
+                        />
+                        <label className="text-sm text-nowrap">
+                          {isCashMode
+                            ? `${formatCurrency(selectedItem?.pointCost ?? 0)}/item`
+                            : `${selectedItem?.pointCost ?? 0} pts/item`}
+                        </label>
+                      </div>
                     </div>
                   </div>
                 </div>

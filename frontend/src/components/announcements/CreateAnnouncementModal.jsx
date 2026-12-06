@@ -64,7 +64,7 @@ export function CreateAnnouncementModal({
     if (success) {
       toast.dismiss();
       toast.success("Announcement created");
-      resetModal()
+      resetModal();
       handleRefetchCount();
     } else {
       toast.dismiss();
@@ -73,14 +73,14 @@ export function CreateAnnouncementModal({
   };
 
   const resetModal = () => {
-    setTitle("")
-    setCategory(null)
-    setContent("")
-    setTitleError(null)
-    setCategoryError(null)
-    setContentError(null)
-    setIsCreateModalOpen(false)
-  }
+    setTitle("");
+    setCategory(null);
+    setContent("");
+    setTitleError(null);
+    setCategoryError(null);
+    setContentError(null);
+    setIsCreateModalOpen(false);
+  };
 
   return createPortal(
     <Modal
@@ -94,53 +94,55 @@ export function CreateAnnouncementModal({
       onConfirm={() => handleSubmit()}
     >
       <div className="p-6 flex flex-col gap-4">
-        {/* Title */}
-        <div className="flex flex-col gap-1">
-          <label className="label">
-            Title <span className="text-red-500">*</span>
-          </label>
-          <div className="input flex items-center mb-0">
-            <input
-              type="text"
-              className="w-full outline-none"
-              placeholder="e.g. Community Cleanup Drive"
-              required
-              onChange={(e) => {
-                setTitle(e.target.value);
-                setTitleError(null);
-              }}
-            />
+        <div className="grid grid-cols-2 gap-4">
+          {/* Title */}
+          <div className="flex flex-col gap-1">
+            <label className="label">
+              Title <span className="text-red-500">*</span>
+            </label>
+            <div className="input flex items-center mb-0">
+              <input
+                type="text"
+                className="w-full outline-none"
+                placeholder="Community Cleanup Drive"
+                required
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                  setTitleError(null);
+                }}
+              />
+            </div>
+            {titleError && <p className="text-xs text-red-400">{titleError}</p>}
           </div>
-          {titleError && <p className="text-xs text-red-400">{titleError}</p>}
-        </div>
 
-        {/* Category */}
-        <div className="flex flex-col gap-1">
-          <label className="label">
-            Category <span className="text-red-500">*</span>
-          </label>
-          <div className="input flex items-center mb-0">
-            <select
-              className="w-full outline-none"
-              defaultValue=""
-              onChange={(e) => {
-                setCategory(e.target.value);
-                setCategoryError(null);
-              }}
-            >
-              <option value="" hidden disabled>
-                Choose a category
-              </option>
-              <option value="GENERAL">General</option>
-              <option value="EVENT">Event</option>
-              <option value="REMINDER">Reminder</option>
-              <option value="NOTICE">Notice</option>
-              <option value="ALERT">Alert</option>
-            </select>
+          {/* Category */}
+          <div className="flex flex-col gap-1">
+            <label className="label">
+              Category <span className="text-red-500">*</span>
+            </label>
+            <div className="input flex items-center mb-0">
+              <select
+                className="w-full outline-none"
+                defaultValue=""
+                onChange={(e) => {
+                  setCategory(e.target.value);
+                  setCategoryError(null);
+                }}
+              >
+                <option value="" hidden disabled>
+                  Choose a category
+                </option>
+                <option value="GENERAL">General</option>
+                <option value="EVENT">Event</option>
+                <option value="REMINDER">Reminder</option>
+                <option value="NOTICE">Notice</option>
+                <option value="ALERT">Alert</option>
+              </select>
+            </div>
+            {categoryError && (
+              <p className="text-xs text-red-400">{categoryError}</p>
+            )}
           </div>
-          {categoryError && (
-            <p className="text-xs text-red-400">{categoryError}</p>
-          )}
         </div>
 
         {/* Content */}

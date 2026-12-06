@@ -89,7 +89,8 @@ const VIEW_OPTIONS = [
 const KG_TO_LBS = 2.20462;
 
 function applyUnit(quantity, unit, displayUnit) {
-  if (unit === "PIECE") return { qty: formatQty(quantity, "PIECE"), label: "pcs" };
+  if (unit === "PIECE")
+    return { qty: formatQty(quantity, "PIECE"), label: "pcs" };
   if (displayUnit === "lbs")
     return { qty: formatQty(quantity * KG_TO_LBS, "lbs"), label: "lbs" };
   return { qty: formatQty(quantity, "kg"), label: "kg" };
@@ -296,7 +297,9 @@ export default function MaterialStockPage() {
         },
         // one option per material, even when it has stock in two units
         ...[
-          ...new Map(data.enrichedResults.map((m) => [m.materialId, m])).values(),
+          ...new Map(
+            data.enrichedResults.map((m) => [m.materialId, m]),
+          ).values(),
         ].map((m) => ({
           value: m.materialId,
           label: m.materialName,
@@ -412,7 +415,7 @@ export default function MaterialStockPage() {
               confirmClassName={"gradient-button"}
               onConfirm={() => onSubmit()}
             >
-              <div className="p-6 flex flex-col gap-3 ">
+              <div className="p-6 grid grid-cols-1 gap-3">
                 <div className="flex flex-col gap-1">
                   <label htmlFor="materialId" className="label">
                     Material <span className="text-red-500">*</span>
@@ -455,7 +458,7 @@ export default function MaterialStockPage() {
                   )}
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-2">
                   <div className="flex flex-col gap-1">
                     <label htmlFor="quantity" className="label">
                       {selectedMaterial?.unit === "PIECE"

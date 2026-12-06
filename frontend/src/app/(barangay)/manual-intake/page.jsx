@@ -39,7 +39,6 @@ const inter = Inter({
 
 const TABLE_HEADERS = ["Resident Name", "Sitio", "Materials", "Intake Date"];
 
-
 function ResidentNameCell({ name, isRegistered = true }) {
   return (
     <div className="flex flex-row items-center gap-2 flex-wrap">
@@ -169,7 +168,8 @@ export default function ManualIntakePage() {
     ...(sitioData?.sitios ?? []).map((s) => ({
       value: s.id,
       label: s.name,
-      count: allTransactions?.filter((t) => t.user?.sitioId === s.id).length ?? 0,
+      count:
+        allTransactions?.filter((t) => t.user?.sitioId === s.id).length ?? 0,
     })),
     {
       value: "NONE",
@@ -319,8 +319,6 @@ export default function ManualIntakePage() {
     };
   }, []);
 
-
-
   return (
     <Page className="bg-bg!">
       <BarangayTopBar title="Manual Pickup" />
@@ -374,89 +372,90 @@ export default function ManualIntakePage() {
                 </div>
 
                 {!showHousehold && (
-                <div className="flex flex-col gap-1">
-                  <label htmlFor="searchResident" className="label">
-                    Resident <span className="text-red-500">*</span>
-                  </label>
-                  <div className="input flex flex-row relative mb-0">
-                    <input
-                      type="text"
-                      className="w-full outline-none"
-                      id="searchResident"
-                      placeholder="Search and select resident or staff name"
-                      onChange={(e) => {
-                        setSearchTerm(e.target.value);
-                        setWhoError(null);
-                        if (!e.target.value) {
-                          setShowDropdown(false);
-                          setResidentsList([]);
-                        } else {
-                          if (selectedResident !== null)
-                            setSelectedResident(null);
-                          clearTimeout(timer.current);
-                          timer.current = setTimeout(() => {
-                            searchResidents(e.target.value);
-                          }, 500);
-                        }
-                      }}
-                      value={searchTerm}
-                      onFocus={() => {
-                        if (residentsList.length > 0 || searchTerm)
-                          setShowDropdown(true);
-                      }}
-                    />
-                    {selectedResident !== null && (
-                      <button
-                        className="hover:cursor-pointer"
-                        type="button"
-                        onClick={clearResidentSearch}
-                      >
-                        <XMarkIcon className="w-5 stroke-gray-400" />
-                      </button>
-                    )}
-                    {showDropdown && (
-                      <div
-                        className="absolute bg-surface flex flex-col w-full items-start z-40 rounded-lg new-border text-sm py-2.5 top-11.5 right-0"
-                        ref={dropdownRef}
-                      >
-                        {residentsList.length === 0 ? (
-                          <div className="px-3.5 w-full py-1">
-                            No residents or staff found. If they have no account
-                            yet, choose &quot;Not registered&quot; above.
-                          </div>
-                        ) : (
-                          residentsList.map((r) => (
-                            <div
-                              className="px-3.5 hover:cursor-pointer hover:bg-gray-50 w-full py-1"
-                              key={r.id}
-                              onClick={() => {
-                                setSelectedResident({
-                                  id: r.id,
-                                  displayName: formatFullName(r),
-                                });
-                                setSearchTerm(formatFullName(r));
-                                setShowDropdown(false);
-                                setWhoError(null);
-                              }}
-                            >
-                              <p className="">
-                                {formatFullName(r)}
-                                {r.role !== "RESIDENT" && (
-                                  <span className="ml-2 text-xs text-gray-400 uppercase">
-                                    {r.role.toLowerCase()}
-                                  </span>
-                                )}
-                              </p>
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor="searchResident" className="label">
+                      Resident <span className="text-red-500">*</span>
+                    </label>
+                    <div className="input flex flex-row relative mb-0">
+                      <input
+                        type="text"
+                        className="w-full outline-none"
+                        id="searchResident"
+                        placeholder="Search and select resident or staff name"
+                        onChange={(e) => {
+                          setSearchTerm(e.target.value);
+                          setWhoError(null);
+                          if (!e.target.value) {
+                            setShowDropdown(false);
+                            setResidentsList([]);
+                          } else {
+                            if (selectedResident !== null)
+                              setSelectedResident(null);
+                            clearTimeout(timer.current);
+                            timer.current = setTimeout(() => {
+                              searchResidents(e.target.value);
+                            }, 500);
+                          }
+                        }}
+                        value={searchTerm}
+                        onFocus={() => {
+                          if (residentsList.length > 0 || searchTerm)
+                            setShowDropdown(true);
+                        }}
+                      />
+                      {selectedResident !== null && (
+                        <button
+                          className="hover:cursor-pointer"
+                          type="button"
+                          onClick={clearResidentSearch}
+                        >
+                          <XMarkIcon className="w-5 stroke-gray-400" />
+                        </button>
+                      )}
+                      {showDropdown && (
+                        <div
+                          className="absolute bg-surface flex flex-col w-full items-start z-40 rounded-lg new-border text-sm py-2.5 top-11.5 right-0"
+                          ref={dropdownRef}
+                        >
+                          {residentsList.length === 0 ? (
+                            <div className="px-3.5 w-full py-1">
+                              No residents or staff found. If they have no
+                              account yet, choose &quot;Not registered&quot;
+                              above.
                             </div>
-                          ))
-                        )}
-                      </div>
+                          ) : (
+                            residentsList.map((r) => (
+                              <div
+                                className="px-3.5 hover:cursor-pointer hover:bg-gray-50 w-full py-1"
+                                key={r.id}
+                                onClick={() => {
+                                  setSelectedResident({
+                                    id: r.id,
+                                    displayName: formatFullName(r),
+                                  });
+                                  setSearchTerm(formatFullName(r));
+                                  setShowDropdown(false);
+                                  setWhoError(null);
+                                }}
+                              >
+                                <p className="">
+                                  {formatFullName(r)}
+                                  {r.role !== "RESIDENT" && (
+                                    <span className="ml-2 text-xs text-gray-400 uppercase">
+                                      {r.role.toLowerCase()}
+                                    </span>
+                                  )}
+                                </p>
+                              </div>
+                            ))
+                          )}
+                        </div>
+                      )}
+                    </div>
+                    {whoError && (
+                      <p className="text-xs text-red-400 px-2">{whoError}</p>
                     )}
                   </div>
-                  {whoError && (
-                    <p className="text-xs text-red-400 px-2">{whoError}</p>
-                  )}
-                </div>
                 )}
 
                 {showHousehold && (
@@ -480,8 +479,8 @@ export default function ManualIntakePage() {
                       <p className="text-xs text-red-400 px-2">{whoError}</p>
                     )}
                     <p className="text-xs text-text-secondary">
-                      For residents without an account. This record won&apos;t be
-                      linked to an account or earn points.
+                      For residents without an account. This record won&apos;t
+                      be linked to an account or earn points.
                     </p>
                   </div>
                 )}
@@ -512,33 +511,34 @@ export default function ManualIntakePage() {
                             <XMarkIcon className="w-5 stroke-gray-400" />
                           </button>
                         </div>
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                          <div className="flex flex-col gap-2 max-sm:col-span-2">
+                            <div className="input mb-0">
+                              <select
+                                className="w-full outline-none"
+                                onChange={(e) =>
+                                  handleMaterialChange(index, e.target.value)
+                                }
+                                value={material.materialId}
+                              >
+                                <option value="" disabled hidden>
+                                  Select material
+                                </option>
+                                {data?.materials?.map((m) => (
+                                  <option value={m.id} className="" key={m.id}>
+                                    {m.name}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                            {rowErrors[index]?.materialId && (
+                              <p className="text-xs text-red-400">
+                                {rowErrors[index].materialId}
+                              </p>
+                            )}
+                          </div>
 
-                        <div className="input">
-                          <select
-                            className="w-full outline-none"
-                            onChange={(e) =>
-                              handleMaterialChange(index, e.target.value)
-                            }
-                            value={material.materialId}
-                          >
-                            <option value="" disabled hidden>
-                              Select material
-                            </option>
-                            {data?.materials?.map((m) => (
-                              <option value={m.id} className="" key={m.id}>
-                                {m.name}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                        {rowErrors[index]?.materialId && (
-                          <p className="text-xs text-red-400 px-2 mb-2">
-                            {rowErrors[index].materialId}
-                          </p>
-                        )}
-
-                        <div className="flex flex-row gap-2 items-start">
-                          <div className="flex-2">
+                          <div className="flex flex-col gap-2">
                             <div className="input mb-0">
                               <input
                                 type="number"
@@ -552,12 +552,12 @@ export default function ManualIntakePage() {
                               />
                             </div>
                             {rowErrors[index]?.amount && (
-                              <p className="text-xs text-red-400 px-2 mt-1">
+                              <p className="text-xs text-red-400">
                                 {rowErrors[index].amount}
                               </p>
                             )}
                           </div>
-                          <div className="flex-1 min-w-28">
+                          <div className="flex flex-col w-full gap-2">
                             <div className="input mb-0">
                               <select
                                 className="w-full outline-none"
@@ -576,7 +576,7 @@ export default function ManualIntakePage() {
                               </select>
                             </div>
                             {rowErrors[index]?.unit && (
-                              <p className="text-xs text-red-400 px-2 mt-1">
+                              <p className="text-xs text-red-400">
                                 {rowErrors[index].unit}
                               </p>
                             )}
@@ -669,9 +669,7 @@ export default function ManualIntakePage() {
                     >
                       <td className="p-4">
                         {row.user ? (
-                          <ResidentNameCell
-                            name={formatFullName(row?.user)}
-                          />
+                          <ResidentNameCell name={formatFullName(row?.user)} />
                         ) : (
                           <ResidentNameCell
                             name={row?.householdName}

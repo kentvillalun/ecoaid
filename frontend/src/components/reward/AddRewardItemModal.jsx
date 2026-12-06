@@ -60,7 +60,7 @@ export const AddRewardItemModal = ({
     setCategoryError(null);
   };
 
-  const trimmedName = name.trim()
+  const trimmedName = name.trim();
 
   const onSubmit = async () => {
     let hasError = false;
@@ -86,7 +86,7 @@ export const AddRewardItemModal = ({
       setCategoryError(null);
     }
 
-    const quantityNumber = Number(quantity)
+    const quantityNumber = Number(quantity);
     if (quantity <= 0 || !Number.isInteger(quantityNumber)) {
       setQuantityError("Quantity must be a whole number greater than 0");
       hasError = true;
@@ -156,8 +156,8 @@ export const AddRewardItemModal = ({
               className="w-full outline-none"
               value={programId}
               onChange={(e) => {
-                setProgramId(e.target.value)
-                setProgramError(null)
+                setProgramId(e.target.value);
+                setProgramError(null);
               }}
             >
               <option value="" disabled hidden>
@@ -175,51 +175,53 @@ export const AddRewardItemModal = ({
           )}
         </div>
 
-        <div className="flex flex-col gap-1">
-          <label htmlFor="name" className="label">
-            Reward Item Name <span className="text-red-500">*</span>
-          </label>
-          <input
-            type="text"
-            id="name"
-            className="input"
-            placeholder="Input reward item name"
-            value={name}
-            onChange={(e) => {
-              setName(e.target.value)
-              setNameError(null)
-            }}
-          />
-          {nameError && <p className="text-xs text-red-500">{nameError}</p>}
-        </div>
-
-        <div className="flex flex-col gap-1">
-          <label htmlFor="category" className="label">
-            Category <span className="text-red-500">*</span>
-          </label>
-          <div className="input">
-            <select
-              id="category"
-              className="w-full outline-none"
-              value={category}
+        <div className="grid grid-cols-2 gap-3">
+          <div className="flex flex-col gap-1">
+            <label htmlFor="name" className="label">
+              Reward Item Name <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              id="name"
+              className="input"
+              placeholder="Input reward item name"
+              value={name}
               onChange={(e) => {
-                setCategory(e.target.value)
-                setCategoryError(null)
+                setName(e.target.value);
+                setNameError(null);
               }}
-            >
-              <option value="" disabled hidden>
-                Select category
-              </option>
-              {CATEGORY_OPTIONS.map((c) => (
-                <option value={c.value} key={c.value}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
+            />
+            {nameError && <p className="text-xs text-red-500">{nameError}</p>}
           </div>
-          {categoryError && (
-            <p className="text-xs text-red-500">{categoryError}</p>
-          )}
+
+          <div className="flex flex-col gap-1">
+            <label htmlFor="category" className="label">
+              Category <span className="text-red-500">*</span>
+            </label>
+            <div className="input">
+              <select
+                id="category"
+                className="w-full outline-none"
+                value={category}
+                onChange={(e) => {
+                  setCategory(e.target.value);
+                  setCategoryError(null);
+                }}
+              >
+                <option value="" disabled hidden>
+                  Select category
+                </option>
+                {CATEGORY_OPTIONS.map((c) => (
+                  <option value={c.value} key={c.value}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {categoryError && (
+              <p className="text-xs text-red-500">{categoryError}</p>
+            )}
+          </div>
         </div>
 
         <div className="flex flex-row gap-3">
@@ -235,8 +237,8 @@ export const AddRewardItemModal = ({
               min={0}
               value={quantity}
               onChange={(e) => {
-                setQuantity(e.target.value)
-                setQuantityError(null)
+                setQuantity(e.target.value);
+                setQuantityError(null);
               }}
             />
             {quantityError && (
@@ -256,8 +258,8 @@ export const AddRewardItemModal = ({
               min={0}
               value={pointCost}
               onChange={(e) => {
-                setPointCost(e.target.value)
-                setPointCostError(null)
+                setPointCost(e.target.value);
+                setPointCostError(null);
               }}
             />
             {pointCostError && (
