@@ -12,6 +12,7 @@ const pickupRequest = async (req, res) => {
       photoUrl,
       notes,
       isAssorted,
+      clientRequestId,
     } = req.body ?? {};
 
     const userId = req.user.id;
@@ -26,6 +27,11 @@ const pickupRequest = async (req, res) => {
       return res.status(400).json({ error: "Missing required fields" });
     }
 
+    // optional, but when sent it must be a plain string
+    if (clientRequestId != null && typeof clientRequestId !== "string") {
+      return res.status(400).json({ error: "Invalid request id" });
+    }
+
     await prisma.pickupRequests.create({
       data: {
         userId,
@@ -36,11 +42,16 @@ const pickupRequest = async (req, res) => {
         notes,
         isAssorted,
         barangayId,
+        clientRequestId,
       },
     });
 
     return res.status(200).json({ message: "Request submittion success" });
   } catch (error) {
+    // P2002 = unique constraint: this request id was already saved (double press or retry), so it is not an error
+    if (error.code === "P2002") {
+      return res.status(200).json({ message: "Request submittion success" });
+    }
     return res.status(500).json({ error: error.message });
   }
 };

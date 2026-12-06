@@ -211,10 +211,14 @@ model PickupRequests {
   isAssorted Boolean @default(false)
   photoMismatch Boolean @default(false)
 
+  // Sent by the form once per request, so a double press or a retry cannot create a second row
+  clientRequestId String?
 
   collectionItems CollectionItem[]
   stockTransactionLog StockTransactionLog[]
   notification Notifications[]
+
+  @@unique([userId, clientRequestId])
 }
 
 model Category {

@@ -46,6 +46,10 @@ const fileToBase64 = (file) => {
 
 export default function CapturePage() {
   const fileInputRef = useRef(null);
+  // a ref flips at once, unlike state, so it blocks a second press before the button re-renders
+  const submittingRef = useRef(false);
+  // one id per request: a double press or a retry sends the same id and the server saves it once
+  const requestIdRef = useRef(null);
   const [capturedImageUrl, setCapturedImageUrl] = useState(null);
   const [imageFile, setImageFile] = useState(null);
   const [isFormVisible, setIsFormVisible] = useState(false);
@@ -165,10 +169,12 @@ export default function CapturePage() {
 
   const onSubmit = async (data) => {
     // a second press while the first is still uploading or sending would create a duplicate request
-    if (isSubmitting) return;
+    if (submittingRef.current) return;
+    submittingRef.current = true;
 
     try {
       setIsSubmitting(true);
+      if (!requestIdRef.current) requestIdRef.current = crypto.randomUUID();
 
       const finalFile = compressedFile ?? (await compressImage());
       const uploadUrl = await uploadToCloudinary(finalFile);
@@ -191,6 +197,7 @@ export default function CapturePage() {
           ...data,
           photoUrl: uploadUrl,
           materialId: data.isAssorted ? null : data.materialId,
+          clientRequestId: requestIdRef.current,
         }),
         credentials: "include",
       });
@@ -201,6 +208,7 @@ export default function CapturePage() {
       }
 
       if (response.ok) {
+        requestIdRef.current = null;
         reset();
         setCapturedImageUrl(null);
         setCloudinaryUrl(null);
@@ -214,6 +222,7 @@ export default function CapturePage() {
     } catch (error) {
       toast.error("There is a problem submitting request");
     } finally {
+      submittingRef.current = false;
       setIsSubmitting(false);
     }
   };
