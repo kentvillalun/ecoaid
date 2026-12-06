@@ -1,4 +1,5 @@
 import { Modal } from "@/components/ui/Modal";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -12,6 +13,7 @@ import { useFetch } from "@/hooks/useFetch";
 import { useMutation } from "@/hooks/useMutation";
 import { formatFullName } from "@/lib/formatFullName";
 import { handleUnauthorized } from "@/lib/handleUnauthorized";
+import { formatQty } from "@/lib/formatQty";
 
 const emptyRow = () => ({
   categoryId: "",
@@ -26,6 +28,12 @@ const emptyRowErrors = () => ({
   actualValue: null,
   actualUnit: null,
 });
+
+// shortcut: 3x is a guess. The summary warns when the weight is this many times
+// bigger or smaller than the resident's estimate (same unit only)
+const ESTIMATE_RATIO_LIMIT = 3;
+
+const unitLabel = (unit) => (unit === "PIECE" ? "pcs" : unit?.toLowerCase());
 
 // "Photo does not match" switch, shared by Complete and Reject: the collector
 // only sees the mismatch in person, so both outcomes can report it
@@ -60,6 +68,9 @@ export const InProgressActions = ({
   material,
   isAssorted,
   categories,
+  residentName,
+  estimatedValue,
+  estimatedUnit,
 }) => {
   
   const [isOpen, setIsOpen] = useState(false);
@@ -71,6 +82,8 @@ export const InProgressActions = ({
   const [actualUnit, setActualUnit] = useState(material?.defaultUnit ?? "");
   const { updateStatus, errorMessageRef, resultRef } = useUpdate();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // set once the form passes validation; the summary confirm saves it
+  const [pendingFinalize, setPendingFinalize] = useState(null);
   // the collector's call: the photo did not match what was really collected
   const [photoMismatch, setPhotoMismatch] = useState(false);
 
@@ -272,7 +285,52 @@ export const InProgressActions = ({
     if (categoryId) loadMaterials(0, categoryId);
   };
 
-  const handleAssortedConfirm = async () => {
+  // the summary shows names, and the options only hold the ones loaded for the row
+  const getMaterialName = (index, materialId) => {
+    if (materialId === material?.id) return material.name;
+    return (
+      materialOptions[index]?.find((m) => m.id === materialId)?.name ??
+      "Selected material"
+    );
+  };
+
+  // the form is valid: show the summary, nothing is saved yet
+  const askToFinalize = (finalItems, isAssortedRecord) => {
+    setPendingFinalize({ items: finalItems, isAssorted: isAssortedRecord });
+  };
+
+  // the summary was confirmed: the only place that saves the collection
+  const handleFinalize = async () => {
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
+    toast.loading("Finalizing Record ");
+    const success = await updateStatus({
+      id,
+      status: "COLLECTED",
+      items: pendingFinalize.items.map((item) => ({
+        materialId: item.materialId,
+        actualValue: item.actualValue,
+        actualUnit: item.actualUnit,
+      })),
+      isAssorted: pendingFinalize.isAssorted,
+      photoMismatch,
+    });
+    setIsSubmitting(false);
+    toast.dismiss();
+    setPendingFinalize(null);
+
+    if (success) {
+      toast.success("Record finalized! Request collected!");
+      setIsOpen(false);
+      resetForm();
+      finishAfterAction();
+    } else {
+      toast.error("Something went wrong");
+    }
+  };
+
+  const handleAssortedConfirm = () => {
     if (isSubmitting) return;
 
     // check every row at once so the user sees all the problems in one go
@@ -288,33 +346,19 @@ export const InProgressActions = ({
       return;
     }
 
-    setIsSubmitting(true);
-    toast.loading("Finalizing Record ");
-    const success = await updateStatus({
-      id,
-      status: "COLLECTED",
-      // the inputs hold strings, the request gets real numbers
-      items: items.map((item) => ({
-        ...item,
+    askToFinalize(
+      items.map((item, index) => ({
+        materialId: item.materialId,
+        name: getMaterialName(index, item.materialId),
+        // the inputs hold strings, the request gets real numbers
         actualValue: Number(item.actualValue),
+        actualUnit: item.actualUnit,
       })),
-      isAssorted: true,
-      photoMismatch,
-    });
-    setIsSubmitting(false);
-    toast.dismiss();
-
-    if (success) {
-      toast.success("Record finalized! Request collected!");
-      setIsOpen(false);
-      resetForm();
-      finishAfterAction();
-    } else {
-      toast.error("Something went wrong");
-    }
+      true,
+    );
   };
 
-  const handleSimpleConfirm = async () => {
+  const handleSimpleConfirm = () => {
     if (isSubmitting) return;
 
     // the collector can change the requested material, so the first row is the
@@ -331,26 +375,17 @@ export const InProgressActions = ({
 
     if (Object.values(nextErrors).some(Boolean)) return;
 
-    setIsSubmitting(true);
-    toast.loading("Finalizing Record ");
-    const success = await updateStatus({
-      id,
-      status: "COLLECTED",
-      items: [{ materialId, actualValue: Number(actualValue), actualUnit }],
-      isAssorted: false,
-      photoMismatch,
-    });
-    setIsSubmitting(false);
-    toast.dismiss();
-
-    if (success) {
-      toast.success("Record finalized! Request collected!");
-      setIsOpen(false);
-      resetForm();
-      finishAfterAction();
-    } else {
-      toast.error("Something went wrong");
-    }
+    askToFinalize(
+      [
+        {
+          materialId,
+          name: getMaterialName(0, materialId),
+          actualValue: Number(actualValue),
+          actualUnit,
+        },
+      ],
+      false,
+    );
   };
 
   const loadMaterials = async (index, categoryId) => {
@@ -392,6 +427,20 @@ export const InProgressActions = ({
 
     loadMaterials(index, categoryId);
   };
+
+  // the resident's estimate covers one material, so only the single form
+  // compares it. Different units are not compared: converting would be a guess
+  const summaryItem = pendingFinalize?.items[0];
+  const showEstimate =
+    pendingFinalize && !pendingFinalize.isAssorted && estimatedValue > 0;
+  const estimateRatio =
+    showEstimate && estimatedUnit === summaryItem.actualUnit
+      ? summaryItem.actualValue / estimatedValue
+      : null;
+  const estimateLooksOff =
+    estimateRatio !== null &&
+    (estimateRatio > ESTIMATE_RATIO_LIMIT ||
+      estimateRatio < 1 / ESTIMATE_RATIO_LIMIT);
 
   return (
     <div
@@ -477,7 +526,7 @@ export const InProgressActions = ({
             subtitle={"Please input the actual weight of the recyclable"}
             icon={<ScaleIcon className="w-6 stroke-accent" />}
             status={"IN_PROGRESS"}
-            confirmLabel={"Confirm"}
+            confirmLabel={"Review"}
             confirmClassName={
               "gradient-button transition-all duration-200 ease-in-out "
             }
@@ -487,6 +536,7 @@ export const InProgressActions = ({
             }}
             onConfirm={assorted ? handleAssortedConfirm : handleSimpleConfirm}
             isPill={true}
+            modalClassName={"lg:min-w-[40%] lg:max-w-[40%]"}
           >
             <div className="flex flex-col gap-2 px-6 pt-6">
               <div className="flex flex-row gap-1 items-center justify-start text-sm flex-wrap">
@@ -528,43 +578,45 @@ export const InProgressActions = ({
                       </button>
                     </div>
 
-                    <div className="input">
-                      <select
-                        className="w-full outline-none"
-                        onChange={(e) =>
-                          handleCategoryChange(index, e.target.value)
-                        }
-                        value={item.categoryId}
-                      >
-                        <option value="" disabled hidden>
-                          Category
-                        </option>
-                        {categories?.map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.name}
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="input">
+                        <select
+                          className="w-full outline-none"
+                          onChange={(e) =>
+                            handleCategoryChange(index, e.target.value)
+                          }
+                          value={item.categoryId}
+                        >
+                          <option value="" disabled hidden>
+                            Category
                           </option>
-                        ))}
-                      </select>
-                    </div>
+                          {categories?.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
 
-                    <div className="input">
-                      <select
-                        className="w-full outline-none"
-                        onChange={(e) =>
-                          handleItemMaterialChange(index, e.target.value)
-                        }
-                        disabled={!item.categoryId}
-                        value={item.materialId}
-                      >
-                        <option value="" disabled hidden>
-                          Material
-                        </option>
-                        {materialOptions[index]?.map((m) => (
-                          <option value={m.id} key={m.id}>
-                            {m.name}
+                      <div className="input">
+                        <select
+                          className="w-full outline-none"
+                          onChange={(e) =>
+                            handleItemMaterialChange(index, e.target.value)
+                          }
+                          disabled={!item.categoryId}
+                          value={item.materialId}
+                        >
+                          <option value="" disabled hidden>
+                            Material
                           </option>
-                        ))}
-                      </select>
+                          {materialOptions[index]?.map((m) => (
+                            <option value={m.id} key={m.id}>
+                              {m.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
                     </div>
                     {itemErrors[index]?.materialId && (
                       <p className="text-xs text-red-400 px-2 mb-2">
@@ -633,42 +685,44 @@ export const InProgressActions = ({
                 <label className="font-medium text-base text-text-primary px-2">
                   Material <span className="text-red-500">*</span>
                 </label>
-                <div className="input">
-                  <select
-                    className="w-full outline-none"
-                    onChange={(e) =>
-                      handleCategoryChange(0, e.target.value)
-                    }
-                    value={items[0].categoryId}
-                  >
-                    <option value="" disabled hidden>
-                      Category
-                    </option>
-                    {categories?.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="input">
+                    <select
+                      className="w-full outline-none"
+                      onChange={(e) =>
+                        handleCategoryChange(0, e.target.value)
+                      }
+                      value={items[0].categoryId}
+                    >
+                      <option value="" disabled hidden>
+                        Category
                       </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="input">
-                  <select
-                    className="w-full outline-none"
-                    onChange={(e) =>
-                      handleItemMaterialChange(0, e.target.value)
-                    }
-                    disabled={!items[0].categoryId}
-                    value={items[0].materialId}
-                  >
-                    <option value="" disabled hidden>
-                      Material
-                    </option>
-                    {materialOptions[0]?.map((m) => (
-                      <option value={m.id} key={m.id}>
-                        {m.name}
+                      {categories?.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="input">
+                    <select
+                      className="w-full outline-none"
+                      onChange={(e) =>
+                        handleItemMaterialChange(0, e.target.value)
+                      }
+                      disabled={!items[0].categoryId}
+                      value={items[0].materialId}
+                    >
+                      <option value="" disabled hidden>
+                        Material
                       </option>
-                    ))}
-                  </select>
+                      {materialOptions[0]?.map((m) => (
+                        <option value={m.id} key={m.id}>
+                          {m.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
                 {singleErrors.materialId && (
                   <p className="text-xs text-red-400 px-2 mb-2">
@@ -728,6 +782,54 @@ export const InProgressActions = ({
               onChange={setPhotoMismatch}
             />
           </Modal>,
+          document.body,
+        )}
+
+      {pendingFinalize &&
+        createPortal(
+          <ConfirmModal
+            isOpen={true}
+            title={"Finalize this collection?"}
+            subtitle={residentName}
+            confirmLabel={"Finalize"}
+            isLoading={isSubmitting}
+            onClose={() => !isSubmitting && setPendingFinalize(null)}
+            onConfirm={handleFinalize}
+          >
+            <div className="p-6 flex flex-col gap-4 text-sm">
+              <div className="rounded-lg border border-gray-200 divide-y divide-gray-200">
+                {pendingFinalize.items.map((item, index) => (
+                  <div
+                    key={index}
+                    className="flex flex-row justify-between gap-4 p-3"
+                  >
+                    <span className="text-gray-600">{item.name}</span>
+                    <span className="font-semibold text-text-primary text-nowrap">
+                      {formatQty(item.actualValue, item.actualUnit)}{" "}
+                      {unitLabel(item.actualUnit)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              {showEstimate && (
+                <p
+                  className={
+                    estimateLooksOff
+                      ? "rounded-lg bg-amber-50 border border-amber-200 p-3 text-amber-800"
+                      : "text-gray-600"
+                  }
+                >
+                  The resident estimated {formatQty(estimatedValue, estimatedUnit)}{" "}
+                  {unitLabel(estimatedUnit)}.
+                  {estimateLooksOff && " Double-check the weight."}
+                </p>
+              )}
+              <p className="text-gray-600">
+                This adds to the Material Recycling Facility inventory and
+                cannot be edited afterward.
+              </p>
+            </div>
+          </ConfirmModal>,
           document.body,
         )}
 

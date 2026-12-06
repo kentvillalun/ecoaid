@@ -1,5 +1,7 @@
 import { prisma } from "../config/db.js";
 import { formatFullName } from "../utils/formatFullName.js";
+import { getFundBalance } from "../utils/fundBalance.js";
+import { formatCurrency } from "../utils/formatCurrency.js";
 
 const addExpense = async (req, res) => {
   try {
@@ -8,6 +10,14 @@ const addExpense = async (req, res) => {
 
     if (!programId || !amount || !description || !name) {
       return res.status(404).json({ error: "Required fields are missing" });
+    }
+
+    // the fund can't go below zero, money that was never earned can't be spent
+    const fundBalance = await getFundBalance(barangayId);
+    if (amount > fundBalance + 0.005) {
+      return res.status(422).json({
+        error: `Not enough funds. The fund balance is ${formatCurrency(Math.max(fundBalance, 0))}.`,
+      });
     }
 
     const user = await prisma.user.findUnique({
@@ -38,6 +48,52 @@ const addExpense = async (req, res) => {
   }
 };
 
+// Void an expense added by mistake. It stays in history, marked voided, and
+// no longer counts against the program funds.
+const voidExpense = async (req, res) => {
+  try {
+    const { id: expenseId } = req.params;
+    const { reason } = req.body ?? {};
+    const { id, barangayId } = req.user;
+
+    const trimmedReason = typeof reason === "string" ? reason.trim() : "";
+    if (!trimmedReason) {
+      return res.status(422).json({ error: "A reason is required" });
+    }
+
+    const expense = await prisma.programExpense.findUnique({
+      where: { id: expenseId, barangayId },
+      select: { voidedAt: true },
+    });
+
+    if (!expense) {
+      return res.status(404).json({ error: "Expense not found" });
+    }
+
+    if (expense.voidedAt) {
+      return res.status(409).json({ error: "This expense is already voided" });
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id, barangayId },
+      select: { firstName: true, middleName: true, lastName: true },
+    });
+
+    await prisma.programExpense.update({
+      where: { id: expenseId, barangayId },
+      data: {
+        voidedAt: new Date(),
+        voidedBy: formatFullName(user),
+        voidReason: trimmedReason,
+      },
+    });
+
+    return res.status(200).json({ message: "Expense voided successfully" });
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+};
+
 const getExpenses = async (req, res) => {
   try {
     const { barangayId } = req.user;
@@ -57,6 +113,9 @@ const getExpenses = async (req, res) => {
         description: true,
         performedBy: true,
         performedByRole: true,
+        voidedAt: true,
+        voidedBy: true,
+        voidReason: true,
       },
     });
 
@@ -73,13 +132,14 @@ const getProgramFundSummary = async (req, res) => {
     const { barangayId } = req.user;
 
     const totalExpenses = await prisma.programExpense.aggregate({
-      where: { barangayId },
+      where: { barangayId, voidedAt: null },
       _sum: { amount: true },
     });
 
     const sales = await prisma.junkshopSaleItem.findMany({
       where: {
         junkshopSale: {
+          voidedAt: null,
           junkshop: {
             barangayId,
           },
@@ -102,6 +162,7 @@ const getProgramFundSummary = async (req, res) => {
         name: true,
         allotedBudget: true,
         expenses: {
+          where: { voidedAt: null },
           select: {
             amount: true,
           },
@@ -153,6 +214,9 @@ const getTransactionLogs = async (req, res) => {
         performedBy: true,
         performedByRole: true,
         createdAt: true,
+        voidedAt: true,
+        voidedBy: true,
+        voidReason: true,
       },
       orderBy: {
         createdAt: "desc"
@@ -181,6 +245,9 @@ const getTransactionLogs = async (req, res) => {
         performedBy: true,
         performedByRole: true,
         createdAt: true,
+        voidedAt: true,
+        voidedBy: true,
+        voidReason: true,
       },
       orderBy: {
         createdAt: "desc"
@@ -210,4 +277,4 @@ const getTransactionLogs = async (req, res) => {
   }
 };
 
-export { addExpense, getExpenses, getProgramFundSummary, getTransactionLogs };
+export { addExpense, voidExpense, getExpenses, getProgramFundSummary, getTransactionLogs };

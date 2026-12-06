@@ -323,6 +323,7 @@ export const getProgramFundsReport = async (barangayId, startDate, endDate) => {
 
   const sales = await prisma.junkshopSale.findMany({
     where: {
+      voidedAt: null,
       junkshop: {
         barangayId,
       },
@@ -363,6 +364,7 @@ export const getProgramFundsReport = async (barangayId, startDate, endDate) => {
   const expenses = await prisma.programExpense.findMany({
     where: {
       barangayId,
+      voidedAt: null,
       createdAt: {
         gte: new Date(startDate),
         lt: end,

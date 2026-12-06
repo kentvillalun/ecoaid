@@ -160,3 +160,32 @@ Staff (CAPTAIN, SECRETARY, SK, TREASURER) can fix a mistaken redemption transact
 - Name searches (manual intake, redemption, reward inventory) match the middle name too.
 - Residents do not pick a sitio when they sign up. CAPTAIN and SECRETARY assign it later in Edit Resident, and it must belong to their own barangay.
 - Screens hide the sitio when nobody has one yet, so a barangay that does not use sitios never sees an empty column.
+
+## 22. Correcting Manual Intakes and Stock Outs
+
+Staff (CAPTAIN, SECRETARY, SK, COLLECTOR) can fix a mistaken manual intake with Edit or Delete on the Manual Pickup table and cards. Recording an intake first shows a summary to confirm.
+
+- **Edit** changes the materials, amounts and units. A registered resident can't be changed. The name of a household (no account) can be corrected and can't be blank. The intake keeps its original date, so reports stay on the right day.
+- **Delete** is for an intake recorded for the wrong resident. It removes the intake, its items and its stock ledger rows. Record it again for the right resident. A resident that the intake had verified stays verified.
+- Both rewrite only the intake's own `StockTransactionLog` rows, so MRF Inventory corrects itself. No history of the old version is kept. A manual intake earns no points.
+- Both are **blocked** when the change would take stock below zero for any material (for example it was already sold or taken out). Staff must deal with the sale or stock out first.
+
+Staff (CAPTAIN, SECRETARY, SK, COLLECTOR) can also Edit or Delete a **manual stock out** on the MRF Inventory page. Recording one first shows a summary of the stock before and after.
+
+- **Edit** changes the amount only. To change the material, delete the stock out and record it again. The new amount can't be more than the current stock plus the stock out's own amount.
+- **Delete** adds the stock back, so nothing blocks it.
+- Only manual stock outs (source Manual Adjustment) have these buttons. Every other movement is fixed in its own module.
+
+## 23. Voiding Junkshop Sales and Program Expenses
+
+Sales and expenses are money records, so they are never edited or deleted. A mistake is fixed by voiding the record and entering the correct one again.
+
+- **Who:** the same roles that can record them (sales: Captain, Secretary, Treasurer; expenses: Captain, Secretary, Treasurer, SK).
+- **Reason required.** The record keeps who voided it, when, and why.
+- **The record stays in history**, dimmed, with the amount struck through and the void reason shown. It cannot be un-voided or edited. If the void was a mistake, record the sale or expense again.
+- **Voided sale:** its stock out rows are removed, so the materials go back to the inventory. This can never be blocked by a low balance. It no longer counts as income anywhere (Dashboard, Program Funds, Reports).
+- **Voided expense:** it no longer counts against the program's budget or the fund balance, so the money goes back to the program funds.
+- **Record Sale** and **Add Expense** show a summary before saving. Add Expense warns when the amount is more than what is left in the program budget, but does not block it.
+- Reports leave voided records out entirely. The history screens still show them.
+- **The fund balance (sales income minus expenses) can never go below zero.** The server refuses an expense bigger than the fund balance, and refuses to void a sale when part of its money was already spent (the fund would go negative). Voiding an expense is never blocked.
+- The Program Funds history has a **Voided** tab. Voided records show only under All and Voided, so the Income and Expenses tabs match the summary cards.

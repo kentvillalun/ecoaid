@@ -9,6 +9,8 @@ import { BarangayHeaderCard } from "@/components/ui/BarangayHeaderCard";
 import { Card } from "@/components/ui/Card";
 import { MaterialTag } from "@/components/ui/MaterialTag";
 import { Modal } from "@/components/ui/Modal";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { DeleteIntakeModal } from "@/components/manual-intake/DeleteIntakeModal";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { DropdownFilter } from "@/components/ui/DropdownFilter";
 import { useFetch } from "@/hooks/useFetch";
@@ -16,6 +18,7 @@ import { formatDate } from "@/lib/formatDate";
 import {
   Bars3BottomLeftIcon,
   InboxArrowDownIcon,
+  PencilSquareIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
 
@@ -37,7 +40,13 @@ const inter = Inter({
   weight: ["400", "500", "600", "700"],
 });
 
-const TABLE_HEADERS = ["Resident Name", "Sitio", "Materials", "Intake Date"];
+const TABLE_HEADERS = [
+  "Resident Name",
+  "Sitio",
+  "Materials",
+  "Intake Date",
+  "Action",
+];
 
 function ResidentNameCell({ name, isRegistered = true }) {
   return (
@@ -81,7 +90,13 @@ export default function ManualIntakePage() {
   // household section
   const [rowErrors, setRowErrors] = useState([emptyRowErrors()]);
   const [whoError, setWhoError] = useState(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // the intake being edited or deleted, null when none. Edit reuses the record
+  // modal, only the materials and amounts can change.
+  const [editingIntake, setEditingIntake] = useState(null);
+  const [deletingIntake, setDeletingIntake] = useState(null);
+  // true while the "Record this intake?" summary is open
+  const [isConfirming, setIsConfirming] = useState(false);
 
   const clearRowError = (index, field) => {
     setRowErrors((prev) =>
@@ -141,7 +156,7 @@ export default function ManualIntakePage() {
     url: "/api/material/barangay",
     refetchCount: materialRefetchCount,
   });
-  const { makeRequest, errorMessageRef } = useMutation();
+  const { makeRequest, errorMessageRef, isLoading: isSubmitting } = useMutation();
   const [householdName, setHouseholdName] = useState("");
   const [transactionsRefetchCount, setTransactionsRefetchCount] = useState(0);
   const {
@@ -192,14 +207,39 @@ export default function ManualIntakePage() {
   const handleTransactionRefetchCount = () =>
     setTransactionsRefetchCount((prev) => prev + 1);
 
-  const onSubmit = async () => {
+  const getName = (intake) =>
+    intake.user ? formatFullName(intake.user) : intake.householdName;
+
+  const openEdit = (intake) => {
+    setEditingIntake(intake);
+    setHouseholdName(intake.householdName ?? "");
+    setMaterialRows(
+      intake.manualIntakeItems.map((item) => ({
+        materialId: item.materialId,
+        amount: String(item.quantity),
+        unit: item.unit,
+      })),
+    );
+    setRowErrors(intake.manualIntakeItems.map(() => emptyRowErrors()));
+    setIsModalOpen(true);
+  };
+
+  // checks the form, then asks for a confirmation (record) or saves (edit)
+  const onSubmit = () => {
     if (isSubmitting) return;
 
     let nextWhoError = null;
-    if (showHousehold && !householdName.trim()) {
-      nextWhoError = "Enter the resident's name";
-    } else if (!showHousehold && !selectedResident) {
-      nextWhoError = "Search and select a resident or staff";
+    if (editingIntake) {
+      // a registered resident can't change, a household name can
+      if (!editingIntake.user && !householdName.trim()) {
+        nextWhoError = "Enter the resident's name";
+      }
+    } else {
+      if (showHousehold && !householdName.trim()) {
+        nextWhoError = "Enter the resident's name";
+      } else if (!showHousehold && !selectedResident) {
+        nextWhoError = "Search and select a resident or staff";
+      }
     }
 
     // check every row at once so the user sees all the problems in one go
@@ -217,7 +257,20 @@ export default function ManualIntakePage() {
     );
     if (nextWhoError || hasRowError) return;
 
-    setIsSubmitting(true);
+    if (editingIntake) handleSave();
+    else setIsConfirming(true);
+  };
+
+  const items = () =>
+    materialRows.map((row) => ({
+      materialId: row.materialId,
+      quantity: Number(row.amount),
+      unit: row.unit,
+    }));
+
+  const handleRecord = async () => {
+    if (isSubmitting) return;
+
     toast.loading("Creating intake transaction");
 
     const success = await makeRequest({
@@ -225,15 +278,10 @@ export default function ManualIntakePage() {
       body: {
         userId: showHousehold ? undefined : selectedResident?.id,
         householdName: showHousehold ? householdName.trim() : undefined,
-        items: materialRows.map((row) => ({
-          materialId: row.materialId,
-          quantity: Number(row.amount),
-          unit: row.unit,
-        })),
+        items: items(),
       },
     });
 
-    setIsSubmitting(false);
     toast.dismiss();
 
     if (success) {
@@ -241,13 +289,43 @@ export default function ManualIntakePage() {
       handleTransactionRefetchCount();
       resetModal();
     } else {
+      setIsConfirming(false);
       toast.error(
         errorMessageRef.current ?? "Creating intake transaction failed",
       );
     }
   };
 
+  const handleSave = async () => {
+    if (isSubmitting) return;
+
+    toast.loading("Updating intake transaction");
+
+    const success = await makeRequest({
+      url: `/api/manual-intake/${editingIntake.id}`,
+      method: "PATCH",
+      body: {
+        items: items(),
+        householdName: editingIntake.user ? undefined : householdName.trim(),
+      },
+    });
+
+    toast.dismiss();
+
+    if (success) {
+      toast.success("Intake transaction updated");
+      handleTransactionRefetchCount();
+      resetModal();
+    } else {
+      toast.error(
+        errorMessageRef.current ?? "Updating intake transaction failed",
+      );
+    }
+  };
+
   const resetModal = () => {
+    setEditingIntake(null);
+    setIsConfirming(false);
     setName("");
     setResidentsList([]);
     setIsSearchLoading(false);
@@ -336,42 +414,89 @@ export default function ManualIntakePage() {
                 resetModal();
                 setIsModalOpen(false);
               }}
-              icon={<InboxArrowDownIcon className="w-6 stroke-accent" />}
-              title={"Record Intake"}
-              subtitle={
-                "Record collected materials for a resident or household."
+              icon={
+                editingIntake ? (
+                  <PencilSquareIcon className="w-6 stroke-accent" />
+                ) : (
+                  <InboxArrowDownIcon className="w-6 stroke-accent" />
+                )
               }
-              confirmLabel={"Record Intake"}
+              title={editingIntake ? "Edit Intake" : "Record Intake"}
+              subtitle={
+                editingIntake
+                  ? "Fix the materials or amounts. A registered resident can't be changed."
+                  : "Record collected materials for a resident or household."
+              }
+              confirmLabel={editingIntake ? "Save Changes" : "Review"}
               confirmClassName={"gradient-button"}
               onConfirm={() => onSubmit()}
             >
               <div className="flex flex-col gap-3 p-6">
-                <div className="flex flex-row gap-1 items-center justify-start text-sm flex-wrap">
-                  <button
-                    className={`py-1.5 px-3 rounded-full new-border ${!showHousehold ? "gradient-button text-white" : "bg-surface text-gray-600"} transition-all ease-in-out duration-200`}
-                    type="button"
-                    onClick={() => {
-                      setShowHousehold(false);
-                      setHouseholdName("");
-                      setWhoError(null);
-                    }}
-                  >
-                    Registered resident
-                  </button>
-                  <button
-                    className={`py-1.5 px-3 rounded-full new-border ${showHousehold ? "gradient-button text-white" : "bg-surface text-gray-600"} transition-all ease-in-out duration-200`}
-                    type="button"
-                    onClick={() => {
-                      setShowHousehold(true);
-                      clearResidentSearch();
-                      setWhoError(null);
-                    }}
-                  >
-                    Not registered
-                  </button>
-                </div>
+                {editingIntake?.user && (
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor="editResident" className="label">
+                      Resident
+                    </label>
+                    <input
+                      type="text"
+                      className="input mb-0 disabled:bg-gray-100"
+                      id="editResident"
+                      value={getName(editingIntake)}
+                      disabled
+                    />
+                  </div>
+                )}
 
-                {!showHousehold && (
+                {editingIntake && !editingIntake.user && (
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor="editHousehold" className="label">
+                      Household / Resident name{" "}
+                      <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      className="input mb-0"
+                      id="editHousehold"
+                      value={householdName}
+                      onChange={(e) => {
+                        setHouseholdName(e.target.value);
+                        setWhoError(null);
+                      }}
+                    />
+                    {whoError && (
+                      <p className="text-xs text-red-400 px-2">{whoError}</p>
+                    )}
+                  </div>
+                )}
+
+                {!editingIntake && (
+                  <div className="flex flex-row gap-1 items-center justify-start text-sm flex-wrap">
+                    <button
+                      className={`py-1.5 px-3 rounded-full new-border ${!showHousehold ? "gradient-button text-white" : "bg-surface text-gray-600"} transition-all ease-in-out duration-200`}
+                      type="button"
+                      onClick={() => {
+                        setShowHousehold(false);
+                        setHouseholdName("");
+                        setWhoError(null);
+                      }}
+                    >
+                      Registered resident
+                    </button>
+                    <button
+                      className={`py-1.5 px-3 rounded-full new-border ${showHousehold ? "gradient-button text-white" : "bg-surface text-gray-600"} transition-all ease-in-out duration-200`}
+                      type="button"
+                      onClick={() => {
+                        setShowHousehold(true);
+                        clearResidentSearch();
+                        setWhoError(null);
+                      }}
+                    >
+                      Not registered
+                    </button>
+                  </div>
+                )}
+
+                {!editingIntake && !showHousehold && (
                   <div className="flex flex-col gap-1">
                     <label htmlFor="searchResident" className="label">
                       Resident <span className="text-red-500">*</span>
@@ -458,10 +583,10 @@ export default function ManualIntakePage() {
                   </div>
                 )}
 
-                {showHousehold && (
+                {!editingIntake && showHousehold && (
                   <div className="flex flex-col gap-1">
                     <label htmlFor="household" className="label">
-                      Household / resident name{" "}
+                      Household / Resident name{" "}
                       <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -601,6 +726,56 @@ export default function ManualIntakePage() {
             document.body,
           )}
 
+        {isConfirming &&
+          createPortal(
+            <ConfirmModal
+              isOpen={true}
+              title={"Record this intake?"}
+              subtitle={
+                showHousehold ? householdName.trim() : selectedResident?.displayName
+              }
+              confirmLabel={"Record"}
+              isLoading={isSubmitting}
+              onClose={() => !isSubmitting && setIsConfirming(false)}
+              onConfirm={handleRecord}
+            >
+              <div className="p-6 flex flex-col gap-4 text-sm">
+                <div className="flex flex-col gap-2">
+                  {materialRows.map((row, index) => (
+                    <div
+                      key={index}
+                      className="flex flex-row justify-between gap-4"
+                    >
+                      <span className="text-gray-600">
+                        {data?.materials?.find((m) => m.id === row.materialId)
+                          ?.name ?? "Material"}
+                      </span>
+                      <span className="font-semibold text-text-primary text-right lowercase">
+                        {formatQty(Number(row.amount), row.unit)}{" "}
+                        {row.unit === "PIECE" ? "pcs" : row.unit}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-gray-600">
+                  This adds the materials to the Material Recycling Facility
+                  inventory. You can still edit or delete the record later,
+                  unless the stock was already sold or removed.
+                </p>
+              </div>
+            </ConfirmModal>,
+            document.body,
+          )}
+
+        {deletingIntake && (
+          <DeleteIntakeModal
+            intake={deletingIntake}
+            name={getName(deletingIntake)}
+            onClose={() => setDeletingIntake(null)}
+            onDeleted={handleTransactionRefetchCount}
+          />
+        )}
+
         <section className="flex flex-col gap-3">
           <SectionHeader
             title="Intake History"
@@ -642,13 +817,13 @@ export default function ManualIntakePage() {
               <tbody className="divide-y divide-gray-100">
                 {isLoading ? (
                   <tr className="max-w-md">
-                    <td className="text-center" colSpan={4}>
+                    <td className="text-center" colSpan={5}>
                       <Spinner />
                     </td>
                   </tr>
                 ) : isError ? (
                   <tr className="max-w-md">
-                    <td className="text-center" colSpan={4}>
+                    <td className="text-center" colSpan={5}>
                       <Error
                         handleRefetchCount={handleTransactionRefetchCount}
                         text={"Unable to get your intake transactions"}
@@ -657,7 +832,7 @@ export default function ManualIntakePage() {
                   </tr>
                 ) : filteredTransactions?.length === 0 ? (
                   <tr className="max-w-md">
-                    <td className="text-center" colSpan={9}>
+                    <td className="text-center" colSpan={5}>
                       <Empty text={"No items"} subtext={emptySubtext} />
                     </td>
                   </tr>
@@ -721,6 +896,22 @@ export default function ManualIntakePage() {
                       </td>
                       <td className="p-4 text-nowrap">
                         {formatDate(row.createdAt)}
+                      </td>
+                      <td className="p-4">
+                        <div className="flex items-center justify-start gap-4">
+                          <button
+                            className="text-gray-500 hover:underline hover:cursor-pointer"
+                            onClick={() => openEdit(row)}
+                          >
+                            Edit
+                          </button>
+                          <button
+                            className="text-red-500 hover:underline hover:cursor-pointer"
+                            onClick={() => setDeletingIntake(row)}
+                          >
+                            Delete
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))
@@ -818,6 +1009,20 @@ export default function ManualIntakePage() {
                         ? "material"
                         : "materials"}
                     </p>
+                  </div>
+                  <div className="flex flex-row items-center justify-end gap-4 w-full text-sm">
+                    <button
+                      className="text-gray-500 hover:cursor-pointer"
+                      onClick={() => openEdit(row)}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      className="text-red-500 hover:cursor-pointer"
+                      onClick={() => setDeletingIntake(row)}
+                    >
+                      Delete
+                    </button>
                   </div>
                 </Card>
               ))

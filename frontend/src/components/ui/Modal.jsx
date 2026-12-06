@@ -28,6 +28,7 @@ export const Modal = ({
   buttonLabelSize = "text-md",
   formOnSubmit,
   confirmType = "button",
+  confirmDisabled = false,
   modalClassName = ""
 }) => {
   return (
@@ -77,9 +78,10 @@ export const Modal = ({
                   {cancelLabel}
                 </button>
                 <button
-                  className={`py-2.5 ${confirmClassName}  text-white rounded-lg hover:cursor-pointer hover:opacity-95 transition-all duration-200 ease-in-out transform active:scale-95`}
+                  className={`py-2.5 ${confirmClassName}  text-white rounded-lg hover:cursor-pointer hover:opacity-95 transition-all duration-200 ease-in-out transform active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed`}
                   onClick={onConfirm}
                   type={confirmType}
+                  disabled={confirmDisabled}
                 >
                   {confirmLabel}
                 </button>

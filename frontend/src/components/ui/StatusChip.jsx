@@ -1,5 +1,6 @@
 import { Inter } from "next/font/google";
 import { FunnelIcon } from "@heroicons/react/24/outline";
+import { twMerge } from "tailwind-merge";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -17,13 +18,18 @@ export const StatusChip = ({
   setCurrentTab,
   data,
   getItemValue,
+  // set to false when the tabs sit next to another filter that has the label
+  showLabel = true,
+  className = ""
 }) => {
   return (
-    <div className="gap-2 flex flex-row items-center justify-start overflow-x-auto pb-3 min-h-15 md:min-h-5 overflow-y-hidden">
-      <div className="flex flex-row text-gray-600 text-sm items-center justify-center gap-1">
-        <FunnelIcon className="w-4" />
-        <p>Filter:</p>
-      </div>
+    <div className={`gap-2 flex flex-row items-center justify-start overflow-x-auto min-h-15 md:min-h-5 overflow-y-hidden ${twMerge("pb-3", className)}`}>
+      {showLabel && (
+        <div className="flex flex-row text-gray-600 text-sm items-center justify-center gap-1">
+          <FunnelIcon className="w-4" />
+          <p>Filter:</p>
+        </div>
+      )}
       {STATUS_TABS.map((tab) => {
         const isActive = currentTab === tab.key;
         const count = tab.key.includes("ALL")

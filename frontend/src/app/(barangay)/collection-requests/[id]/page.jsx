@@ -318,6 +318,9 @@ export default function RequestDetails() {
                 </h3>
                 <InProgressActions
                   id={id}
+                  residentName={req?.user ? formatFullName(req.user) : ""}
+                  estimatedValue={req?.estimatedValue}
+                  estimatedUnit={req?.estimatedUnit}
                   variant={"detail"}
                   onSuccess={() => router.push("/collection-requests")}
                   material={req?.material}

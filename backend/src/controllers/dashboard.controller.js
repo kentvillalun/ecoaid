@@ -27,11 +27,11 @@ const getDashboardStats = async (req, res) => {
         _sum: { quantity: true },
       }),
       prisma.programExpense.aggregate({
-        where: { barangayId },
+        where: { barangayId, voidedAt: null },
         _sum: { amount: true },
       }),
       prisma.junkshopSaleItem.findMany({
-        where: { junkshopSale: { junkshop: { barangayId } } },
+        where: { junkshopSale: { voidedAt: null, junkshop: { barangayId } } },
         select: { cost: true, quantity: true },
       }),
     ]);

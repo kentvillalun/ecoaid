@@ -12,6 +12,7 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 import { IconContainer } from "@/components/ui/IconContainer";
 import { MaterialTag } from "@/components/ui/MaterialTag";
 import { DropdownFilter } from "@/components/ui/DropdownFilter";
+import { VoidModal } from "@/components/ui/VoidModal";
 import { RecordSaleModal } from "@/components/junkshop-sales/modals/RecordSaleModal";
 import {
   BuildingStorefrontIcon,
@@ -97,6 +98,7 @@ const HISTORY_HEADERS = [
   "Total Amount",
   "Performed By",
   "Date",
+  "Action",
 ];
 
 export default function JunkshopSalesPage() {
@@ -106,6 +108,8 @@ export default function JunkshopSalesPage() {
   const [salesJunkshopFilter, setSalesJunkshopFilter] = useState("ALL");
 
   const [salesRefetchCount, setSalesRefetchCount] = useState(0);
+  // the sale being voided, null when none
+  const [voidingSale, setVoidingSale] = useState(null);
   const [preselectedJunkshop, setPreselectedJunkshop] = useState("");
   const {
     data: salesData,
@@ -617,13 +621,13 @@ export default function JunkshopSalesPage() {
                 <tbody className="divide-y divide-gray-100">
                   {isSalesLoading ? (
                     <tr className="max-w-md">
-                      <td className="text-center" colSpan={5}>
+                      <td className="text-center" colSpan={HISTORY_HEADERS.length}>
                         <Spinner />
                       </td>
                     </tr>
                   ) : isSalesError ? (
                     <tr className="max-w-md">
-                      <td className="text-center" colSpan={5}>
+                      <td className="text-center" colSpan={HISTORY_HEADERS.length}>
                         <Error
                           handleRefetchCount={handleSalesRefetchCount}
                           subtext={
@@ -634,7 +638,7 @@ export default function JunkshopSalesPage() {
                     </tr>
                   ) : filteredSales?.length === 0 ? (
                     <tr className="max-w-md">
-                      <td className="text-center" colSpan={5}>
+                      <td className="text-center" colSpan={HISTORY_HEADERS.length}>
                         <Empty
                           text={salesEmptyText}
                           subtext={salesEmptySubtext}
@@ -648,7 +652,7 @@ export default function JunkshopSalesPage() {
                       return (
                         <tr
                           key={row.id}
-                          className="text-start hover:bg-bg transition-all duration-150"
+                          className={`text-start hover:bg-bg transition-all duration-150 ${row.voidedAt ? "opacity-60" : ""}`}
                         >
                           <td className="p-4 font-medium text-text-primary text-nowrap">
                             {row?.junkshop?.name}
@@ -674,7 +678,9 @@ export default function JunkshopSalesPage() {
                               )}
                             </HoverPortal>
                           </td>
-                          <td className="p-4 text-right font-bold text-text-primary tabular-nums text-nowrap">
+                          <td
+                            className={`p-4 text-right font-bold text-text-primary tabular-nums text-nowrap ${row.voidedAt ? "line-through" : ""}`}
+                          >
                             {formatCurrency(row.totalAmount)}
                           </td>
                           <td className="p-4 text-nowrap">
@@ -691,6 +697,26 @@ export default function JunkshopSalesPage() {
                           </td>
                           <td className="p-4 text-nowrap text-gray-400 text-xs">
                             {formatDate(row.createdAt)}
+                          </td>
+                          <td className="p-4">
+                            {row.voidedAt ? (
+                              <div className="flex flex-col min-w-56">
+                                <span className="text-xs font-medium text-red-700">
+                                  Voided by {row.voidedBy}
+                                </span>
+                                <span className="text-xs text-gray-500 whitespace-normal">
+                                  {row.voidReason}
+                                </span>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setVoidingSale(row)}
+                                className="px-3 py-1.5 text-xs font-medium rounded-lg text-red-600 hover:bg-red-50 hover:cursor-pointer"
+                              >
+                                Void
+                              </button>
+                            )}
                           </td>
                         </tr>
                       );
@@ -733,13 +759,15 @@ export default function JunkshopSalesPage() {
               filteredSales?.map((row, i) => (
                 <Card
                   key={row.id ?? i}
-                  className="flex flex-col items-start gap-3 shadow-none! new-border"
+                  className={`flex flex-col items-start gap-3 shadow-none! new-border ${row.voidedAt ? "opacity-60" : ""}`}
                 >
                   <div className="flex flex-row items-center justify-between w-full">
                     <p className="text-sm font-semibold text-text-primary">
                       {row.junkshop.name}
                     </p>
-                    <p className="text-sm font-bold text-accent tabular-nums">
+                    <p
+                      className={`text-sm font-bold text-accent tabular-nums ${row.voidedAt ? "line-through" : ""}`}
+                    >
                       {formatCurrency(row.totalAmount)}
                     </p>
                   </div>
@@ -761,6 +789,19 @@ export default function JunkshopSalesPage() {
                       )}
                     </div>
                   </div>
+                  {row.voidedAt ? (
+                    <p className="text-xs text-red-700">
+                      Voided by {row.voidedBy}: {row.voidReason}
+                    </p>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setVoidingSale(row)}
+                      className="px-3 py-1.5 text-xs font-medium rounded-lg border border-red-200 text-red-600 hover:bg-red-50 hover:cursor-pointer"
+                    >
+                      Void
+                    </button>
+                  )}
                 </Card>
               ))
             )}
@@ -776,6 +817,27 @@ export default function JunkshopSalesPage() {
           setPreselectedJunkshop={setPreselectedJunkshop}
           setSalesRefetchCount={setSalesRefetchCount}
         />
+
+        {voidingSale && (
+          <VoidModal
+            title={"Void this sale?"}
+            subtitle={voidingSale.junkshop.name}
+            url={`/api/junkshop-sales/${voidingSale.id}/void`}
+            successMessage={"Sale voided"}
+            onClose={() => setVoidingSale(null)}
+            onVoided={handleSalesRefetchCount}
+          >
+            <p>
+              This sale of {formatCurrency(voidingSale.totalAmount)} will no
+              longer count as income, and its materials go back to the
+              inventory. It stays in the history marked as voided.
+            </p>
+            <p>
+              This cannot be undone. If the void was a mistake, record the sale
+              again.
+            </p>
+          </VoidModal>
+        )}
 
         <JunkshopDetailModal
           isOpen={isJunkshopModalOpen}

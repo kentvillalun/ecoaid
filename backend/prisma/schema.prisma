@@ -484,6 +484,11 @@ model JunkshopSale {
   performedByRole String?
   createdAt DateTime @default(now())
 
+  // a voided sale stays in history but no longer counts as income or stock out
+  voidedAt DateTime?
+  voidedBy String?
+  voidReason String?
+
   saleItems JunkshopSaleItem[]
   stockTransactionLog StockTransactionLog[]
 }
@@ -547,6 +552,11 @@ model ProgramExpense {
   description String
   performedBy String
   performedByRole String
+
+  // a voided expense stays in history but no longer counts against the funds
+  voidedAt DateTime?
+  voidedBy String?
+  voidReason String?
 
   createdAt DateTime @default(now())
 }

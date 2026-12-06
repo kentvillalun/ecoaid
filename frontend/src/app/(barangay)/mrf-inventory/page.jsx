@@ -1,7 +1,7 @@
 "use client";
 
 import { formatQty } from "@/lib/formatQty";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Inter } from "next/font/google";
 import { Page } from "@/components/layout/Page";
 import { PageContent } from "@/components/layout/PageContent";
@@ -16,6 +16,9 @@ import {
   ArchiveBoxIcon,
   Bars3BottomLeftIcon,
   ArrowUpTrayIcon,
+  ArrowsUpDownIcon,
+  ChevronDownIcon,
+  PencilSquareIcon,
   ScaleIcon,
   CubeIcon,
   ArrowUpRightIcon,
@@ -30,6 +33,8 @@ import { formatDate } from "@/lib/formatDate";
 import { Empty } from "@/components/ui/Empty";
 import { createPortal } from "react-dom";
 import { Modal } from "@/components/ui/Modal";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { DeleteStockOutModal } from "@/components/mrf-inventory/DeleteStockOutModal";
 import { toast } from "sonner";
 import { useMutation } from "@/hooks/useMutation";
 
@@ -79,6 +84,20 @@ const TABLE_HEADERS = [
   "Current Total",
   "Source",
   "Date",
+  "Action",
+];
+
+// stock in / stock out is decided by the source, so one dropdown covers both:
+// the first three are the whole direction, the rest are one source each
+const MOVEMENT_OPTIONS = [
+  { key: "ALL", label: "All movements" },
+  { key: "IN", label: "All stock in" },
+  { key: "OUT", label: "All stock out" },
+  { key: "COLLECTION_REQUEST", label: "Collection Request", divider: true },
+  { key: "MANUAL_INTAKE", label: "Manual Intake" },
+  { key: "REDEMPTION", label: "Redemption" },
+  { key: "JUNKSHOP_SALES", label: "Junkshop Sales" },
+  { key: "MANUAL_ADJUSTMENT", label: "Manual Adjustment" },
 ];
 
 const VIEW_OPTIONS = [
@@ -235,6 +254,19 @@ export default function MaterialStockPage() {
   const [displayUnit, setDisplayUnit] = useState("kg");
   const [activeView, setActiveView] = useState("log");
   const [materialFilter, setMaterialFilter] = useState("ALL");
+  const [movementFilter, setMovementFilter] = useState("ALL");
+  const [showMovementDropdown, setShowMovementDropdown] = useState(false);
+  const movementDropdownRef = useRef(null);
+
+  useEffect(() => {
+    const handler = (e) => {
+      if (!movementDropdownRef?.current?.contains(e.target))
+        setShowMovementDropdown(false);
+    };
+
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
   const [refetchCount, setRefetchCount] = useState(0);
   const { data, isLoading, isError } = useFetch({
     url: "/api/mrf-inventory/",
@@ -258,12 +290,44 @@ export default function MaterialStockPage() {
   // the input holds the raw string, it is converted to a number on submit
   const [quantity, setQuantity] = useState("");
   const [errors, setErrors] = useState(EMPTY_ERRORS);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const { makeRequest, errorMessageRef } = useMutation();
+  // true while the "Record this stock out?" summary is open
+  const [isConfirming, setIsConfirming] = useState(false);
+  const { makeRequest, errorMessageRef, isLoading: isSubmitting } = useMutation();
 
-  const selectedMaterial = data?.enrichedResults?.find(
-    (e) => `${e.materialId}_${e.unit}` === selectedStockKey,
+  // the stock out being edited or deleted, null when none. Edit reuses the
+  // record modal, only the amount can change.
+  const [editingStockOut, setEditingStockOut] = useState(null);
+  const [deletingStockOut, setDeletingStockOut] = useState(null);
+
+  const pickedMaterial = data?.enrichedResults?.find(
+    (e) => `${e.materialId}_${e.unit}` ===
+      (editingStockOut
+        ? `${editingStockOut.materialId}_${editingStockOut.unit}`
+        : selectedStockKey),
   );
+
+  // when editing, the stock out itself can be raised up to the balance plus its
+  // own amount, and the material may have no stock left
+  const selectedMaterial = editingStockOut
+    ? {
+        materialId: editingStockOut.materialId,
+        materialName: editingStockOut.material?.name,
+        unit: editingStockOut.unit,
+        balance: (pickedMaterial?.balance ?? 0) + editingStockOut.quantity,
+      }
+    : pickedMaterial;
+
+  // only manual stock outs can be fixed here, the other movements belong to
+  // their own modules
+  const canFix = (row) =>
+    row.source === "MANUAL_ADJUSTMENT" && row.transactionType === "OUT";
+
+  const openEdit = (row) => {
+    setEditingStockOut(row);
+    setQuantity(String(row.quantity));
+    setErrors(EMPTY_ERRORS);
+    setIsModalOpen(true);
+  };
 
   const handleRefetchCount = () => setRefetchCount((prev) => prev + 1);
 
@@ -311,9 +375,25 @@ export default function MaterialStockPage() {
       ]
     : [{ value: "ALL", label: "No materials in stock yet", disabled: true }];
 
-  const filteredTransactionLogs = transactionLogsData?.transactionLogs?.filter(
+  // the material and movement filters work together, the movement counts
+  // follow the chosen material
+  const materialLogs = transactionLogsData?.transactionLogs?.filter(
     (row) => materialFilter === "ALL" || row.materialId === materialFilter,
   );
+
+  const isInMovement = (row, key) =>
+    key === "ALL" ||
+    row.transactionType === key ||
+    row.source === key;
+
+  const movementCount = (key) =>
+    materialLogs?.filter((row) => isInMovement(row, key)).length ?? 0;
+
+  const filteredTransactionLogs = materialLogs?.filter((row) =>
+    isInMovement(row, movementFilter),
+  );
+
+  const stockUnit = selectedMaterial?.unit === "PIECE" ? "pcs" : "kg";
 
   const ALL_MATERIALS = data?.enrichedResults;
   const TOTAL_WEIGHT_KG = ALL_MATERIALS?.filter((m) => m?.unit === "KG").reduce(
@@ -330,7 +410,8 @@ export default function MaterialStockPage() {
       ? `${formatQty(TOTAL_WEIGHT_KG * KG_TO_LBS, "lbs")} lbs`
       : `${formatQty(TOTAL_WEIGHT_KG, "kg")} kg`;
 
-  const onSubmit = async () => {
+  // checks the form, then opens the summary. handleStockOut does the saving.
+  const onSubmit = () => {
     if (isSubmitting) return;
 
     const value = Number(quantity);
@@ -359,19 +440,49 @@ export default function MaterialStockPage() {
     setErrors(nextErrors);
     if (Object.values(nextErrors).some(Boolean)) return;
 
-    setIsSubmitting(true);
+    if (editingStockOut) handleSave();
+    else setIsConfirming(true);
+  };
+
+  const handleSave = async () => {
+    if (isSubmitting) return;
+
+    toast.loading("Updating stock out transaction");
+
+    const success = await makeRequest({
+      url: `/api/mrf-inventory/transaction-logs/out/${editingStockOut.id}`,
+      method: "PATCH",
+      body: { quantity: Number(quantity) },
+    });
+
+    toast.dismiss();
+
+    if (success) {
+      toast.success("Stock out transaction updated");
+      handleTransactionRefetchCount();
+      handleRefetchCount();
+      resetModal();
+    } else {
+      toast.error(
+        errorMessageRef.current ?? "Updating stock out transaction failed",
+      );
+    }
+  };
+
+  const handleStockOut = async () => {
+    if (isSubmitting) return;
+
     toast.loading("Creating stock out transaction");
 
     const success = await makeRequest({
       url: "/api/mrf-inventory/transaction-logs/out",
       body: {
         materialId: selectedMaterial.materialId,
-        quantity: value,
+        quantity: Number(quantity),
         unit: selectedMaterial?.unit === "PIECE" ? "PIECE" : "KG",
       },
     });
 
-    setIsSubmitting(false);
     toast.dismiss();
 
     if (success) {
@@ -380,6 +491,7 @@ export default function MaterialStockPage() {
       handleRefetchCount();
       resetModal();
     } else {
+      setIsConfirming(false);
       toast.error(
         errorMessageRef.current ?? "Creating stock out transaction failed",
       );
@@ -387,6 +499,8 @@ export default function MaterialStockPage() {
   };
 
   const resetModal = () => {
+    setEditingStockOut(null);
+    setIsConfirming(false);
     setSelectedStockKey("");
     setQuantity("");
     setErrors(EMPTY_ERRORS);
@@ -408,57 +522,79 @@ export default function MaterialStockPage() {
             <Modal
               isOpen={isModalOpen}
               onClose={resetModal}
-              icon={<ArrowUpTrayIcon className="w-6 stroke-accent" />}
-              title={"Record stock out"}
-              subtitle={"Please input details for your stock out transaction"}
-              confirmLabel={"Record stock out"}
+              icon={
+                editingStockOut ? (
+                  <PencilSquareIcon className="w-6 stroke-accent" />
+                ) : (
+                  <ArrowUpTrayIcon className="w-6 stroke-accent" />
+                )
+              }
+              title={editingStockOut ? "Edit stock out" : "Record stock out"}
+              subtitle={
+                editingStockOut
+                  ? "Fix the amount. To change the material, delete it and record again."
+                  : "Please input details for your stock out transaction"
+              }
+              confirmLabel={editingStockOut ? "Save Changes" : "Review"}
               confirmClassName={"gradient-button"}
+              modalClassName={"lg:min-w-[40%] lg:max-w-[40%]"}
               onConfirm={() => onSubmit()}
             >
-              <div className="p-6 grid grid-cols-1 gap-3">
+              <div className="p-6 grid grid-cols-1 md:grid-cols-[1fr_8rem_5rem] items-start gap-2">
                 <div className="flex flex-col gap-1">
                   <label htmlFor="materialId" className="label">
                     Material <span className="text-red-500">*</span>
                   </label>
-                  <div className="input">
-                    <select
+                  {editingStockOut ? (
+                    <input
+                      type="text"
+                      className="input disabled:bg-gray-100"
                       id="materialId"
-                      className="w-full outline-none"
-                      value={selectedStockKey}
-                      onChange={(e) => {
-                        setSelectedStockKey(e.target.value);
-                        // the stock limit and unit depend on the material
-                        setErrors(EMPTY_ERRORS);
-                      }}
-                    >
-                      <option value="" className="" disabled hidden>
-                        Select material
-                      </option>
-                      {data?.enrichedResults?.map((e) => {
-                        const key = `${e?.materialId}_${e?.unit}`;
-                        // a material with stock in both units shows which one
-                        const hasTwoUnits =
-                          data.enrichedResults.filter(
-                            (r) => r.materialId === e.materialId,
-                          ).length > 1;
+                      value={editingStockOut.material?.name ?? ""}
+                      disabled
+                    />
+                  ) : (
+                    <div className="input">
+                      <select
+                        id="materialId"
+                        className="w-full outline-none"
+                        value={selectedStockKey}
+                        onChange={(e) => {
+                          setSelectedStockKey(e.target.value);
+                          // the stock limit and unit depend on the material
+                          setErrors(EMPTY_ERRORS);
+                        }}
+                      >
+                        <option value="" className="" disabled hidden>
+                          Select material
+                        </option>
+                        {data?.enrichedResults?.map((e) => {
+                          const key = `${e?.materialId}_${e?.unit}`;
+                          // a material with stock in both units shows which one
+                          const hasTwoUnits =
+                            data.enrichedResults.filter(
+                              (r) => r.materialId === e.materialId,
+                            ).length > 1;
 
-                        return (
-                          <option value={key} className="" key={key}>
-                            {e?.materialName}
-                            {hasTwoUnits
-                              ? ` (${e.unit === "PIECE" ? "pcs" : "kg"})`
-                              : ""}
-                          </option>
-                        );
-                      })}
-                    </select>
-                  </div>
+                          return (
+                            <option value={key} className="" key={key}>
+                              {e?.materialName}
+                              {hasTwoUnits
+                                ? ` (${e.unit === "PIECE" ? "pcs" : "kg"})`
+                                : ""}
+                            </option>
+                          );
+                        })}
+                      </select>
+                    </div>
+                  )}
                   {errors.material && (
                     <p className="text-xs text-red-400">{errors.material}</p>
                   )}
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
+                {/* amount and unit join the same row as the material */}
+                <div className="contents">
                   <div className="flex flex-col gap-1">
                     <label htmlFor="quantity" className="label">
                       {selectedMaterial?.unit === "PIECE"
@@ -470,7 +606,7 @@ export default function MaterialStockPage() {
                       type="number"
                       className="input"
                       id="quantity"
-                      placeholder={`Enter ${selectedMaterial?.unit === "PIECE" ? "quantity" : "amount"} to deduct`}
+                      placeholder={selectedMaterial?.unit === "PIECE" ? "Qty" : "Amount"}
                       value={quantity}
                       onChange={(e) => {
                         setQuantity(e.target.value);
@@ -502,6 +638,58 @@ export default function MaterialStockPage() {
             </Modal>,
             document.body,
           )}
+
+        {isConfirming &&
+          createPortal(
+            <ConfirmModal
+              isOpen={true}
+              title={"Record this stock out?"}
+              subtitle={selectedMaterial?.materialName}
+              confirmLabel={"Record stock out"}
+              tone={"danger"}
+              isLoading={isSubmitting}
+              onClose={() => !isSubmitting && setIsConfirming(false)}
+              onConfirm={handleStockOut}
+            >
+              <div className="p-6 flex flex-col gap-4 text-sm">
+                <div className="flex flex-col gap-2">
+                  <div className="flex flex-row justify-between gap-4">
+                    <span className="text-gray-600">Deducting</span>
+                    <span className="font-semibold text-text-primary">
+                      {formatQty(Number(quantity), stockUnit)} {stockUnit}
+                    </span>
+                  </div>
+                  <div className="flex flex-row justify-between gap-4">
+                    <span className="text-gray-600">Stock</span>
+                    <span className="font-semibold text-text-primary">
+                      {formatQty(selectedMaterial?.balance, stockUnit)} →{" "}
+                      {formatQty(
+                        selectedMaterial?.balance - Number(quantity),
+                        stockUnit,
+                      )}{" "}
+                      {stockUnit}
+                    </span>
+                  </div>
+                </div>
+                <p className="text-gray-600">
+                  This removes the stock from the Material Recycling Facility
+                  inventory. You can still edit or delete it later.
+                </p>
+              </div>
+            </ConfirmModal>,
+            document.body,
+          )}
+
+        {deletingStockOut && (
+          <DeleteStockOutModal
+            stockOut={deletingStockOut}
+            onClose={() => setDeletingStockOut(null)}
+            onDeleted={() => {
+              handleTransactionRefetchCount();
+              handleRefetchCount();
+            }}
+          />
+        )}
 
         <section className="grid grid-cols-2 gap-3">
           <Card className="shadow-none! new-border flex flex-col items-start gap-3">
@@ -604,12 +792,51 @@ export default function MaterialStockPage() {
                 onAction={() => setIsModalOpen((prev) => !prev)}
               />
 
-              <DropdownFilter
-                id="materialFilter"
-                options={materialFilterOptions}
-                value={materialFilter}
-                onChange={setMaterialFilter}
-              />
+              <div className="flex flex-row flex-wrap items-center gap-2">
+                <DropdownFilter
+                  id="materialFilter"
+                  options={materialFilterOptions}
+                  value={materialFilter}
+                  onChange={setMaterialFilter}
+                />
+
+                {/* Movement Filter — select */}
+                <div className="relative" ref={movementDropdownRef}>
+                  <button
+                    onClick={() => setShowMovementDropdown((v) => !v)}
+                    className="flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-xl border bg-surface text-gray-600 border-border hover:cursor-pointer"
+                  >
+                    <ArrowsUpDownIcon className="w-4" />
+                    {MOVEMENT_OPTIONS.find((o) => o.key === movementFilter)?.label}{" "}
+                    ({movementCount(movementFilter)})
+                    <ChevronDownIcon className="w-3.5" />
+                  </button>
+                  {showMovementDropdown && (
+                    <div className="absolute left-0 top-10 z-40 flex flex-col items-start w-52 bg-surface rounded-lg new-border text-sm py-2">
+                      {MOVEMENT_OPTIONS.map((o) => (
+                        <div key={o.key} className="w-full">
+                          {o.divider && (
+                            <div className="border-t border-gray-100 my-1" />
+                          )}
+                          <div
+                            onClick={() => {
+                              setMovementFilter(o.key);
+                              setShowMovementDropdown(false);
+                            }}
+                            className={`px-3.5 py-1.5 w-full hover:cursor-pointer hover:bg-gray-50 ${
+                              movementFilter === o.key
+                                ? "text-accent font-semibold"
+                                : "text-gray-600"
+                            }`}
+                          >
+                            {o.label} ({movementCount(o.key)})
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
 
               {/* Desktop table */}
               <Card
@@ -676,7 +903,7 @@ export default function MaterialStockPage() {
                           <Empty
                             text={"No stock movements found"}
                             subtext={
-                              "No stock movements match the selected material filter."
+                              "No stock movements match the selected filters."
                             }
                           />
                         </td>
@@ -734,6 +961,24 @@ export default function MaterialStockPage() {
                             <td className="p-4 text-nowrap text-gray-400 text-xs">
                               {formatDate(row.createdAt)}
                             </td>
+                            <td className="p-4">
+                              {canFix(row) && (
+                                <div className="flex items-center justify-start gap-4 text-sm">
+                                  <button
+                                    className="text-gray-500 hover:underline hover:cursor-pointer"
+                                    onClick={() => openEdit(row)}
+                                  >
+                                    Edit
+                                  </button>
+                                  <button
+                                    className="text-red-500 hover:underline hover:cursor-pointer"
+                                    onClick={() => setDeletingStockOut(row)}
+                                  >
+                                    Delete
+                                  </button>
+                                </div>
+                              )}
+                            </td>
                           </tr>
                         );
                       })
@@ -779,7 +1024,7 @@ export default function MaterialStockPage() {
                   <Empty
                     text={"No stock movements found"}
                     subtext={
-                      "No stock movements match the selected material filter."
+                      "No stock movements match the selected filters."
                     }
                   />
                 ) : (
@@ -839,6 +1084,22 @@ export default function MaterialStockPage() {
                             </span>
                           </p>
                         </div>
+                        {canFix(row) && (
+                          <div className="flex flex-row items-center justify-end gap-4 w-full text-sm">
+                            <button
+                              className="text-gray-500 hover:cursor-pointer"
+                              onClick={() => openEdit(row)}
+                            >
+                              Edit
+                            </button>
+                            <button
+                              className="text-red-500 hover:cursor-pointer"
+                              onClick={() => setDeletingStockOut(row)}
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        )}
                       </Card>
                     );
                   })

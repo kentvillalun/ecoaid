@@ -1,6 +1,8 @@
 import { prisma } from "../config/db.js";
 import { formatFullName } from "../utils/formatFullName.js";
 import { convertToKg } from "../utils/covertToKg.js";
+import { getFundBalance } from "../utils/fundBalance.js";
+import { formatCurrency } from "../utils/formatCurrency.js";
 
 const recordSale = async (req, res) => {
   try {
@@ -124,6 +126,73 @@ const recordSale = async (req, res) => {
   }
 };
 
+// Void a sale made by mistake. The sale stays in history, marked voided, and
+// its stock out rows are removed so the stock goes back.
+const voidSale = async (req, res) => {
+  try {
+    const { id: saleId } = req.params;
+    const { reason } = req.body ?? {};
+    const { id, barangayId } = req.user;
+
+    const trimmedReason = typeof reason === "string" ? reason.trim() : "";
+    if (!trimmedReason) {
+      return res.status(422).json({ error: "A reason is required" });
+    }
+
+    const sale = await prisma.junkshopSale.findUnique({
+      where: { id: saleId, junkshop: { barangayId } },
+      select: {
+        voidedAt: true,
+        saleItems: { select: { cost: true, quantity: true } },
+      },
+    });
+
+    if (!sale) {
+      return res.status(404).json({ error: "Sale not found" });
+    }
+
+    if (sale.voidedAt) {
+      return res.status(409).json({ error: "This sale is already voided" });
+    }
+
+    // taking this income away can't leave the fund below zero
+    const saleTotal = sale.saleItems.reduce(
+      (total, item) => total + item.cost * item.quantity,
+      0,
+    );
+    const fundBalance = await getFundBalance(barangayId);
+    if (fundBalance - saleTotal < -0.005) {
+      return res.status(422).json({
+        error: `Can't void this sale. ${formatCurrency(saleTotal)} of it was already spent, and the fund balance is ${formatCurrency(Math.max(fundBalance, 0))}.`,
+      });
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id, barangayId },
+      select: { firstName: true, middleName: true, lastName: true },
+    });
+
+    await prisma.$transaction(async (tx) => {
+      await tx.junkshopSale.update({
+        where: { id: saleId },
+        data: {
+          voidedAt: new Date(),
+          voidedBy: formatFullName(user),
+          voidReason: trimmedReason,
+        },
+      });
+
+      await tx.stockTransactionLog.deleteMany({
+        where: { junkshopSalesId: saleId, barangayId },
+      });
+    });
+
+    return res.status(200).json({ message: "Sale voided successfully" });
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+};
+
 const getJunkshopSales = async (req, res) => {
   try {
     const { barangayId } = req.user;
@@ -145,6 +214,9 @@ const getJunkshopSales = async (req, res) => {
         performedBy: true,
         performedByRole: true,
         createdAt: true,
+        voidedAt: true,
+        voidedBy: true,
+        voidReason: true,
         saleItems: {
           select: {
             id: true,
@@ -419,6 +491,7 @@ const getJunkshops = async (req, res) => {
 
 export {
   recordSale,
+  voidSale,
   getJunkshopSales,
   getJunkshopWithPrices,
   addJunkshop,

@@ -1,6 +1,7 @@
 "use client";
 
 import { Modal } from "@/components/ui/Modal";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { GiftIcon, PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
@@ -8,6 +9,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation } from "@/hooks/useMutation";
 import { toast } from "sonner";
 import { useContext, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useFetch } from "@/hooks/useFetch";
 import { DrawerContext } from "@/app/(barangay)/BarangayLayoutClient.jsx";
 import { ROLE_MATRIX } from "@/lib/roles";
@@ -39,7 +41,7 @@ const schema = yup.object().shape({
   description: yup.string().required("Decription is required"),
   isCashMode: yup.boolean().required(),
   announce: yup.boolean(),
-  allowDuplicates: yup.boolean()
+  allowDuplicates: yup.boolean(),
 });
 
 export const AddProgramModal = ({
@@ -49,7 +51,7 @@ export const AddProgramModal = ({
   program,
   id,
 }) => {
-  const { makeRequest, errorMessageRef } = useMutation();
+  const { makeRequest, errorMessageRef, isLoading } = useMutation();
   const { role } = useContext(DrawerContext);
   // announcing is only offered when creating, and only to roles that can
   // post announcements (TREASURER can create programs but not announce)
@@ -64,9 +66,9 @@ export const AddProgramModal = ({
     refetchCount: materialRefetchCount,
   });
 
-  
-
   const [isConfirming, setIsConfirming] = useState(false);
+  // form values waiting for the "announce to residents" confirmation
+  const [pendingAnnounce, setPendingAnnounce] = useState(null);
 
   const [materialState, setMaterialState] = useState({});
 
@@ -101,7 +103,7 @@ export const AddProgramModal = ({
       announce: false,
       allowDuplicates: program?.allowDuplicates ?? true,
     },
-    mode: "onTouched"
+    mode: "onTouched",
   });
 
   const isCashMode = watch("isCashMode");
@@ -115,12 +117,23 @@ export const AddProgramModal = ({
     hasTransactions &&
     (isCashMode === true || isCashMode === "true") !== program.isCashMode;
 
-  const onSubmit = async (formData) => {
+  const onSubmit = (formData) => {
     if (isChangingMode) {
       return toast.error(
         "Can't change the redemption mode: this program already has transactions. Create a new program instead.",
       );
     }
+
+    // announcing notifies every resident and can't be recalled, so confirm first
+    if (!program && canAnnounce && formData.announce) {
+      return setPendingAnnounce(formData);
+    }
+
+    saveProgram(formData);
+  };
+
+  const saveProgram = async (formData) => {
+    if (isLoading) return;
 
     const programMaterial = Object.entries(materialState)
       .filter((f) => {
@@ -178,6 +191,7 @@ export const AddProgramModal = ({
           (program ? "Updating program failed" : "Creating program failed"),
       );
     }
+    setPendingAnnounce(null);
   };
 
   useEffect(() => {
@@ -309,7 +323,7 @@ export const AddProgramModal = ({
       <label className="pr-6 text-text-primary capitalized">
         {categoryName}
       </label>
-      <div className="flex flex-col gap-2">
+      <div className="grid grid-cols-1 md:grid-cols-2 items-start gap-2">
         {materials.map(renderMaterialCard)}
       </div>
     </div>
@@ -333,19 +347,42 @@ export const AddProgramModal = ({
       onConfirm={() => handleSubmit(onSubmit)()}
     >
       <div className="p-6 flex flex-col gap-3">
-        <div className="flex flex-col gap-1">
-          <label className="text-text-primary font-medium">Program name <span className="text-red-500">*</span></label>
-          <input
-            type="text"
-            className="input mb-0"
-            placeholder="Input the program name here"
-            {...register("name")}
-          />
-          {errors.name && (
-            <p className="text-xs text-red-500 text-start">
-              {errors.name?.message}
-            </p>
-          )}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="flex flex-col gap-1">
+            <label className="text-text-primary font-medium">
+              Program name <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              className="input mb-0"
+              placeholder="Input the program name here"
+              {...register("name")}
+            />
+            {errors.name && (
+              <p className="text-xs text-red-500 text-start">
+                {errors.name?.message}
+              </p>
+            )}
+          </div>
+
+          <div className={`grid gap-3 grid-cols-1`}>
+            <div className="flex flex-col gap-1 ">
+              <label className="text-text-primary font-medium">
+                Allotted budget <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="number"
+                className="input mb-0"
+                placeholder="Input budget here"
+                {...register("allotedBudget")}
+              />
+              {errors.allotedBudget && (
+                <p className="text-xs text-red-500 text-start">
+                  {errors.allotedBudget?.message}
+                </p>
+              )}
+            </div>
+          </div>
         </div>
 
         <div className="flex flex-col gap-1">
@@ -367,7 +404,9 @@ export const AddProgramModal = ({
         </div>
 
         <div className="flex flex-col gap-1">
-          <label className="text-text-primary font-medium">Redemption mode</label>
+          <label className="text-text-primary font-medium">
+            Redemption mode
+          </label>
           <div className="grid grid-cols-2 gap-3">
             <input
               type="radio"
@@ -400,23 +439,6 @@ export const AddProgramModal = ({
           </div>
         </div>
 
-        <div className={`grid gap-3 grid-cols-1`}>
-          <div className="flex flex-col gap-1 ">
-            <label className="text-text-primary font-medium">Allotted budget <span className="text-red-500">*</span></label>
-            <input
-              type="number"
-              className="input mb-0"
-              placeholder="Input budget here"
-              {...register("allotedBudget")}
-            />
-            {errors.allotedBudget && (
-              <p className="text-xs text-red-500 text-start">
-                {errors.allotedBudget?.message}
-              </p>
-            )}
-          </div>
-        </div>
-
         <div className="flex flex-col gap-1">
           <div className="">
             <label className="text-text-primary font-medium">
@@ -433,15 +455,16 @@ export const AddProgramModal = ({
           </div>
 
           {/* Was 4 copy-pasted checkbox-row blocks (Plastics/Metals/Papers/
-              Bottles). Now renders one column per category that actually
+              Bottles). Now renders one block per category that actually
               exists in materialsData, with clickable cards instead of
               checkbox rows — the input only appears once a material is
               selected, instead of showing a disabled input for every
               unselected material. Adding "Glass" (or any future category)
               in the backend shows up here automatically. */}
-          <div className="grid md:grid-cols-2 grid-cols-1 gap-3 md:gap-5">
-            {Object.entries(materialsByCategory).map(([categoryName, materials]) =>
-              renderCategoryColumn(categoryName, materials),
+          <div className="flex flex-col gap-4">
+            {Object.entries(materialsByCategory).map(
+              ([categoryName, materials]) =>
+                renderCategoryColumn(categoryName, materials),
             )}
           </div>
 
@@ -503,8 +526,8 @@ export const AddProgramModal = ({
               weekly rewards. No beneficiary name needed.
             </p>
             <p className="text-xs text-text-secondary">
-              Off: one-time reward only. Staff enter the beneficiary's name so
-              they can't receive it twice.
+              Off: one-time reward only. Staff enter the beneficiary&apos;s name so
+              they can&apos;t receive it twice.
             </p>
           </div>
           <div
@@ -574,7 +597,9 @@ export const AddProgramModal = ({
                 type="button"
                 onClick={() => setIsConfirming((prev) => !prev)}
               >
-                {program?.isActive ? "Deactivate Program" : "Reactivate Program"}
+                {program?.isActive
+                  ? "Deactivate Program"
+                  : "Reactivate Program"}
               </button>
             )}
 
@@ -593,6 +618,30 @@ export const AddProgramModal = ({
           </div>
         )}
       </div>
+      {pendingAnnounce &&
+        createPortal(
+          <ConfirmModal
+            isOpen={true}
+            title={"Announce this program?"}
+            subtitle={pendingAnnounce.name}
+            confirmLabel={"Create & Announce"}
+            isLoading={isLoading}
+            onClose={() => !isLoading && setPendingAnnounce(null)}
+            onConfirm={() => saveProgram(pendingAnnounce)}
+          >
+            <div className="p-6 flex flex-col gap-2 text-sm text-gray-600">
+              <p>
+                This creates the program and posts an Event announcement that
+                residents will see right away.
+              </p>
+              <p className="font-medium text-text-primary">
+                A posted announcement can&apos;t be recalled. Go Back if you
+                want to check the details first.
+              </p>
+            </div>
+          </ConfirmModal>,
+          document.body,
+        )}
     </Modal>
   );
 };

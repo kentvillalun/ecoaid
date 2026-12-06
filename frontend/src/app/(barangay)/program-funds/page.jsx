@@ -11,6 +11,7 @@ import { IconContainer } from "@/components/ui/IconContainer";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Badge } from "@/components/ui/Badge";
 import { StatusChip } from "@/components/ui/StatusChip";
+import { VoidModal } from "@/components/ui/VoidModal";
 import { AddExpenseModal } from "@/components/program-funds/AddExpenseModal";
 import { formatCurrency } from "@/lib/formatCurrency";
 import {
@@ -40,6 +41,7 @@ const FILTER_TABS = [
   { key: ["ALL"], label: "All" },
   { key: ["income"], label: "Income" },
   { key: ["expense"], label: "Expenses" },
+  { key: ["voided"], label: "Voided" },
 ];
 
 const MONEY_HEADERS = ["Allocated Budget", "Total Spent", "Remaining", "Amount"];
@@ -60,6 +62,7 @@ const TRANSACTION_TABLE_HEADERS = [
   "Amount",
   "Recorded By",
   "Date",
+  "Action",
 ];
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
@@ -68,6 +71,8 @@ export default function ProgramFundsPage() {
   const [currentTab, setCurrentTab] = useState(FILTER_TABS[0].key);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [summaryRefetchCount, setSummaryRefetchCount] = useState(0);
+  // the expense being voided, null when none
+  const [voidingExpense, setVoidingExpense] = useState(null);
   const {
     data: summaryData,
     isLoading: isSummaryLoading,
@@ -98,17 +103,24 @@ export default function ProgramFundsPage() {
 
   const activeTabConfig = FILTER_TABS.find((tab) => tab.key === currentTab);
 
+  // a voided record only shows under All and Voided, so the Income and Expenses
+  // tabs match the money in the summary cards
+  const transactions = transactionData?.transactions?.map((t) => ({
+    ...t,
+    filterValue: t.voidedAt ? "voided" : t.type,
+  }));
+
   const filteredTransactions = activeTabConfig?.key?.includes("ALL")
-    ? transactionData?.transactions
-    : transactionData?.transactions?.filter((t) =>
-        activeTabConfig?.key?.includes(t.type),
-      );
+    ? transactions
+    : transactions?.filter((t) => activeTabConfig?.key?.includes(t.filterValue));
 
   const emptyTransactionsSubtext = activeTabConfig?.key?.includes("ALL")
     ? "No income or expense records yet."
     : activeTabConfig?.key?.includes("income")
       ? "No income records yet."
-      : "No expense records yet.";
+      : activeTabConfig?.key?.includes("voided")
+        ? "No voided records."
+        : "No expense records yet.";
 
 
   return (
@@ -412,8 +424,8 @@ export default function ProgramFundsPage() {
               STATUS_TABS={FILTER_TABS}
               currentTab={currentTab}
               setCurrentTab={setCurrentTab}
-              data={transactionData?.transactions}
-              getItemValue={(item) => item.type}
+              data={transactions}
+              getItemValue={(item) => item.filterValue}
             />
           </div>
 
@@ -476,7 +488,7 @@ export default function ProgramFundsPage() {
                     filteredTransactions?.map((t) => (
                       <tr
                         key={t?.id}
-                        className="hover:bg-bg transition-all duration-150"
+                        className={`hover:bg-bg transition-all duration-150 ${t.voidedAt ? "opacity-60" : ""}`}
                       >
                         <td className="p-4">
                           <Badge
@@ -498,7 +510,7 @@ export default function ProgramFundsPage() {
                           {t.type === "income" ? "—" : t?.program?.name}
                         </td>
                         <td
-                          className={`p-4 text-right font-bold text-nowrap tabular-nums ${t.type === "income" ? "text-green-600" : "text-red-600"}`}
+                          className={`p-4 text-right font-bold text-nowrap tabular-nums ${t.type === "income" ? "text-green-600" : "text-red-600"} ${t.voidedAt ? "line-through" : ""}`}
                         >
                           {t.type === "income" ? "+" : "-"}
                           {formatCurrency(t?.totalAmount ?? t?.amount)}
@@ -517,6 +529,26 @@ export default function ProgramFundsPage() {
                         </td>
                         <td className="p-4 text-nowrap text-gray-400 text-xs">
                           {formatDate(t.createdAt)}
+                        </td>
+                        <td className="p-4">
+                          {t.voidedAt ? (
+                            <div className="flex flex-col min-w-56">
+                              <span className="text-xs font-medium text-red-700">
+                                Voided by {t.voidedBy}
+                              </span>
+                              <span className="text-xs text-gray-500 whitespace-normal">
+                                {t.voidReason}
+                              </span>
+                            </div>
+                          ) : t.type === "expense" ? (
+                            <button
+                              type="button"
+                              onClick={() => setVoidingExpense(t)}
+                              className="px-3 py-1.5 text-xs font-medium rounded-lg text-red-600 hover:bg-red-50 hover:cursor-pointer"
+                            >
+                              Void
+                            </button>
+                          ) : null}
                         </td>
                       </tr>
                     ))
@@ -561,7 +593,7 @@ export default function ProgramFundsPage() {
               filteredTransactions?.map((t) => (
                 <Card
                   key={t.id}
-                  className="flex flex-col items-start gap-3 shadow-none! new-border"
+                  className={`flex flex-col items-start gap-3 shadow-none! new-border ${t.voidedAt ? "opacity-60" : ""}`}
                 >
                   <div className="flex flex-row items-center justify-between w-full gap-2">
                     <Badge
@@ -573,7 +605,7 @@ export default function ProgramFundsPage() {
                       }
                     />
                     <p
-                      className={`text-sm font-bold tabular-nums ${t.type === "income" ? "text-green-600" : "text-red-600"}`}
+                      className={`text-sm font-bold tabular-nums ${t.type === "income" ? "text-green-600" : "text-red-600"} ${t.voidedAt ? "line-through" : ""}`}
                     >
                       {t.type === "income" ? "+" : "-"}
                       {formatCurrency(t.totalAmount ?? t.amount)}
@@ -603,6 +635,19 @@ export default function ProgramFundsPage() {
                       {formatDate(t.createdAt)}
                     </p>
                   </div>
+                  {t.voidedAt ? (
+                    <p className="text-xs text-red-700">
+                      Voided by {t.voidedBy}: {t.voidReason}
+                    </p>
+                  ) : t.type === "expense" ? (
+                    <button
+                      type="button"
+                      onClick={() => setVoidingExpense(t)}
+                      className="px-3 py-1.5 text-xs font-medium rounded-lg border border-red-200 text-red-600 hover:bg-red-50 hover:cursor-pointer"
+                    >
+                      Void
+                    </button>
+                  ) : null}
                 </Card>
               ))
             )}
@@ -610,10 +655,36 @@ export default function ProgramFundsPage() {
         </section>
 
         {/* Add Expense modal */}
+        {voidingExpense && (
+          <VoidModal
+            title={"Void this expense?"}
+            subtitle={voidingExpense.name}
+            url={`/api/program-funds/expenses/${voidingExpense.id}/void`}
+            successMessage={"Expense voided"}
+            onClose={() => setVoidingExpense(null)}
+            onVoided={() => {
+              handleSummaryRefetchCount();
+              handleTransactionRefetchCount();
+            }}
+          >
+            <p>
+              This expense of {formatCurrency(voidingExpense.amount)} will no
+              longer count against {voidingExpense.program?.name}, and the money
+              goes back to the program funds. It stays in the history marked as
+              voided.
+            </p>
+            <p>
+              This cannot be undone. If the void was a mistake, add the expense
+              again.
+            </p>
+          </VoidModal>
+        )}
+
         <AddExpenseModal
           isModalOpen={isModalOpen}
           setIsModalOpen={setIsModalOpen}
           handleSummaryRefetchCount={handleSummaryRefetchCount}
+          programBreakdown={summaryData?.programBreakdown}
           handleTransactionRefetchCount={handleTransactionRefetchCount}
         />
       </PageContent>

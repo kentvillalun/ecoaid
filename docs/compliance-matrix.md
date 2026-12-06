@@ -126,6 +126,7 @@ Keep these short. Go deeper right before building each one.
 
 **7. SMS**
 - Blocked on the provider. Also decide the triggers (points milestone, new announcement) and whether residents can opt out.
+- Idea: optional SMS announcement. Program announcements (the "announce" toggle on Create Program) and manual posts on the announcements page could also text residents. The announce confirm modal (item 11) would then show the SMS recipient count.
 
 **8. Decimal formatting**
 - Find the 15 files that bypass `formatCurrency` (search for `toFixed`, `toLocaleString`, `₱`). Add a plain-number helper (kg and other floats, 2 decimals). Right-align everything that shows money, not only table columns. Where a card or summary makes right-alignment look wrong, decide when building.
@@ -138,6 +139,8 @@ Keep these short. Go deeper right before building each one.
 
 **11. Warnings**
 - Brainstorm: which actions are critical, exact triggers (negative fund balance, large unsold stock), warn or block, where the message shows. Example: negative program fund balance, so tell staff to sell stock before collecting more.
+- Done (Dec 7): confirm summaries before the big actions (finalize a collection, record a redemption, create and announce a program, record a manual intake or stock out, record a sale, add an expense). Voiding for sales and expenses. The fund balance can never go negative (server blocks an expense above the balance and a void that would take the balance below zero).
+- Parked idea, not built: warn staff to stop accepting materials when too much unsold stock piles up and to sell or stock out first. Deferred because stock is one shared pool (sales and stock outs are not tied to programs, only redemption stock-in is), so a per-program unsold figure would be guesswork, and a fair threshold needs a decision we don't have yet (the MRF's storage capacity, or a per-material rule based on how fast each material sells). If picked up later: an MRF capacity setting with a banner at about 80%, plus the materials that have gone unsold longest, shown as advice (not a block) in the confirm modals.
 
 **12. Dark mode**
 - Move hard-coded colors to variables first, then add the dark values. Separate from the barangay accent theme. Decide: save on the account (new column and migration) or on the device only.

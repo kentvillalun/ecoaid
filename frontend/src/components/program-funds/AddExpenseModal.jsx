@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Modal } from "@/components/ui/Modal";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { formatCurrency } from "@/lib/formatCurrency";
 import { BanknotesIcon } from "@heroicons/react/24/outline";
 import { useFetch } from "@/hooks/useFetch";
 import { toast } from "sonner";
@@ -13,6 +15,7 @@ export const AddExpenseModal = ({
   setIsModalOpen,
   handleSummaryRefetchCount,
   handleTransactionRefetchCount,
+  programBreakdown,
 }) => {
   const [programId, setProgramId] = useState("");
   const [expenseName, setExpenseName] = useState("");
@@ -23,12 +26,18 @@ export const AddExpenseModal = ({
   const [nameError, setNameError] = useState(null);
   const [amountError, setAmountError] = useState(null);
   const [descriptionError, setDescriptionError] = useState(null);
-  const { makeRequest } = useMutation();
+  const { makeRequest, isLoading, errorMessageRef } = useMutation();
+  // true while the "Add this expense?" summary is open
+  const [isConfirming, setIsConfirming] = useState(false);
 
   const trimmedName = expenseName.trim();
   const trimmedDescription = description.trim();
 
-  const onSubmit = async () => {
+  const selectedProgram = data?.programs?.find((p) => p.id === programId);
+  const remaining = programBreakdown?.find((p) => p.id === programId)?.remaining;
+  const isOverBudget = remaining !== undefined && parseFloat(amount) > remaining;
+
+  const onSubmit = () => {
     let hasError = false;
 
     if (programId === "" || programId === null) {
@@ -64,6 +73,11 @@ export const AddExpenseModal = ({
 
     if (hasError) return;
 
+    setIsConfirming(true);
+  };
+
+  const handleAdd = async () => {
+    if (isLoading) return;
     toast.loading("Adding expense");
 
     const success = await makeRequest({
@@ -85,7 +99,8 @@ export const AddExpenseModal = ({
       handleTransactionRefetchCount();
     } else {
       toast.dismiss();
-      toast.error("Adding expense failed. Please try again");
+      toast.error(errorMessageRef.current ?? "Adding expense failed. Please try again");
+      setIsConfirming(false);
     }
   };
 
@@ -98,11 +113,12 @@ export const AddExpenseModal = ({
     setAmountError(null);
     setNameError(null);
     setDescriptionError(null);
+    setIsConfirming(false);
   };
 
   if (!isModalOpen) return null;
 
-  return createPortal(
+  const main = createPortal(
     <Modal
       isOpen={isModalOpen}
       onClose={() => {
@@ -112,7 +128,7 @@ export const AddExpenseModal = ({
       icon={<BanknotesIcon className="w-6 stroke-accent" />}
       title="Add Expense"
       subtitle="Please input details for the program expense"
-      confirmLabel="Add Expense"
+      confirmLabel="Review"
       confirmClassName="gradient-button"
       onConfirm={onSubmit}
       modalClassName="max-w-[40%]"
@@ -210,5 +226,62 @@ export const AddExpenseModal = ({
       </div>
     </Modal>,
     document.body,
+  );
+
+  const summary = isConfirming &&
+    createPortal(
+      <ConfirmModal
+        isOpen={true}
+        title={"Add this expense?"}
+        subtitle={selectedProgram?.name}
+        confirmLabel={"Add Expense"}
+        tone={isOverBudget ? "danger" : "default"}
+        isLoading={isLoading}
+        onClose={() => !isLoading && setIsConfirming(false)}
+        onConfirm={handleAdd}
+      >
+        <div className="p-6 flex flex-col gap-4 text-sm">
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-row justify-between gap-4">
+              <span className="text-gray-600">Expense</span>
+              <span className="font-semibold text-text-primary text-right">
+                {trimmedName}
+              </span>
+            </div>
+            <div className="flex flex-row justify-between gap-4">
+              <span className="text-gray-600">Amount</span>
+              <span className="font-semibold text-text-primary">
+                {formatCurrency(parseFloat(amount))}
+              </span>
+            </div>
+            {remaining !== undefined && (
+              <div className="flex flex-row justify-between gap-4">
+                <span className="text-gray-600">Program funds left after</span>
+                <span className="font-semibold text-text-primary">
+                  {formatCurrency(remaining - parseFloat(amount))}
+                </span>
+              </div>
+            )}
+          </div>
+          {isOverBudget && (
+            <p className="text-red-600">
+              This is more than the {formatCurrency(remaining)} left in this
+              program&apos;s budget.
+            </p>
+          )}
+          <p className="text-gray-600">
+            This is taken from the program funds right away. If it was added by
+            mistake, you can void it later and the money goes back.
+          </p>
+        </div>
+      </ConfirmModal>,
+      document.body,
+    );
+
+  return (
+    <>
+      {main}
+      {summary}
+    </>
   );
 };

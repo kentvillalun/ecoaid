@@ -190,4 +190,103 @@ const recordStockOut = async (req, res) => {
   }
 };
 
-export { getStockSummary, getTransactionLogs, recordStockOut };
+// Only manual stock outs can be fixed here. The other movements belong to their
+// own modules (intake, junkshop sales, redemption, collection requests).
+const findStockOut = (id, barangayId) => {
+  return prisma.stockTransactionLog.findUnique({
+    where: {
+      id,
+      barangayId,
+      source: "MANUAL_ADJUSTMENT",
+      transactionType: "OUT",
+    },
+  });
+};
+
+// Fix the amount of a stock out. The material stays, delete the stock out and
+// record it again to change it.
+const updateStockOut = async (req, res) => {
+  try {
+    const { barangayId } = req.user;
+    const { id } = req.params;
+    const { quantity } = req.body ?? {};
+
+    if (!(quantity > 0)) {
+      return res.status(422).json({ error: "Missing required fields" });
+    }
+
+    const stockOut = await findStockOut(id, barangayId);
+
+    if (!stockOut) {
+      return res.status(404).json({ error: "Stock out transaction not found" });
+    }
+
+    if (stockOut.unit === "PIECE" && !Number.isInteger(quantity)) {
+      return res.status(422).json({ error: "Pieces must be a whole number" });
+    }
+
+    const materialSummary = await prisma.stockTransactionLog.groupBy({
+      where: {
+        barangayId,
+        materialId: stockOut.materialId,
+        unit: stockOut.unit,
+      },
+      by: ["transactionType"],
+      _sum: { quantity: true },
+    });
+
+    const inEntry = materialSummary.find((m) => m.transactionType === "IN");
+    const outEntry = materialSummary.find((m) => m.transactionType === "OUT");
+
+    // this stock out is already counted in the out total, so give it back
+    // shortcut: only today's balance is checked, not the balance on its date
+    const availableBalance =
+      (inEntry?._sum?.quantity ?? 0) -
+      (outEntry?._sum?.quantity ?? 0) +
+      stockOut.quantity;
+
+    if (quantity > availableBalance) {
+      return res
+        .status(400)
+        .json({ error: "Current balance is not enough for deduction" });
+    }
+
+    await prisma.stockTransactionLog.update({
+      where: { id, barangayId },
+      data: { quantity },
+    });
+
+    return res.status(200).json({ message: "Stock out transaction updated" });
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+};
+
+// Remove a stock out. The stock goes back to the inventory, so nothing can
+// block it.
+const deleteStockOut = async (req, res) => {
+  try {
+    const { barangayId } = req.user;
+    const { id } = req.params;
+
+    const stockOut = await findStockOut(id, barangayId);
+
+    if (!stockOut) {
+      return res.status(404).json({ error: "Stock out transaction not found" });
+    }
+
+    await prisma.stockTransactionLog.delete({ where: { id, barangayId } });
+
+    return res.status(200).json({ message: "Stock out transaction deleted" });
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+};
+
+export {
+  getStockSummary,
+  getTransactionLogs,
+  recordStockOut,
+  updateStockOut,
+  deleteStockOut,
+};

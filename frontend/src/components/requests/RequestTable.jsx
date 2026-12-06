@@ -131,6 +131,9 @@ export const RequestTable = ({
             ) : data?.status === "IN_PROGRESS" ? (
               <InProgressActions
                 id={data?.id}
+                residentName={data?.user ? formatFullName(data.user) : ""}
+                estimatedValue={data?.estimatedValue}
+                estimatedUnit={data?.estimatedUnit}
                 isAssorted={data?.isAssorted}
                 material={data?.material}
                 onSuccess={() => handleRefetchCount()}
@@ -413,6 +416,9 @@ export const RequestTable = ({
             </button>
             <InProgressActions
               id={data?.id}
+              residentName={data?.user ? formatFullName(data.user) : ""}
+              estimatedValue={data?.estimatedValue}
+              estimatedUnit={data?.estimatedUnit}
               isAssorted={data?.isAssorted}
               material={data?.material}
               onSuccess={() => handleRefetchCount()}
