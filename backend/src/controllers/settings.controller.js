@@ -132,6 +132,7 @@ const getMaterialsForSettings = async (req, res) => {
             stockTransactionLog: true,
             junkshopPriceItems: true,
             junkshopSaleItems: true,
+            leaderboardAwardMaterials: true,
           },
         },
       },
@@ -154,7 +155,8 @@ const getMaterialsForSettings = async (req, res) => {
           usage.programMaterial === 0 &&
           usage.manualIntakeItems === 0 &&
           usage.stockTransactionLog === 0 &&
-          usage.junkshopSaleItems === 0,
+          usage.junkshopSaleItems === 0 &&
+          usage.leaderboardAwardMaterials === 0,
         activePrograms: m.programMaterial.filter((pm) => pm.program.isActive)
           .length,
         priceLists: usage.junkshopPriceItems,
@@ -253,6 +255,7 @@ const deleteMaterial = async (req, res) => {
             manualIntakeItems: true,
             stockTransactionLog: true,
             junkshopSaleItems: true,
+            leaderboardAwardMaterials: true,
           },
         },
       },

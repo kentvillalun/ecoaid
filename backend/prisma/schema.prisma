@@ -88,6 +88,7 @@ model Barangay {
   rewardReleases RewardRelease[]
   pickupRequests PickupRequests[]
   beneficiaries Beneficiary[]
+  leaderboardAwards LeaderboardAward[]
 }
 
 enum RedemptionMode {
@@ -177,6 +178,7 @@ model User {
   
   @@index([barangayId])
   @@index([sitioId])
+  leaderboardWins LeaderboardAwardWinner[]
 }
 
 model PickupRequests {
@@ -250,6 +252,7 @@ model Material {
   stockTransactionLog StockTransactionLog[]
   junkshopPriceItems JunkshopPriceItem[]
   junkshopSaleItems JunkshopSaleItem[]
+  leaderboardAwardMaterials LeaderboardAwardMaterial[]
 
   @@unique([name, barangayId])
 }
@@ -654,4 +657,66 @@ model Beneficiary {
   rewardReleases RewardRelease[]
 
   @@unique([programId, firstName, middleName, lastName])
+}
+
+// An award is a contest on the leaderboard. Rankings are computed from the
+// stock ledger; only the award, its materials and the winner history are saved.
+model LeaderboardAward {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  barangayId String @db.Uuid
+  barangay Barangay @relation(fields: [barangayId], references: [id])
+
+  title String
+  prize String
+
+  // Manila days
+  startDate DateTime @db.Date
+  endDate DateTime @db.Date
+
+  createdAt DateTime @default(now())
+
+  materials LeaderboardAwardMaterial[]
+  winners LeaderboardAwardWinner[]
+
+  @@index([barangayId])
+}
+
+model LeaderboardAwardMaterial {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  awardId String @db.Uuid
+  award LeaderboardAward @relation(fields: [awardId], references: [id], onDelete: Cascade)
+
+  materialId String @db.Uuid
+  material Material @relation(fields: [materialId], references: [id])
+
+  // empty when the award ranks the plain quantity
+  pointValue Float?
+
+  @@unique([awardId, materialId])
+}
+
+// Rows are only added. The latest one is the current state; an undo row has no resident.
+model LeaderboardAwardWinner {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  awardId String @db.Uuid
+  // Restrict: the database refuses to delete an award that has winner history
+  award LeaderboardAward @relation(fields: [awardId], references: [id], onDelete: Restrict)
+
+  residentId String? @db.Uuid
+  resident User? @relation(fields: [residentId], references: [id])
+
+  residentName String?
+  score Float?
+  prize String?
+  reason String?
+
+  performedBy String
+  performedByRole String
+
+  createdAt DateTime @default(now())
+
+  @@index([awardId])
 }
