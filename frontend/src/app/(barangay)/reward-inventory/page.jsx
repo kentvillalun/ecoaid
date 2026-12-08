@@ -442,7 +442,7 @@ export default function RewardInventoryPage() {
           </Card>
 
           {/* Mobile cards */}
-          <div className="flex md:hidden flex-col gap-2">
+          <div className="flex md:hidden flex-col gap-3">
             {itemSearchBox}
             {isRewardItemsLoading ? (
               Array.from({ length: 1 }, (_, i) => (
@@ -645,7 +645,7 @@ export default function RewardInventoryPage() {
           </Card>
 
           {/* Mobile cards */}
-          <div className="flex md:hidden flex-col gap-2">
+          <div className="flex md:hidden flex-col gap-3">
             {releaseSearchBox}
             {isReleaseLoading ? (
               Array.from({ length: 1 }, (_, i) => (

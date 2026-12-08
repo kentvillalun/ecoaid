@@ -5,6 +5,7 @@ import { PageContent } from "@/components/layout/PageContent";
 import { Page } from "@/components/layout/Page";
 import { Card } from "@/components/ui/Card";
 import { useFetch } from "@/hooks/useFetch";
+import { useLogo } from "@/hooks/useLogo";
 import { MaterialTag } from "@/components/ui/MaterialTag";
 import { useState } from "react";
 import Skeleton from "react-loading-skeleton";
@@ -42,6 +43,7 @@ export default function CommunityPage() {
   const [refetchCount, setRefetchCount] = useState(0);
   const url = `/api/resident/barangay-info`;
   const { data, isLoading } = useFetch({ url, refetchCount });
+  const logo = useLogo(data?.barangay?.logoUrl);
   const [announcementRefetchCount, setAnnouncementRefetchCount] = useState(0);
   const {
     data: latestAnnouncements,
@@ -286,9 +288,18 @@ export default function CommunityPage() {
             </p>
             <Card className="flex-row gap-3 new-border shadow-none">
               <div className="">
-                <div className="gradient-button p-3 rounded-full flex items-center justify-center">
-                  <BuildingLibraryIcon className="stroke-white w-6 stroke-2" />
-                </div>
+                {logo.src ? (
+                  <img
+                    src={logo.src}
+                    onError={logo.onError}
+                    alt={`${data.barangay.name} logo`}
+                    className="w-12 h-12 rounded-full bg-white object-contain"
+                  />
+                ) : (
+                  <div className="gradient-button p-3 rounded-full flex items-center justify-center">
+                    <BuildingLibraryIcon className="stroke-white w-6 stroke-2" />
+                  </div>
+                )}
               </div>
               <div className="flex flex-col gap-2 text-sm flex-1">
                 <div className="flex flex-col">

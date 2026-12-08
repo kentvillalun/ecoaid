@@ -18,6 +18,7 @@ Last feature day before the final implementation (2026-12-10).
 - **Item 12** — light, dark and system appearance, plus renamed color presets. Tested on `ecoaid_demo`, reviewed, pushed to `main`.
 - **Search and pagination** (polish backlog) — all long lists; build passes, checked on `ecoaid_demo` at desktop and 390px.
 - **UI polish** — Active/Inactive tabs for redemption programs; stock movement filters beside the search on desktop.
+- **Barangay logo** — upload on Settings; shown in the staff sidebar and Barangay Contact card. Tested on `ecoaid_demo` with a sample link.
 
 ### Decisions
 
@@ -32,7 +33,8 @@ Last feature day before the final implementation (2026-12-10).
 - Portal pages are now rendered on the server, so taps may lag on a weak signal.
 - No backend rate limit on login or OTP (the resend cooldown is frontend only).
 - Pagination still to check: light mode, color presets, a real phone, ticked collection requests across pages. On standings, a resident's own rank can sit behind "Show more".
-- Next: item 13 (logo).
+- Barangay logo: do one real upload, check light mode and the live site.
+- Next: item 13 (the EcoAid app logo).
 
 ---
 

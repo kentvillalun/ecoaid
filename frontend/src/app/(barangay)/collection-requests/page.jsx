@@ -163,7 +163,7 @@ export default function CollectionRequests() {
                 {titles[activeTabLabel]}
               </h2>
 
-              <div className="flex md:hidden flex-col gap-2">
+              <div className="flex md:hidden flex-col gap-3">
                 {searchBox}
                 <RequestCard
                   data={tabRows && pagination.shownRows}

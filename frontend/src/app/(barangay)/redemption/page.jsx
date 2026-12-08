@@ -70,9 +70,7 @@ export default function RedemptionProgramPage() {
   const [search, setSearch] = useState("");
 
   const filteredTransactions = transactionData?.transactions
-    ?.filter(
-      (t) => programFilter === "ALL" || t?.program?.id === programFilter,
-    )
+    ?.filter((t) => programFilter === "ALL" || t?.program?.id === programFilter)
     .filter((t) => matches(search, t.residentName));
 
   const pagination = usePagination(
@@ -109,7 +107,11 @@ export default function RedemptionProgramPage() {
   const handleProgramRefetch = () => setRefetchCount((prev) => prev + 1);
 
   const searchBox = (
-    <SearchInput value={search} onChange={setSearch} placeholder="Search resident">
+    <SearchInput
+      value={search}
+      onChange={setSearch}
+      placeholder="Search resident"
+    >
       <DropdownFilter
         className="shrink-0"
         options={programFilterOptions}
@@ -167,25 +169,32 @@ export default function RedemptionProgramPage() {
               currentTab={programTab}
               setCurrentTab={setProgramTab}
               data={data.programs}
+              className="pb-0"
               getItemValue={(program) => program.isActive}
             />
           )}
 
           {isLoading ? (
-            <Spinner className="p-7!" />
+            <div className="flex items-center justify-center">
+              <Spinner className="p-7!" />
+            </div>
           ) : isError ? (
-            <Error handleRefetchCount={handleProgramRefetch} />
+            <div className="flex items-center justify-center">
+              <Error handleRefetchCount={handleProgramRefetch} />
+            </div>
           ) : data?.programs?.length === 0 ? (
-            <Empty
-              text={"No redemption programs yet"}
-              subtext={
-                "Please register a new redemption program by tapping the Add Program button above."
-              }
-            />
+            <div className="flex items-center justify-center">
+              <Empty
+                text={"No redemption programs yet"}
+                subtext={
+                  "Please register a new redemption program by tapping the Add Program button above."
+                }
+              />
+            </div>
           ) : data && shownPrograms.length === 0 ? (
-            <Empty
-              text={`No ${tabName} programs`}
-            />
+            <div className="flex items-center justify-center">
+              <Empty className="" text={`No ${tabName} programs`} />
+            </div>
           ) : (
             <div
               className={`grid gap-3 ${shownPrograms.length === 1 && "grid-cols-1"} ${shownPrograms.length === 2 && "md:grid-cols-2"} ${shownPrograms.length >= 3 && "md:grid-cols-2 lg:grid-cols-3"}`}
@@ -208,7 +217,9 @@ export default function RedemptionProgramPage() {
                       {p.isActive ? "Active" : "Inactive"}
                     </span>
                   </div>
-                  <div className={`grid gap-y-2 grid-cols-3 ${shownPrograms.length === 1 ? "md:grid-cols-4" : "md:grid-cols-2"}`}>
+                  <div
+                    className={`grid gap-y-2 grid-cols-3 ${shownPrograms.length === 1 ? "md:grid-cols-4" : "md:grid-cols-2"}`}
+                  >
                     <LabelValue
                       name="Budget"
                       value={formatCurrency(p.allotedBudget)}
@@ -268,7 +279,9 @@ export default function RedemptionProgramPage() {
           />
           <div className="md:hidden">{searchBox}</div>
           <TransactionCard
-            data={{ transactions: filteredTransactions && pagination.shownRows }}
+            data={{
+              transactions: filteredTransactions && pagination.shownRows,
+            }}
             isLoading={transactionIsLoading}
             isError={transactionIsError}
             handleRefetchCount={handleTransactionRefetch}

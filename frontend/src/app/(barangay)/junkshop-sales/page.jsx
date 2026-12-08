@@ -759,7 +759,7 @@ export default function JunkshopSalesPage() {
           </Card>
 
           {/* Mobile cards */}
-          <div className="flex md:hidden flex-col gap-2">
+          <div className="flex md:hidden flex-col gap-3">
             {searchBox}
             {isSalesLoading ? (
               <Card className="flex flex-col items-start gap-3 shadow-none! new-border">

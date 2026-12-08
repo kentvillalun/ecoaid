@@ -446,7 +446,7 @@ export default function ResidentsPage() {
           </Card>
 
           {/* Mobile cards */}
-          <div className="flex md:hidden flex-col gap-2">
+          <div className="flex md:hidden flex-col gap-3">
             <SearchInput
               value={search}
               onChange={setSearch}

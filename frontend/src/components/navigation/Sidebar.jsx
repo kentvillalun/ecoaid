@@ -1,4 +1,5 @@
 import { formatFullName } from "@/lib/formatFullName";
+import { useLogo } from "@/hooks/useLogo";
 import {
   HomeIcon,
   InboxStackIcon,
@@ -47,8 +48,9 @@ const inter = Inter({
   weight: ["400", "500", "600", "700"],
 });
 export const Sidebar = () => {
-  const { sidebarOpen, setSidebarOpen, role, user, modules } =
+  const { sidebarOpen, setSidebarOpen, role, user, modules, barangay } =
     useContext(DrawerContext);
+  const logo = useLogo(barangay?.logoUrl);
   const router = useRouter();
   const pathName = usePathname();
   // Only holds groups the user has toggled by hand; the rest follow the active page.
@@ -330,15 +332,30 @@ export const Sidebar = () => {
             </div>
           </div>
 
-          <div className="flex flex-col">
-            <p className="text-text-primary font-medium">
-              {user ? formatFullName(user) : " "}
-            </p>
-            {role && (
-              <p className="text-xs text-gray-400 capitalize">
-                {role.toLowerCase()}
-              </p>
+          <div className="flex flex-row items-center gap-3">
+            {logo.src && (
+              <img
+                src={logo.src}
+                onError={logo.onError}
+                alt={`${barangay.name} logo`}
+                className="w-10 h-10 shrink-0 rounded-full bg-[#fff] object-contain"
+              />
             )}
+            <div className="flex flex-col min-w-0">
+              {logo.src && (
+                <p className="text-xs text-text-secondary">
+                  Brgy. {barangay.name}
+                </p>
+              )}
+              <p className="text-text-primary font-medium">
+                {user ? formatFullName(user) : " "}
+              </p>
+              {role && (
+                <p className="text-xs text-gray-400 capitalize">
+                  {role.toLowerCase()}
+                </p>
+              )}
+            </div>
           </div>
         </div>
 

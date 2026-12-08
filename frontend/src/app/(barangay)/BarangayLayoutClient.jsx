@@ -11,8 +11,10 @@ export const DrawerContext = createContext();
 
 export default function BarangayLayoutClient({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [barangayRefetchCount, setBarangayRefetchCount] = useState(0);
   const { data: barangayThemeData } = useFetch({
     url: "/api/settings/theme/staff",
+    refetchCount: barangayRefetchCount,
   });
 
   const { data: userData } = useFetch({ url: "/api/auth/barangay/me"})
@@ -20,6 +22,8 @@ export default function BarangayLayoutClient({ children }) {
   const role = userData?.role
   const user = userData?.user
   const modules = barangayThemeData?.modules
+  const barangay = barangayThemeData?.barangay
+  const refreshBarangay = () => setBarangayRefetchCount((prev) => prev + 1)
 
   useEffect(() => {
     const cachedTheme = localStorage.getItem("barangayTheme");
@@ -38,7 +42,7 @@ export default function BarangayLayoutClient({ children }) {
 
   return (
     <>
-      <DrawerContext.Provider value={{ sidebarOpen, setSidebarOpen, role, user, modules }}>
+      <DrawerContext.Provider value={{ sidebarOpen, setSidebarOpen, role, user, modules, barangay, refreshBarangay }}>
         <div className="md:hidden">
           <Toaster position="top-center" />
         </div>

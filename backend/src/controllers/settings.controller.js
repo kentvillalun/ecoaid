@@ -1,4 +1,5 @@
 import { prisma } from "../config/db.js";
+import { isValidLogoUrl } from "../utils/logoUrl.js";
 
 const getTheme = async (req, res) => {
   try {
@@ -8,6 +9,8 @@ const getTheme = async (req, res) => {
       where: { id: barangayId },
       select: {
         themeAccent: true,
+        name: true,
+        logoUrl: true,
         hasCollectionRequests: true,
         hasRedemptionManagement: true,
         hasRewardInventory: true,
@@ -19,6 +22,10 @@ const getTheme = async (req, res) => {
       message: "Fetch barangay theme successful",
       theme: {
         themeAccent: theme.themeAccent,
+      },
+      barangay: {
+        name: theme.name,
+        logoUrl: theme.logoUrl,
       },
       modules: {
         hasCollectionRequests: theme.hasCollectionRequests,
@@ -59,6 +66,26 @@ const updateTheme = async (req, res) => {
     });
 
     return res.status(200).json({ message: "Theme updated successfully" });
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+};
+
+const updateLogo = async (req, res) => {
+  try {
+    const { barangayId } = req.user;
+    const { logoUrl } = req.body ?? {};
+
+    if (!isValidLogoUrl(logoUrl)) {
+      return res.status(400).json({ error: "Invalid logo link" });
+    }
+
+    await prisma.barangay.update({
+      where: { id: barangayId },
+      data: { logoUrl },
+    });
+
+    return res.status(200).json({ message: "Logo updated successfully" });
   } catch (error) {
     return res.status(500).json({ error: error.message });
   }
@@ -285,4 +312,4 @@ const deleteMaterial = async (req, res) => {
   }
 };
 
-export { getTheme, updateTheme, addMaterial, getMaterialsForSettings, retireMaterial, deleteMaterial };
+export { getTheme, updateTheme, updateLogo, addMaterial, getMaterialsForSettings, retireMaterial, deleteMaterial };

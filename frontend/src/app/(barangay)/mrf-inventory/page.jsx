@@ -295,7 +295,11 @@ export default function MaterialStockPage() {
   const [errors, setErrors] = useState(EMPTY_ERRORS);
   // true while the "Record this stock out?" summary is open
   const [isConfirming, setIsConfirming] = useState(false);
-  const { makeRequest, errorMessageRef, isLoading: isSubmitting } = useMutation();
+  const {
+    makeRequest,
+    errorMessageRef,
+    isLoading: isSubmitting,
+  } = useMutation();
 
   // the stock out being edited or deleted, null when none. Edit reuses the
   // record modal, only the amount can change.
@@ -303,7 +307,8 @@ export default function MaterialStockPage() {
   const [deletingStockOut, setDeletingStockOut] = useState(null);
 
   const pickedMaterial = data?.enrichedResults?.find(
-    (e) => `${e.materialId}_${e.unit}` ===
+    (e) =>
+      `${e.materialId}_${e.unit}` ===
       (editingStockOut
         ? `${editingStockOut.materialId}_${editingStockOut.unit}`
         : selectedStockKey),
@@ -385,9 +390,7 @@ export default function MaterialStockPage() {
   );
 
   const isInMovement = (row, key) =>
-    key === "ALL" ||
-    row.transactionType === key ||
-    row.source === key;
+    key === "ALL" || row.transactionType === key || row.source === key;
 
   const movementCount = (key) =>
     materialLogs?.filter((row) => isInMovement(row, key)).length ?? 0;
@@ -404,51 +407,59 @@ export default function MaterialStockPage() {
   );
 
   const searchBox = (
-    <SearchInput value={search} onChange={setSearch} placeholder="Search material">
-    <div className="flex flex-row flex-wrap lg:flex-nowrap lg:shrink-0 items-center gap-2">
-      <DropdownFilter
-        options={materialFilterOptions}
-        value={materialFilter}
-        onChange={setMaterialFilter}
-      />
+    <SearchInput
+      value={search}
+      onChange={setSearch}
+      placeholder="Search material"
+      className="grid grid-cols-1 md:grid-cols-2"
+    >
+      <div className="grid grid-cols-2 items-center gap-2 w-full order-first md:order-last">
+        <DropdownFilter
+          className="w-full"
+          options={materialFilterOptions}
+          value={materialFilter}
+          onChange={setMaterialFilter}
+        />
 
-      {/* Movement Filter — select */}
-      <div className="relative" data-movement-menu>
-        <button
-          onClick={() => setShowMovementDropdown((v) => !v)}
-          className="flex items-center gap-1.5 text-sm px-3 h-10 rounded-xl border bg-surface text-gray-600 border-border text-nowrap hover:cursor-pointer"
-        >
-          <ArrowsUpDownIcon className="w-4" />
-          {MOVEMENT_OPTIONS.find((o) => o.key === movementFilter)?.label}{" "}
-          ({movementCount(movementFilter)})
-          <ChevronDownIcon className="w-3.5" />
-        </button>
-        {showMovementDropdown && (
-          <div className="absolute left-0 md:left-auto md:right-0 top-10 z-40 flex flex-col items-start w-52 bg-surface rounded-lg new-border text-sm py-2">
-            {MOVEMENT_OPTIONS.map((o) => (
-              <div key={o.key} className="w-full">
-                {o.divider && (
-                  <div className="border-t border-gray-100 my-1" />
-                )}
-                <div
-                  onClick={() => {
-                    setMovementFilter(o.key);
-                    setShowMovementDropdown(false);
-                  }}
-                  className={`px-3.5 py-1.5 w-full hover:cursor-pointer hover:bg-gray-50 ${
-                    movementFilter === o.key
-                      ? "text-accent font-semibold"
-                      : "text-gray-600"
-                  }`}
-                >
-                  {o.label} ({movementCount(o.key)})
+        {/* Movement Filter — select */}
+        <div className="relative" data-movement-menu>
+          <button
+            onClick={() => setShowMovementDropdown((v) => !v)}
+            className="flex items-center gap-1.5 text-sm px-3 h-10 justify-between rounded-xl border bg-surface text-gray-600 border-border text-nowrap hover:cursor-pointer w-full"
+          >
+            <div className="flex flex-row gap-1.5">
+              <ArrowsUpDownIcon className="w-4" />
+              {MOVEMENT_OPTIONS.find((o) => o.key === movementFilter)?.label} (
+              {movementCount(movementFilter)})
+            </div>
+            <ChevronDownIcon className="w-3.5" />
+          </button>
+          {showMovementDropdown && (
+            <div className="absolute left-0 md:left-auto md:right-0 top-10 z-40 flex flex-col items-start w-52 bg-surface rounded-lg new-border text-sm py-2">
+              {MOVEMENT_OPTIONS.map((o) => (
+                <div key={o.key} className="w-full">
+                  {o.divider && (
+                    <div className="border-t border-gray-100 my-1" />
+                  )}
+                  <div
+                    onClick={() => {
+                      setMovementFilter(o.key);
+                      setShowMovementDropdown(false);
+                    }}
+                    className={`px-3.5 py-1.5 w-full hover:cursor-pointer hover:bg-gray-50 ${
+                      movementFilter === o.key
+                        ? "text-accent font-semibold"
+                        : "text-gray-600"
+                    }`}
+                  >
+                    {o.label} ({movementCount(o.key)})
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
+              ))}
+            </div>
+          )}
+        </div>
       </div>
-    </div>
     </SearchInput>
   );
 
@@ -665,7 +676,9 @@ export default function MaterialStockPage() {
                       type="number"
                       className="input"
                       id="quantity"
-                      placeholder={selectedMaterial?.unit === "PIECE" ? "Qty" : "Amount"}
+                      placeholder={
+                        selectedMaterial?.unit === "PIECE" ? "Qty" : "Amount"
+                      }
                       value={quantity}
                       onChange={(e) => {
                         setQuantity(e.target.value);
@@ -919,8 +932,8 @@ export default function MaterialStockPage() {
                               text={"No stock movements found"}
                               subtext={
                                 search.trim()
-                          ? "No stock movements match your search."
-                          : "No stock movements match the selected filters."
+                                  ? "No stock movements match your search."
+                                  : "No stock movements match the selected filters."
                               }
                             />
                           </td>
@@ -932,11 +945,8 @@ export default function MaterialStockPage() {
                             row.unit,
                             displayUnit,
                           );
-                          const { qty: totalQty, label: totalLabel } = applyUnit(
-                            row.currentTotal,
-                            row.unit,
-                            displayUnit,
-                          );
+                          const { qty: totalQty, label: totalLabel } =
+                            applyUnit(row.currentTotal, row.unit, displayUnit);
                           return (
                             <tr
                               key={row.id}
@@ -963,7 +973,10 @@ export default function MaterialStockPage() {
                               </td>
                               <td className="p-4 text-gray-500 text-nowrap flex flex-row gap-1 items-center ">
                                 <p className=" capitalize">
-                                  {row.source.split("_").join(" ").toLowerCase()}
+                                  {row.source
+                                    .split("_")
+                                    .join(" ")
+                                    .toLowerCase()}
                                 </p>
                                 <div
                                   className={`capitalize font-semibold rounded-2xl text-xs px-2.5 py-0.5  ${row.transactionType === "IN" ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"} flex flex-row gap-1`}
@@ -1007,7 +1020,7 @@ export default function MaterialStockPage() {
               </Card>
 
               {/* Mobile cards */}
-              <div className="flex md:hidden flex-col gap-2">
+              <div className="flex md:hidden flex-col gap-3">
                 {searchBox}
                 {isTransactionLogsLoading ? (
                   Array.from({ length: 5 }).map((_, index) => (

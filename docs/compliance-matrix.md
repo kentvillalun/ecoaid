@@ -166,7 +166,7 @@ Not from the panel. Do these only after items 1 to 15, and build once on the Res
 
 - [x] Search bar and pagination (built Dec 9): numbered pages on larger screens, "Show more" on mobile, search on the long staff and admin lists, all in the browser. Reports are left out. Spec and open checks: `docs/intent/2026-12-09-pagination/`.
 - Rate limits, starting with login and OTP.
-- Barangay logo. A logo upload on the Settings page, then show the logo with the barangay name somewhere in the app (where to show it is still open, for example the sidebar header and the resident header). The `Barangay.logoUrl` column already exists, but nothing reads or writes it yet. It still needs an update endpoint, the logo in the barangay data the app already fetches, and a decision on where the image file is stored.
+- [~] Barangay logo (built Dec 9): upload on Settings, shown in the staff sidebar and the resident Barangay Contact card. Needs one real upload and a live check. `docs/intent/2026-12-09-barangay-logo/`
 
 ---
 

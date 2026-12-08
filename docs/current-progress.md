@@ -305,6 +305,7 @@
 - **Item 9, leaderboard awards** — deployed and tested on production. Rules: `docs/business-rules.md` section 27.
 - **Item 12, appearance** — Light, Dark or System for every user (staff, residents, Super Admin), saved on the device per account; color presets renamed and their buttons made easier to read. Pushed to `main`; not yet confirmed on the live site or a phone. Rules: section 28.
 - **Search and pagination** — 20 rows per batch: numbered pages on larger screens, "Show more" on mobile, search on the long staff and admin lists (`usePagination`, `lib/paginate.js`, `Pagination.jsx`). Browser only, no backend change. Reports left out. See `docs/intent/2026-12-09-pagination/`. Also: Active/Inactive tabs for redemption programs, and the stock movement filters on one line on desktop.
+- **Barangay logo** — Captain or Secretary uploads, replaces or removes it on Settings (`PATCH /api/settings/logo`, Cloudinary links only, no migration); shown in the staff sidebar and the resident Barangay Contact card. Needs one real upload and a live check.
 - **Item 7, SMS** — deferred: an optional feature for after the final implementation, only if the stakeholders want it.
 - **Known gaps** — in light mode the small buttons inside the green card (staff dashboard, resident home) are hard to read; not every window and toast was viewed in dark mode.
 

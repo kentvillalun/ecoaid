@@ -8,6 +8,7 @@ export const SearchInput = ({
   onChange,
   placeholder = "Search",
   children, // the list's filter dropdown, if it has one
+  className = ""
 }) => {
   const [text, setText] = useState(value);
   const [lastValue, setLastValue] = useState(value);
@@ -26,7 +27,7 @@ export const SearchInput = ({
   }, [text, value, onChange]);
 
   return (
-    <div className="w-full flex flex-col-reverse md:flex-row md:flex-wrap md:items-center gap-3">
+    <div className={`w-full flex flex-col-reverse md:flex-row md:flex-wrap md:items-center gap-3 ${className}`}>
       <div className="w-full md:flex-1 md:min-w-48 flex flex-row items-center gap-2 px-3 h-10 rounded-xl bg-surface border border-border focus-within:border-accent transition-all">
         <MagnifyingGlassIcon className="w-4 shrink-0 stroke-text-secondary" />
         <input

@@ -8,6 +8,7 @@ import { BarangayHeaderCard } from "@/components/ui/BarangayHeaderCard";
 import { JunkshopSection } from "@/components/settings/JunkshopSection";
 import { AppearanceSection } from "@/components/settings/AppearanceSection";
 import { MaterialsSection } from "@/components/settings/MaterialsSection";
+import { LogoSection } from "@/components/settings/LogoSection";
 
 
 
@@ -28,6 +29,9 @@ export default function SettingsPage() {
 
         {/* Materials */}
         <MaterialsSection />
+
+        {/* Barangay logo */}
+        <LogoSection />
 
         {/* Theme settings */}
         <AppearanceSection />

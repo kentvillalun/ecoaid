@@ -66,6 +66,7 @@ const getBarangayInfo = async (req, res) => {
         municipality: true,
         province: true,
         hasRedemptionManagement: true,
+        logoUrl: true,
       },
     });
 

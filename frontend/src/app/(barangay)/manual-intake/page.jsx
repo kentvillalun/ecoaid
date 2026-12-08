@@ -953,7 +953,7 @@ export default function ManualIntakePage() {
           </Card>
 
           {/* Mobile cards */}
-          <div className="flex md:hidden flex-col gap-2">
+          <div className="flex md:hidden flex-col gap-3">
             {searchBox}
             {isLoading ? (
               Array.from({ length: 1 }).map((_, index) => (

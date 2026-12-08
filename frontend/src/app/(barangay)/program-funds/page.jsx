@@ -360,7 +360,7 @@ export default function ProgramFundsPage() {
             </Card>
 
             {/* Mobile cards */}
-            <div className="flex md:hidden flex-col gap-2">
+            <div className="flex md:hidden flex-col gap-3">
               {programSearchBox}
               {isSummaryLoading ? (
                 Array.from({ length: 1 }).map((_, index) => (
@@ -469,10 +469,11 @@ export default function ProgramFundsPage() {
           />
 
           {/* Filter tabs */}
-          <div className="sticky -top-5 md:-top-6 z-10 bg-bg pt-2">
+          <div className="sticky -top-6 md:-top-6 z-10 bg-bg md:pt-3 pt-5">
             <StatusChip
               STATUS_TABS={FILTER_TABS}
               currentTab={currentTab}
+              className=""
               setCurrentTab={setCurrentTab}
               data={transactions}
               getItemValue={(item) => item.filterValue}
@@ -611,7 +612,7 @@ export default function ProgramFundsPage() {
           </Card>
 
           {/* Mobile cards */}
-          <div className="flex md:hidden flex-col gap-2">
+          <div className="flex md:hidden flex-col gap-3">
             {searchBox}
             {isTransactionLoading ? (
               Array.from({ length: 1 }).map((_, index) => (
