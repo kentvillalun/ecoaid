@@ -42,6 +42,9 @@ const chipClass = (isActive) =>
     isActive ? "gradient-button text-white border-transparent" : "bg-surface text-text-secondary border-border"
   }`;
 
+// iPhone Safari draws date inputs wider than w-full unless its native styling is off
+const dateClass = "input mb-0 min-w-0 appearance-none [&::-webkit-date-and-time-value]:text-left";
+
 const FieldError = ({ message }) =>
   message ? <p className="text-xs text-red-500 text-start">{message}</p> : null;
 
@@ -290,7 +293,7 @@ export const AwardFormModal = ({ mode, award, onClose, onSaved }) => {
                 <input
                   id="awardStart"
                   type="date"
-                  className="input mb-0"
+                  className={dateClass}
                   readOnly={isLocked}
                   {...register("startDate", { onChange: (e) => fillEndDate(e.target.value, duration) })}
                 />
@@ -303,7 +306,7 @@ export const AwardFormModal = ({ mode, award, onClose, onSaved }) => {
                 <input
                   id="awardEnd"
                   type="date"
-                  className="input mb-0"
+                  className={dateClass}
                   min={isLocked ? award.endDate : undefined}
                   readOnly={isConfirmed || (!isLocked && duration !== "custom")}
                   {...register("endDate")}
