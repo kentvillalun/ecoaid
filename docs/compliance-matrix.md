@@ -2,7 +2,7 @@
 
 Post-defense panel revisions. This file is the single place to see what is done and what is next, so a new chat can pick up from here without the old conversations.
 
-> Last updated: 2026-12-07. Goal: 100% of the panel's recommendations, ideally before the December Christmas break, because the finished system is needed for the internship paperwork. No exact deadline has been given. Ask the adviser for the revision deadline and what "100%" means for the paperwork.
+> Last updated: 2026-12-09. Goal: 100% of the panel's recommendations, ideally before the December Christmas break, because the finished system is needed for the internship paperwork. No exact deadline has been given. Ask the adviser for the revision deadline and what "100%" means for the paperwork.
 
 **Working style:** the maintainer writes the code. The AI assistant acts as a senior developer (review, risks, explanations, plans) and writes code only for repetitive work when the maintainer asks. Nothing is committed unless asked. One item at a time, planned only as deep as needed right before building it.
 
@@ -12,7 +12,7 @@ Legend: `[x]` done, `[~]` partly done, `[ ]` not started, `[?]` waiting on a dec
 
 ## 1. At a glance
 
-**12 done, 1 partly done, 1 not started, 1 waiting** (15 items). Next: finish item 12 (dark mode).
+**12 done, 1 partly done, 1 not started, 1 deferred** (15 items). Next: check item 12 (dark mode) on the live site and a phone, then item 13 (logo).
 
 | # | Item | Status | Next step |
 |---|------|--------|-----------|
@@ -22,12 +22,12 @@ Legend: `[x]` done, `[~]` partly done, `[ ]` not started, `[?]` waiting on a dec
 | 4 | OTP message masks the number | `[x]` | Include in the push test |
 | 5 | Activate and ban resident accounts | `[x]` | Done Nov 22: ban and lift, photo-mismatch flag, Needs review card (section 2). Include in the push test |
 | 6 | Parents as primary users, children as beneficiaries | `[x]` | Done Nov 25: household account with an optional beneficiary name on rewards, a duplicate guard for one-time programs, and delete release (section 2). Tested end to end on the demo database; production QA guide sent to the team. Bugs found there are separate fixes, not part of this item. Deploy migration `20261124105401_add_beneficiary_and_allow_duplicates` to production first |
-| 7 | SMS for points and announcements (panel: optional) | `[?]` | Waiting on the SMS provider (email in section 8) |
+| 7 | SMS for points and announcements (panel: optional) | `[?]` | Deferred Dec 9: build after the final implementation, only if the stakeholders want it. Semaphore has replied that SMS may be used in any part of the app |
 | 8 | Prices always 2 decimals, right-aligned | `[x]` | Done Nov 21: peso amounts use `formatCurrency` and are right-aligned; pieces show as whole numbers and other units with 2 decimals (`formatQty`). Left as they are: reward counts, input fields, and the redemption tables that mix points and pesos. Dec 7: every report Excel sheet now stores numbers as numbers with ₱/pts formats |
 | 9 | Reward for the monthly leaderboard winner | `[x]` | Done Dec 9: deployed and tested on production |
 | 10 | Expand "MRF" to "Material Recycling Facility" | `[x]` | Done Nov 21: sidebar says "Inventory", the page title says "Material Recycling Facility Inventory". Dec 7: the Excel sheet is now "Material Inventory Report" |
 | 11 | System-wide warning before critical actions | `[x]` | Done Dec 7: confirm summaries before every critical action, voids for sales and expenses, a fund balance that can't go negative, corrections for intakes, stock outs, reward items, materials and junkshops (section 3; business rules 22 to 25) |
-| 12 | Per-user light and dark theme | `[~]` | Built Dec 9 and tested on the demo database; waiting for review, commit and deploy. `docs/intent/2026-12-09-dark-mode/` |
+| 12 | Per-user light and dark theme | `[~]` | Built, reviewed and pushed to `main` Dec 9; tested on the demo database. Still to check on the live site and a phone. `docs/intent/2026-12-09-dark-mode/` |
 | 13 | Enhance the app logo | `[ ]` | Design decision |
 | 14 | Group the sidebar items into categories | `[x]` | Done Nov 21: collapsible groups Materials, Finance and Community; check the drawer on a phone and with the Collector, SK and Treasurer roles |
 | 15 | Reports as sidebar subitems (one section = one page) | `[x]` | Done Nov 21: four pages under Reports; each has Export and Export all. Reworked Dec 7 into seven one-table pages with fixed numbers (section 3, `docs/reports-spec.md`) |
@@ -125,7 +125,7 @@ Keep these short. Go deeper right before building each one.
 - Done Nov 25. What was built is in section 2.
 
 **7. SMS**
-- Blocked on the provider. Also decide the triggers (points milestone, new announcement) and whether residents can opt out.
+- Deferred (Dec 9): the panel marked it optional, so it is an additional feature for after the final implementation, built only if the stakeholders want it. The provider is not a blocker: Semaphore replied that SMS may be used in any part of the app. Still to decide: the triggers (points milestone, new announcement) and whether residents can opt out.
 - Idea: optional SMS announcement. Program announcements (the "announce" toggle on Create Program) and manual posts on the announcements page could also text residents. The announce confirm modal (item 11) would then show the SMS recipient count.
 
 **8. Decimal formatting**
@@ -146,7 +146,7 @@ Keep these short. Go deeper right before building each one.
 - **Item 11 is complete (Dec 7).** Every slice (Dashboard, Residents, Collection Requests, Redemption, Reports, Materials, Finance, Community, Settings) was built and QA'd on the demo database.
 
 **12. Dark mode**
-- Move hard-coded colors to variables first, then add the dark values. Separate from the barangay accent theme. Decide: save on the account (new column and migration) or on the device only.
+- Built Dec 9: Light, Dark or System for every user, saved on the device per account (no migration), separate from the barangay color preset. Rules: `docs/business-rules.md` section 28.
 
 **13. Logo**
 - Decide on the design. Then swap it in the login pages, sidebar, favicon and app icon.
@@ -164,8 +164,7 @@ Keep these short. Go deeper right before building each one.
 
 Not from the panel. Do these only after items 1 to 15, and build once on the Residents list first.
 
-- Reusable search bar for every module (names and any detail of that module). The current search bars are hidden.
-- Pagination on desktop and infinite scroll on mobile. Search and pagination are one backend problem, so design them together.
+- [x] Search bar and pagination (built Dec 9): numbered pages on larger screens, "Show more" on mobile, search on the long staff and admin lists, all in the browser. Reports are left out. Spec and open checks: `docs/intent/2026-12-09-pagination/`.
 - Rate limits, starting with login and OTP.
 - Barangay logo. A logo upload on the Settings page, then show the logo with the barangay name somewhere in the app (where to show it is still open, for example the sidebar header and the resident header). The `Barangay.logoUrl` column already exists, but nothing reads or writes it yet. It still needs an update endpoint, the logo in the barangay data the app already fetches, and a decision on where the image file is stored.
 
@@ -185,7 +184,7 @@ The earlier day-by-day schedule predates items 14 and 15. Kent is drafting a new
 1. Push-test `3e2893e` on `ecoaid_demo` (`DATABASE_URL` was checked on 2026-11-19 and points to local `ecoaid_demo`; never Neon; for phone testing, run both servers locally and expose only the frontend through a tunnel; use the blank-SMS-key guard when testing signup). Test list: middle name on every screen, Edit Resident (no change, sitio only, no middle name, no sitio), resident profile edit, decline modal, approve and schedule, name search, OTP screen.
 2. [x] Item 8 and the quick wins (10).
 3. Dark mode (12) starts early because it is the largest risk.
-4. Send the SMS provider email (section 8); item 7 depends on the reply.
+4. Item 7 (SMS) is deferred until after the final implementation. Semaphore has already replied (section 8).
 
 ---
 
@@ -229,6 +228,8 @@ All of it is committed and on `origin/main` (checked 2026-11-18).
 ---
 
 ## 8. SMS provider email (draft)
+
+Answered: Semaphore replied that SMS may be used in any part of the app. The draft is kept for reference.
 
 **To:** Semaphore support
 **Subject:** Using our approved sender name for non-OTP notifications (EcoAid)

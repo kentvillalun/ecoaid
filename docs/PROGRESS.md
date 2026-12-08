@@ -6,6 +6,36 @@ This file tracks completed work, known technical debt, and open items across ses
 
 ---
 
+## 2026-12-09
+
+### Context
+
+Last feature day before the final implementation (2026-12-10).
+
+### Completed
+
+- **Item 9** — leaderboard awards, deployed and tested on production.
+- **Item 12** — light, dark and system appearance, plus renamed color presets. Tested on `ecoaid_demo`, reviewed, pushed to `main`.
+- **Search and pagination** (polish backlog) — all long lists; build passes, checked on `ecoaid_demo` at desktop and 390px.
+- **UI polish** — Active/Inactive tabs for redemption programs; stock movement filters beside the search on desktop.
+
+### Decisions
+
+- Appearance is saved on the device per account: no migration.
+- SMS (item 7) is deferred until after the final implementation, as an additional feature only if the stakeholders want it.
+- No page-level `loading.jsx` spinner screens.
+
+### Open items
+
+- Check item 12 on the live site and a phone.
+- Light mode: small buttons inside the green dashboard/home card are hard to read.
+- Portal pages are now rendered on the server, so taps may lag on a weak signal.
+- No backend rate limit on login or OTP (the resend cooldown is frontend only).
+- Pagination still to check: light mode, color presets, a real phone, ticked collection requests across pages. On standings, a resident's own rank can sit behind "Show more".
+- Next: item 13 (logo).
+
+---
+
 ## 2026-12-07
 
 ### Context

@@ -300,6 +300,16 @@
 
 ---
 
+## Completed (Dec 9, 2026 update)
+
+- **Item 9, leaderboard awards** — deployed and tested on production. Rules: `docs/business-rules.md` section 27.
+- **Item 12, appearance** — Light, Dark or System for every user (staff, residents, Super Admin), saved on the device per account; color presets renamed and their buttons made easier to read. Pushed to `main`; not yet confirmed on the live site or a phone. Rules: section 28.
+- **Search and pagination** — 20 rows per batch: numbered pages on larger screens, "Show more" on mobile, search on the long staff and admin lists (`usePagination`, `lib/paginate.js`, `Pagination.jsx`). Browser only, no backend change. Reports left out. See `docs/intent/2026-12-09-pagination/`. Also: Active/Inactive tabs for redemption programs, and the stock movement filters on one line on desktop.
+- **Item 7, SMS** — deferred: an optional feature for after the final implementation, only if the stakeholders want it.
+- **Known gaps** — in light mode the small buttons inside the green card (staff dashboard, resident home) are hard to read; not every window and toast was viewed in dark mode.
+
+---
+
 ## Completed (Dec 7, 2026 update)
 
 Post-defense item 11 finished and the Reports module reworked (see `docs/compliance-matrix.md`).
@@ -344,7 +354,7 @@ Post-defense revisions. The panel's items are tracked in `docs/compliance-matrix
 
 ## In Progress
 
-- **Post-defense revisions** — the final defense passed. 11 of the 15 items in `docs/compliance-matrix.md` are done (as of Dec 7); 9, 12 and 13 are not started and 7 waits on the SMS provider.
+- **Post-defense revisions** — the final defense passed. As of Dec 9, 12 of the 15 items in `docs/compliance-matrix.md` are done; 12 (dark mode) is built and waits for a live check, 13 (logo) is not started, and 7 (SMS, optional) is deferred until after the final implementation.
 
 - Nothing else is in progress. The resident's points are now shown on the home screen and on each program card (below).
 - **Field evaluation / pilot** (planned Nov 8, 2026; the pilot-test fixes were merged on Nov 10, the outcome is not recorded here yet; real barangay, one or more days): real operations (recycling activity, scheduled Sunday pickup, MRF sorting, 5–10 residents submitting photo requests) plus scripted scenarios for junkshop sales/beautification and reports; the logbook is run in parallel and compared with the app.
@@ -359,7 +369,7 @@ Post-defense revisions. The panel's items are tracked in `docs/compliance-matrix
 2. Technical debt batch:
    - Archive pattern (soft delete) — panel forbids hard deletion
    - Rate limiting and other backend security/hardening — still only exists on the `/pickup-requests/classify` endpoint (5 req/min, added because it's a paid Claude API call); every other endpoint remains unlimited
-   - Pagination / load more pattern
+   - Server-side pagination, only if lists get too large to load whole (browser paging was added Dec 9)
    - Backend hardening (input validation, consistent error format; the `useMutation` hook only surfaces 4xx messages)
    - Dashboard rewiring (3 hardcoded stat cards — should now be unblocked since Program Funds is done)
    - A "who has not submitted in a period" view does not exist; non-submitters have to be found by comparing the Residents list with the Collection & Intake report (only registered residents with account-linked entries are traceable)
