@@ -71,7 +71,7 @@ export const ResidentBottomNav = ({classname = ""}) => {
 
         <div className="">
           <Link
-            className="min-w-16 min-h-16 gradient-button flex items-center justify-center rounded-full border-2 border-white shadow-gray-400 shadow-md trasform -translate-y-6"
+            className="min-w-16 min-h-16 gradient-button flex items-center justify-center rounded-full border-2 border-white dark:border-border shadow-gray-400 dark:shadow-black/50 shadow-md trasform -translate-y-6"
             href="/capture"
           >
             <CameraIcon className="fill-white h-8 w-8 mb-1 " />
