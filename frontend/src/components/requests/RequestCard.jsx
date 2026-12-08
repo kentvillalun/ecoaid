@@ -53,10 +53,10 @@ export const RequestCard = ({
 
   return (
     <>
-      {data.length === 0 ? (
+      {data?.length === 0 ? (
         <Empty text={"No items"} subtext={emptySubtext} />
       ) : (
-        data.map((d) => {
+        data?.map((d) => {
           const isApproved = status === "Approved";
           const isSelected = selectedIds.includes(d.id);
 

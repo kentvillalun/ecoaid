@@ -720,14 +720,14 @@ export const RequestTable = ({
                 </td>
               </tr>
             )}
-            {!isLoading && !isError && rows.length === 0 ? (
+            {!isLoading && !isError && rows?.length === 0 ? (
               <tr className="max-w-md">
                 <td className="text-center" colSpan={9}>
                   <Empty text={"No items"} subtext={emptySubtext} />
                 </td>
               </tr>
             ) : (
-              rows.map((req) => (
+              rows?.map((req) => (
                 <tr
                   className={`text-start hover:bg-bg transition-all transform ${isLoading && "hidden"}`}
                   key={req.id}

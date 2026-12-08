@@ -166,7 +166,7 @@ export default function CollectionRequests() {
               <div className="flex md:hidden flex-col gap-2">
                 {searchBox}
                 <RequestCard
-                  data={pagination.shownRows}
+                  data={tabRows && pagination.shownRows}
                   emptySubtext={emptySubtext}
                   status={activeTabLabel}
                   selectedIds={selectedApprovedRequests}
@@ -180,7 +180,7 @@ export default function CollectionRequests() {
               </div>
 
               <RequestTable
-                rows={pagination.pageRows}
+                rows={tabRows && pagination.pageRows}
                 // from every request, so the column does not change between pages
                 hasSitio={data?.requests?.some((req) => req?.user?.sitio)}
                 emptySubtext={emptySubtext}

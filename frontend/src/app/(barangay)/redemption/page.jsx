@@ -183,7 +183,7 @@ export default function RedemptionProgramPage() {
                 "Please register a new redemption program by tapping the Add Program button above."
               }
             />
-          ) : shownPrograms.length === 0 ? (
+          ) : data && shownPrograms.length === 0 ? (
             <Empty
               text={`No ${tabName} programs`}
             />
