@@ -48,7 +48,7 @@ const PhotoMismatchSwitch = ({ checked, onChange }) => (
     </div>
     <button
       className={`flex items-start shrink-0 ${
-        checked ? "justify-end bg-red-500/70" : "justify-start bg-[#EFEFEF]"
+        checked ? "justify-end bg-red-500/70" : "justify-start bg-[#EFEFEF] dark:bg-gray-300"
       } min-w-12 p-1 rounded-full shadow-inner duration-200 transition-all ease-out`}
       role="switch"
       type="button"
@@ -563,7 +563,7 @@ export const InProgressActions = ({
             {assorted ? (
               <div className="flex flex-col gap-3 p-6">
                 {items.map((item, index) => (
-                  <div key={index} className="new-border bg-white rounded-xl p-4">
+                  <div key={index} className="new-border bg-surface rounded-xl p-4">
                     <div className="flex flex-row items-center justify-between mb-3">
                       <span className="text-sm font-medium text-gray-700">
                         Material {index + 1}

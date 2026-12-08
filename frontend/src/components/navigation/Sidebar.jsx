@@ -40,6 +40,7 @@ import { useRouter } from "next/navigation";
 import { usePathname } from "next/navigation";
 import { Logo } from "../branding/Logo";
 import { ROLE_MATRIX } from "@/lib/roles";
+import { AppearanceRow } from "../ui/AppearanceRow";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -317,7 +318,7 @@ export const Sidebar = () => {
       </div>
       <div className="p-4 flex flex-col md:gap-4 gap-8 lg:gap-9 flex-1 min-h-0 overflow-y-auto">
         <div className="flex flex-col gap-2">
-          <div className="flex flex-row justify-start gap-2 border-b-border border pb-4">
+          <div className="flex flex-row justify-start gap-2 border-b border-b-border pb-4">
             <Logo />
             <div className="flex flex-col gap-0">
               <p className="font-baloo text-xl text-dark font-medium leading-none">
@@ -353,6 +354,7 @@ export const Sidebar = () => {
       </div>
       <div className="shrink-0 bg-surface p-4 pb-15 flex flex-col gap-2 lg:gap-3">
         {canSee(settingsItem) && renderNavItem(settingsItem)}
+        <AppearanceRow />
         <button className="w-full text-left" onClick={handleLogout}>
           <div className="flex flex-row gap-3.5 hover:cursor-pointer p-2 px-3 rounded-xl hover:bg-accent/10 transition-all ease-in-out items-center group">
             <LogoutIcon className="h-4 w-4 md:block hidden hover:cursor-pointer group-hover:stroke-accent stroke-text-secondary" />

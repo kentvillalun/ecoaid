@@ -42,13 +42,13 @@ export default function RequestsPage() {
         <div className="flex flex-col gap-6 mt-2 ">
           <div className="grid grid-cols-2 gap-2 fixed w-full z-40 bg-bg pb-3 top-21 p-2 py-3 left-0 ">
             <button
-              className={`rounded-2xl py-3 font-medium text-gray-600 new-border ${currentTab === "ongoing" ? "text-white gradient-button" : "bg-white"} transition-all duration-250 ease-out`}
+              className={`rounded-2xl py-3 font-medium text-gray-600 new-border ${currentTab === "ongoing" ? "text-white gradient-button" : "bg-surface"} transition-all duration-250 ease-out`}
               onClick={() => setCurrectTab("ongoing")}
             >
               Ongoing
             </button>
             <button
-              className={`rounded-2xl py-3 font-medium new-border text-gray-600 ${currentTab === "history" ? "text-white gradient-button" : "bg-white"} `}
+              className={`rounded-2xl py-3 font-medium new-border text-gray-600 ${currentTab === "history" ? "text-white gradient-button" : "bg-surface"} `}
               onClick={() => setCurrectTab("history")}
             >
               History

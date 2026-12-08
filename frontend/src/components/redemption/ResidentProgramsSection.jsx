@@ -80,7 +80,7 @@ export const ResidentProgramsList = ({ isVerified, limit }) => {
         <Empty
           className="pt-0!"
           textClassName="text-sm! font-medium! text-dark!"
-          subtextClassName="text-xs! text-black!"
+          subtextClassName="text-xs! text-black! dark:text-text-primary!"
           text={"No active programs"}
           subtext={"There are no redemption programs running at the moment"}
         />

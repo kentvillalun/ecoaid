@@ -8,7 +8,7 @@ export const ToggleRow = ({ label, description, isOn, onToggle, disabled = false
     aria-checked={isOn}
     disabled={disabled}
     onClick={onToggle}
-    className="flex flex-row items-center justify-between gap-3 rounded-lg border border-border bg-white p-3 w-full text-left hover:cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+    className="flex flex-row items-center justify-between gap-3 rounded-lg border border-border bg-surface p-3 w-full text-left hover:cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
   >
     <div className="flex flex-col gap-0.5">
       <p className="text-sm font-medium text-text-primary">{label}</p>

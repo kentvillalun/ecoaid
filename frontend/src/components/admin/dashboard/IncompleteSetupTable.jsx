@@ -24,7 +24,7 @@ export const IncompleteSetupTable = ({
   return (
     <Card className="hidden md:flex md:flex-col new-border px-8 overflow-x-auto md:gap-3 md:items-start shadow-none! rounded-xl!">
       <table className="w-full text-sm border-collapse text-nowrap">
-        <thead style={{ borderBottom: "0.5px solid #e5e7eb" }}>
+        <thead style={{ borderBottom: "0.5px solid var(--color-border)" }}>
           <tr>
             {TABLE_HEADERS.map((h) => (
               <th key={h} className="font-medium p-4 text-start text-gray-500">

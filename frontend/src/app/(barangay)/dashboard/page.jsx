@@ -59,7 +59,7 @@ export default function BarangayDashboardPage() {
         {isLoading ? (
           <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <Card
-              customBorder="0.5px solid #e5e7eb"
+              customBorder="0.5px solid var(--color-border)"
               className="shadow-none! gradient-card relative flex flex-col gap-2 items-start p-4! overflow-clip col-span-2 lg:col-span-4 lg:justify-start justify-between"
             >
               <div className="absolute w-30 md:w-35 md:h-35 bg-accent/60 rounded-full h-30 -right-8 -top-8 md:-top-10 md:-right-10"></div>
@@ -179,7 +179,7 @@ export default function BarangayDashboardPage() {
         ) : (
           <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <Card
-              customBorder="0.5px solid #e5e7eb"
+              customBorder="0.5px solid var(--color-border)"
               className="shadow-none! gradient-card relative flex flex-col gap-2 items-start p-4! overflow-clip col-span-2 lg:col-span-4 lg:justify-start justify-between"
             >
               <div className="absolute w-30 md:w-35 md:h-35 bg-accent/60 rounded-full h-30 -right-8 -top-8 md:-top-10 md:-right-10"></div>

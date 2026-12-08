@@ -86,11 +86,11 @@ export default function OnboardingPage() {
                 <div className="flex flex-col items-center justify-between gap-3.5 w-full">
                   <div className="grid grid-cols-4 mx-auto items-center justify-center gap-1 w-full max-w-30">
                     <div className="col-span-2 h-1.25 bg-accent rounded-xl"></div>
-                    <div className="h-1.25 bg-[#D1D5DB] col-span-1 rounded-xl"></div>
-                    <div className="h-1.25 bg-[#D1D5DB] col-span-1 rounded-xl"></div>
+                    <div className="h-1.25 bg-[#D1D5DB] dark:bg-gray-300 col-span-1 rounded-xl"></div>
+                    <div className="h-1.25 bg-[#D1D5DB] dark:bg-gray-300 col-span-1 rounded-xl"></div>
                   </div>
 
-                  <div className="bg-white mobile:min-h-69 w-full rounded-t-4xl mobile:p-8.25 xs:p-6 ">
+                  <div className="bg-surface mobile:min-h-69 w-full rounded-t-4xl mobile:p-8.25 xs:p-6 ">
                     <div className="flex flex-col items-center gap-4 md:max-w-xl md:mx-auto md:gap-8 mobile:mb-10 xs:mb-5">
                       <div className="flex flex-col items-center gap-2">
                         <motion.div
@@ -164,12 +164,12 @@ export default function OnboardingPage() {
                 </div>
                 <div className="flex flex-col items-center justify-between gap-3.5 w-full">
                   <div className="grid grid-cols-4 mx-auto items-center justify-center gap-1 w-full max-w-30">
-                    <div className="h-1.25 bg-[#D1D5DB] col-span-1 rounded-xl"></div>
+                    <div className="h-1.25 bg-[#D1D5DB] dark:bg-gray-300 col-span-1 rounded-xl"></div>
                     <div className="col-span-2 h-1.25 bg-accent rounded-xl"></div>
-                    <div className="h-1.25 bg-[#D1D5DB] col-span-1 rounded-xl"></div>
+                    <div className="h-1.25 bg-[#D1D5DB] dark:bg-gray-300 col-span-1 rounded-xl"></div>
                   </div>
 
-                  <div className="bg-white mobile:min-h-69 w-full rounded-t-4xl mobile:p-8.25 xs:p-6">
+                  <div className="bg-surface mobile:min-h-69 w-full rounded-t-4xl mobile:p-8.25 xs:p-6">
                     {step === 2 && (
                       <div className="flex flex-col items-center gap-4 md:max-w-xl md:mx-auto md:gap-8 mobile:mb-10 xs:mb-5">
                         <div className="flex flex-col items-center gap-2 ">
@@ -244,11 +244,11 @@ export default function OnboardingPage() {
                 </div>
                 <div className="flex flex-col items-center justify-between gap-3.5 w-full">
                   <div className="grid grid-cols-4 mx-auto items-center justify-center gap-1 w-full max-w-30">
-                    <div className="h-1.25 bg-[#D1D5DB] col-span-1 rounded-xl"></div>
-                    <div className="h-1.25 bg-[#D1D5DB] col-span-1 rounded-xl"></div>
+                    <div className="h-1.25 bg-[#D1D5DB] dark:bg-gray-300 col-span-1 rounded-xl"></div>
+                    <div className="h-1.25 bg-[#D1D5DB] dark:bg-gray-300 col-span-1 rounded-xl"></div>
                     <div className="col-span-2 h-1.25 bg-accent rounded-xl"></div>
                   </div>
-                  <div className="bg-white mobile:min-h-69 w-full rounded-t-4xl mobile:p-8.25 xs:p-6">
+                  <div className="bg-surface mobile:min-h-69 w-full rounded-t-4xl mobile:p-8.25 xs:p-6">
                     {step === 3 && (
                       <div className="flex flex-col items-center gap-4 md:max-w-xl md:mx-auto md:gap-8 mobile:mb-10 xs:mb-5">
                         <div className="flex flex-col items-center gap-2">

@@ -18,11 +18,11 @@ const inter = Inter({
 });
 
 const ROLE_STYLES = {
-  CAPTAIN: { bg: "#eaf7e3", text: "#14532D" },
-  TREASURER: { bg: "#e0edff", text: "#1e40af" },
-  SECRETARY: { bg: "#f3e8ff", text: "#6b21a8" },
-  COLLECTOR: { bg: "#fef3c7", text: "#92400e" },
-  SK: { bg: "#fce7f3", text: "#9d174d" },
+  CAPTAIN: "bg-[#eaf7e3] text-[#14532D] dark:bg-admin-accent-light dark:text-admin-accent",
+  TREASURER: "bg-[#e0edff] text-[#1e40af] dark:bg-blue-100 dark:text-blue-800",
+  SECRETARY: "bg-[#f3e8ff] text-[#6b21a8] dark:bg-purple-100 dark:text-purple-800",
+  COLLECTOR: "bg-[#fef3c7] text-[#92400e] dark:bg-amber-100 dark:text-amber-800",
+  SK: "bg-[#fce7f3] text-[#9d174d] dark:bg-red-100 dark:text-red-800",
 };
 
 const TABLE_HEADERS = ["Name", "Role", "Username", "Contact Number", "Status", "Action"];
@@ -32,8 +32,7 @@ const RoleTag = ({ role }) => {
   const style = ROLE_STYLES[role];
   return (
     <span
-      className="text-xs font-medium px-2.5 py-1 rounded-full text-nowrap"
-      style={{ backgroundColor: style.bg, color: style.text }}
+      className={`text-xs font-medium px-2.5 py-1 rounded-full text-nowrap ${style}`}
     >
       {roleMeta?.label ?? role}
     </span>
@@ -87,7 +86,7 @@ export const StaffTable = ({
       className={`${inter.className} flex flex-col new-border px-8 overflow-x-auto w-full gap-3 items-start shadow-none! rounded-xl!`}
     >
       <table className="w-full text-sm border-collapse text-nowrap">
-        <thead style={{ borderBottom: `0.5px solid #e5e7eb` }}>
+        <thead style={{ borderBottom: `0.5px solid var(--color-border)` }}>
           <tr>
             {TABLE_HEADERS.map((h) => (
               <th key={h} className="font-medium p-4 text-start text-gray-500">

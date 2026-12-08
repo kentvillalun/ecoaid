@@ -133,7 +133,7 @@ export const AppearanceSection = () => {
       {previewTheme !== savedTheme && (
         <div className="w-full flex items-end justify-end flex-row gap-2">
           <button
-            className={`bg-white text-text-secondary new-border px-3.5 rounded-lg py-1.5 flex flex-row items-center gap-2 justify-center hover:cursor-pointer transition-all duration-200 ease-in-out text-nowrap text-sm new-border`}
+            className={`bg-surface text-text-secondary new-border px-3.5 rounded-lg py-1.5 flex flex-row items-center gap-2 justify-center hover:cursor-pointer transition-all duration-200 ease-in-out text-nowrap text-sm new-border`}
             onClick={() => {
               setPreviewTheme(savedTheme);
               applyTheme(savedTheme);

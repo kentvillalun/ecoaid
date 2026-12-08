@@ -19,7 +19,7 @@ export const SectionHeader = ({
     <header className={`${className}`}>
       <div className="flex flex-row items-center justify-between">
         <div className="flex flex-row gap-4 items-center">
-          <div className="new-border p-3  rounded-xl md:flex items-center hidden bg-white">
+          <div className="new-border p-3  rounded-xl md:flex items-center hidden bg-surface">
             {icon}
           </div>
           <div className="flex flex-col">

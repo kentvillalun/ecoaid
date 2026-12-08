@@ -269,8 +269,8 @@ export const AddProgramModal = ({
         onClick={() => toggleMaterial(material.id)}
         className={`flex flex-col gap-2 rounded-lg border p-3 cursor-pointer transition-colors ${
           isChecked
-            ? "bg-white border-accent"
-            : "bg-white border-border hover:border-accent/40"
+            ? "bg-surface border-accent"
+            : "bg-surface border-border hover:border-accent/40"
         }`}
       >
         <div className="flex flex-row items-center justify-between gap-2">
@@ -416,7 +416,7 @@ export const AddProgramModal = ({
               value={false}
             />
             <label
-              className={`flex flex-col gap-1 py-2.5 px-3.5 text-gray-400 rounded-lg border transition-colors min-h-11 bg-white ${isCashMode === "false" || isCashMode === false ? "border-accent" : "border-border"}`}
+              className={`flex flex-col gap-1 py-2.5 px-3.5 text-gray-400 rounded-lg border transition-colors min-h-11 bg-surface ${isCashMode === "false" || isCashMode === false ? "border-accent" : "border-border"}`}
               htmlFor="reward"
             >
               <p className=" text-sm font-medium">Points</p>
@@ -430,7 +430,7 @@ export const AddProgramModal = ({
               value={true}
             />
             <label
-              className={`flex flex-col gap-1 py-2.5 px-3.5 text-gray-400 rounded-lg border focus-within:outline-accent transition-colors min-h-11 bg-white ${isCashMode === "true" || isCashMode === true ? "border-accent" : "border-border"}`}
+              className={`flex flex-col gap-1 py-2.5 px-3.5 text-gray-400 rounded-lg border focus-within:outline-accent transition-colors min-h-11 bg-surface ${isCashMode === "true" || isCashMode === true ? "border-accent" : "border-border"}`}
               htmlFor="cash"
             >
               <p className=" text-sm font-medium">Cash</p>
@@ -489,7 +489,7 @@ export const AddProgramModal = ({
             role="switch"
             aria-checked={!!announce}
             onClick={() => setValue("announce", !announce)}
-            className="flex flex-row items-center justify-between gap-3 rounded-lg border border-border bg-white p-3 w-full text-left hover:cursor-pointer"
+            className="flex flex-row items-center justify-between gap-3 rounded-lg border border-border bg-surface p-3 w-full text-left hover:cursor-pointer"
           >
             <div className="flex flex-col gap-0.5">
               <p className="text-sm font-medium text-text-primary">
@@ -515,7 +515,7 @@ export const AddProgramModal = ({
           role="switch"
           aria-checked={!!allowDuplicates}
           onClick={() => setValue("allowDuplicates", !allowDuplicates)}
-          className="flex flex-row items-center justify-between gap-3 rounded-lg border border-border bg-white p-3 w-full text-left hover:cursor-pointer mt-3"
+          className="flex flex-row items-center justify-between gap-3 rounded-lg border border-border bg-surface p-3 w-full text-left hover:cursor-pointer mt-3"
         >
           <div className="flex flex-col gap-0.5">
             <p className="text-sm font-medium text-text-primary">

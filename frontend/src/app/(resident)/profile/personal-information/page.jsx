@@ -175,7 +175,7 @@ export default function PersonalInformationPage() {
           </div>
 
           <div
-            className="mt-2 bg-white p-8 rounded-t-4xl flex flex-col gap-6"
+            className="mt-2 bg-surface p-8 rounded-t-4xl flex flex-col gap-6"
             style={{ border: "0.5px solid var(--color-border)" }}
           >
             {isLoading ? (

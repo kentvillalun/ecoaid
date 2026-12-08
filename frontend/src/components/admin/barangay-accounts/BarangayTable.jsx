@@ -15,8 +15,8 @@ const inter = Inter({
 });
 
 const MODULE_STATE_STYLES = {
-  on: { bg: "#eaf7e3", text: "#14532D" },
-  off: { bg: "#f3f4f6", text: "#9ca3af" },
+  on: "bg-[#eaf7e3] text-[#14532D] dark:bg-admin-accent-light dark:text-admin-accent",
+  off: "bg-[#f3f4f6] text-[#9ca3af] dark:bg-gray-100 dark:text-gray-400",
 };
 
 const MODULE_LABELS = [
@@ -37,8 +37,7 @@ const ModuleTag = ({ label, enabled }) => {
   const style = enabled ? MODULE_STATE_STYLES.on : MODULE_STATE_STYLES.off;
   return (
     <span
-      className="text-xs font-medium px-2.5 py-1 rounded-full text-nowrap"
-      style={{ backgroundColor: style.bg, color: style.text }}
+      className={`text-xs font-medium px-2.5 py-1 rounded-full text-nowrap ${style}`}
     >
       {label}
     </span>
@@ -51,7 +50,7 @@ export const BarangayTable = ({ data, isLoading, isError, handleRefetchCount }) 
       className={`${inter.className} hidden md:flex md:flex-col new-border px-8 overflow-x-auto md:gap-3 md:items-start shadow-none! rounded-xl!`}
     >
       <table className="w-full text-sm border-collapse text-nowrap">
-        <thead style={{ borderBottom: `0.5px solid #e5e7eb` }}>
+        <thead style={{ borderBottom: `0.5px solid var(--color-border)` }}>
           <tr>
             {TABLE_HEADERS.map((h) => (
               <th key={h} className="font-medium p-4 text-start text-gray-500">

@@ -1,5 +1,6 @@
 import { time } from "motion";
 import BarangayLayoutClient from "./BarangayLayoutClient";
+import { PortalAppearance } from "@/components/ui/PortalAppearance";
 import { title } from "motion/react-client";
 
 export const metadata = {
@@ -12,5 +13,9 @@ export const metadata = {
 }
 
 export default function BarangayLayout({ children }) {
-  return <BarangayLayoutClient>{children}</BarangayLayoutClient>;
+  return (
+    <PortalAppearance cookieName="barangay_token">
+      <BarangayLayoutClient>{children}</BarangayLayoutClient>
+    </PortalAppearance>
+  );
 }

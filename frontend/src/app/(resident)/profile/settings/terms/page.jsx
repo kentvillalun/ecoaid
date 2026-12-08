@@ -33,7 +33,7 @@ export default function TermsAndPrivacyPage() {
             </p>
           </div>
 
-          <div className="bg-white rounded-2xl new-border p-5 flex flex-col gap-8">
+          <div className="bg-surface rounded-2xl new-border p-5 flex flex-col gap-8">
             <p className="text-sm text-gray-600 leading-relaxed">
               {TERMS_INTRO}
             </p>

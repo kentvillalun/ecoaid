@@ -143,7 +143,7 @@ export const AwardFormModal = ({ mode, award, onClose, onSaved }) => {
     return (
       <div
         key={material.id}
-        className={`flex flex-col gap-2 rounded-lg border p-3 bg-white transition-colors ${
+        className={`flex flex-col gap-2 rounded-lg border p-3 bg-surface transition-colors ${
           isChecked ? "border-accent" : "border-border hover:border-accent/40"
         }`}
       >

@@ -140,7 +140,7 @@ export const WinnerModal = ({ mode, award, onClose, onSaved }) => {
                 return (
                   <label
                     key={r.userId}
-                    className={`relative flex flex-row items-center gap-3 rounded-lg border bg-white p-3 shrink-0 focus-within:outline-2 focus-within:outline-accent ${
+                    className={`relative flex flex-row items-center gap-3 rounded-lg border bg-surface p-3 shrink-0 focus-within:outline-2 focus-within:outline-accent ${
                       residentId === r.userId ? "border-accent text-accent" : "border-border text-text-primary"
                     } ${isCurrent ? "opacity-60" : "cursor-pointer"}`}
                   >

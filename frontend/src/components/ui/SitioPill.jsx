@@ -11,7 +11,7 @@ export const SitioPill = ({ type, className = "" }) => {
 
 
   const styles = {
-    SITIO1: "bg-[#eaf7e3] text-[#4a9e2f]",
+    SITIO1: "bg-[#eaf7e3] dark:bg-green-50 text-[#4a9e2f]",
     SITIO2: "bg-transparent text-[#4a9e2f] border",
     SITIO3: "bg-[#74C857] text-[#ffffff]",
   };

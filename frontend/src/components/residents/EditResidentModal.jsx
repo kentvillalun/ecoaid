@@ -315,7 +315,7 @@ export function EditResidentModal({
               className={`flex items-start ${
                 isVerified
                   ? "justify-end bg-green-500/70"
-                  : "justify-start bg-[#EFEFEF]"
+                  : "justify-start bg-[#EFEFEF] dark:bg-gray-300"
               } min-w-12 p-1 rounded-full shadow-inner duration-200 transition-all ease-out`}
               role="switch"
               type="button"

@@ -37,7 +37,7 @@ export const HoverPortal = ({ children, content }) => {
       {show &&
         createPortal(
           <div
-            className="fixed left-0 z-50 bg-white rounded-xl  new-border p-3 min-w-56"
+            className="fixed left-0 z-50 bg-surface rounded-xl  new-border p-3 min-w-56"
             style={{
               top: positionTop,
               left: positionLeft,

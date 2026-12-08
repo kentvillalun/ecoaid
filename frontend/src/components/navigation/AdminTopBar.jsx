@@ -3,7 +3,7 @@
 import { Inter } from "next/font/google";
 import { Bars3Icon } from "@heroicons/react/24/outline";
 import { useContext } from "react";
-import { AdminDrawerContext } from "@/app/(admin)/layout.jsx";
+import { AdminDrawerContext } from "@/app/(admin)/AdminLayoutClient.jsx";
 
 const inter = Inter({
   subsets: ["latin"],

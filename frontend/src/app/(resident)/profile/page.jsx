@@ -13,6 +13,7 @@ import {
   ArrowLeftStartOnRectangleIcon,
 } from "@heroicons/react/24/outline";
 import { Card } from "@/components/ui/Card";
+import { AppearanceRow } from "@/components/ui/AppearanceRow";
 import Link from "next/link";
 import { API_BASE_URL } from "@/lib/config";
 import { toast, Toaster } from "sonner";
@@ -81,7 +82,7 @@ export default function ProfilePage() {
               </div>
             ) : isError ? (
               <div className="text-center ">
-                <div className="text-sm text-[#727272]">
+                <div className="text-sm text-[#727272] dark:text-gray-500">
                   Something went wrong.{" "}
                   <button
                     className="text-success hover:underline"
@@ -96,7 +97,7 @@ export default function ProfilePage() {
                 <p className="font-semibold text-lg">
                   {formatFullName(data?.user)}
                 </p>
-                <p className="text-sm text-[#727272]">
+                <p className="text-sm text-[#727272] dark:text-gray-500">
                   Brgy. {data?.user?.barangay}, {data?.user?.municipality},{" "}
                   {data?.user?.province}
                 </p>
@@ -141,6 +142,8 @@ export default function ProfilePage() {
                   <p className="font-medium">Settings</p>
                 </Card>
               </Link>
+
+              <AppearanceRow variant="card" />
             </div>
 
             <Card

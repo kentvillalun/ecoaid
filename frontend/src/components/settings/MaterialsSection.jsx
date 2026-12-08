@@ -62,7 +62,7 @@ export const MaterialsSection = () => {
           className={`flex items-start ${
             showRetired
               ? "justify-end bg-green-500/70"
-              : "justify-start bg-[#EFEFEF]"
+              : "justify-start bg-[#EFEFEF] dark:bg-gray-300"
           } min-w-12 p-1 rounded-full shadow-inner duration-200 transition-all ease-out cursor-pointer`}
           role="switch"
           type="button"

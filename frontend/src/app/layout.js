@@ -1,5 +1,6 @@
 import { Geist, Geist_Mono, Baloo_2 } from "next/font/google";
 import "./globals.css";
+import { appearanceScript } from "@/lib/appearance";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -34,10 +35,12 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className="simulator-touch" translate="no">
+    <html lang="en" className="simulator-touch" translate="no" suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${baloo.variable} antialiased overflow-auto`}
       >
+        {/* before login there is no saved choice: follow the device */}
+        <script dangerouslySetInnerHTML={{ __html: appearanceScript() }} />
         {children}
       </body>
     </html>

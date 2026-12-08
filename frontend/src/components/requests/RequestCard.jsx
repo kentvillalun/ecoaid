@@ -87,7 +87,7 @@ export const RequestCard = ({
               {status === "Approved" ? (
                 <Card
                   className={`flex flex-col shadow-none! new-border items-start gap-3 transition-all hover:cursor-pointer hover:-translate-y-0.5 duration-200 ease-in-out ${
-                    isSelected ? "bg-[#F0FAF0] ring-1 ring-accent" : ""
+                    isSelected ? "bg-[#F0FAF0] dark:bg-green-50 ring-1 ring-accent" : ""
                   }`}
                 >
                   {/* Top row */}
@@ -156,7 +156,7 @@ export const RequestCard = ({
               ) : (
                 <Card
                   className={`flex flex-col items-start gap-3 shadow-none! new-border transition-all hover:cursor-pointer hover:-translate-y-0.5 duration-200 ease-in-out ${
-                    isSelected ? "bg-[#F0FAF0] ring-1 ring-accent" : ""
+                    isSelected ? "bg-[#F0FAF0] dark:bg-green-50 ring-1 ring-accent" : ""
                   }`}
                   handleClick={() =>
                     router.push(`/collection-requests/${d?.id}`)

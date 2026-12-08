@@ -12,19 +12,15 @@ import {
 
 // Neutral gray — sitios aren't an on/off state like Modules, so they don't
 // use the MODULE_STATE_STYLES on/off palette.
-const SITIO_PILL_STYLE = { bg: "#f3f4f6", text: "#374151" };
+const SITIO_PILL_STYLE = "bg-[#f3f4f6] text-[#374151] dark:bg-gray-100 dark:text-gray-700";
 
 const SitioPill = ({ sitio, isSelected, onSelect }) => (
   <button
     type="button"
     onClick={() => onSelect(sitio)}
-    className={`text-xs font-medium px-2.5 py-1 rounded-full text-nowrap hover:cursor-pointer border ${
+    className={`${SITIO_PILL_STYLE} text-xs font-medium px-2.5 py-1 rounded-full text-nowrap hover:cursor-pointer border ${
       isSelected ? "border-admin-accent" : "border-transparent"
     }`}
-    style={{
-      backgroundColor: SITIO_PILL_STYLE.bg,
-      color: SITIO_PILL_STYLE.text,
-    }}
   >
     {sitio.name}
   </button>
@@ -110,7 +106,7 @@ export const SitiosSection = ({
   return (
     <Card className="flex flex-col items-start gap-4 shadow-none! new-border">
       <div className="flex flex-row gap-4 items-center border-b border-gray-100 pb-3 w-full">
-        <div className="new-border p-3 rounded-xl md:flex items-center hidden bg-white">
+        <div className="new-border p-3 rounded-xl md:flex items-center hidden bg-surface">
           <MapPinIcon className="w-6 stroke-admin-accent" />
         </div>
         <div className="flex flex-col">

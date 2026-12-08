@@ -312,7 +312,7 @@ export default function OtpPage() {
                 <p className="text-text-primary text-base">
                   We have sent a verification code to{" "}
                   {/* Masked, so the full number is never shown on screen */}
-                  <span className="font-medium text-black">
+                  <span className="font-medium text-black dark:text-text-primary">
                     {pendingPhone ? maskPhone(pendingPhone) : "your number"}
                   </span>
                 </p>

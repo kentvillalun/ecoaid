@@ -28,8 +28,8 @@ import {
 // Same hardcoded module tag styling as BarangayTable/BarangayCard — Super
 // Admin is platform-level and never themed per-barangay.
 const MODULE_STATE_STYLES = {
-  on: { bg: "#eaf7e3", text: "#14532D" },
-  off: { bg: "#f3f4f6", text: "#9ca3af" },
+  on: "bg-[#eaf7e3] text-[#14532D] dark:bg-admin-accent-light dark:text-admin-accent",
+  off: "bg-[#f3f4f6] text-[#9ca3af] dark:bg-gray-100 dark:text-gray-400",
 };
 
 const MODULE_LABELS = [
@@ -43,8 +43,7 @@ const ModuleTag = ({ label, enabled }) => {
   const style = enabled ? MODULE_STATE_STYLES.on : MODULE_STATE_STYLES.off;
   return (
     <span
-      className="text-xs font-medium px-2.5 py-1 rounded-full text-nowrap"
-      style={{ backgroundColor: style.bg, color: style.text }}
+      className={`text-xs font-medium px-2.5 py-1 rounded-full text-nowrap ${style}`}
     >
       {label}
     </span>
@@ -153,7 +152,7 @@ export default function BarangayAccountDetailsPage() {
             </button>
 
             <div className="flex flex-row gap-4 items-center flex-1">
-              <div className="border p-3 border-gray-200 rounded-lg md:flex items-center hidden bg-white">
+              <div className="border p-3 border-gray-200 rounded-lg md:flex items-center hidden bg-surface">
                 <BuildingOffice2Icon className="w-6 stroke-admin-accent" />
               </div>
               <div className="flex flex-col flex-1">
@@ -275,7 +274,7 @@ export default function BarangayAccountDetailsPage() {
               <Card className="flex flex-col items-start gap-4 shadow-none! new-border">
                 <div className="flex flex-row items-center justify-between border-b border-gray-100 pb-3 w-full">
                   <div className="flex flex-row gap-4 items-center">
-                    <div className="new-border p-3 rounded-xl md:flex items-center hidden bg-white">
+                    <div className="new-border p-3 rounded-xl md:flex items-center hidden bg-surface">
                       <UserGroupIcon className="w-6 stroke-admin-accent" />
                     </div>
                     <div className="flex flex-col">

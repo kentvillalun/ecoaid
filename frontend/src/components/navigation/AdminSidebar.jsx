@@ -13,11 +13,12 @@ import {
   XMarkIcon,
 } from "@heroicons/react/24/outline";
 import { useContext } from "react";
-import { AdminDrawerContext } from "@/app/(admin)/layout.jsx";
+import { AdminDrawerContext } from "@/app/(admin)/AdminLayoutClient.jsx";
 import Link from "next/link";
 import { Inter } from "next/font/google";
 import { usePathname, useRouter } from "next/navigation";
 import { Logo } from "../branding/Logo";
+import { AppearanceRow } from "../ui/AppearanceRow";
 import { toast } from "sonner";
 
 const inter = Inter({
@@ -111,7 +112,7 @@ export const AdminSidebar = () => {
       </div>
       <div className="p-4 flex flex-col md:gap-4 gap-8 lg:gap-9">
         <div className="flex flex-col gap-2">
-          <div className="flex flex-row justify-start gap-2 border-b-border border pb-4">
+          <div className="flex flex-row justify-start gap-2 border-b border-b-border pb-4">
             <Logo />
             <div className="flex flex-col gap-0">
               <p className="font-baloo text-xl text-dark font-medium leading-none">
@@ -127,7 +128,10 @@ export const AdminSidebar = () => {
         </div>
       </div>
       <div className="mt-auto">
-        <button className="pl-6 p-4 mb-15 w-full">
+        <div className="pl-6 pr-4">
+          <AppearanceRow />
+        </div>
+        <button className="pl-6 p-4 pt-2 mb-15 w-full">
           <div className="flex flex-row gap-3 hover:cursor-pointer p-2 px-3 rounded-xl hover:bg-admin-accent/10 transition-all ease-in-out items-center group" onClick={handleLogout}>
             <LogoutIcon className="h-4 w-4 md:block hidden hover:cursor-pointer group-hover:stroke-admin-accent stroke-text-secondary" />
             <label className="text-base text-text-secondary hover:cursor-pointer group-hover:text-admin-accent">

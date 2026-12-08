@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* dark mode is a class on <html>, set by lib/appearance.js */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-bg: #f8f8f8;
   --color-surface: #ffffff;
@@ -28,6 +31,156 @@
   --color-admin-accent-dark: #092517;
 
   --font-baloo: var(--font-baloo)
+}
+
+/* Colors used as text or icons need their own dark value, while the same
+   color as a button background must stay. These keys only affect the former. */
+@theme inline {
+  --text-color-accent: var(--accent-ink);
+  --stroke-accent: var(--accent-ink);
+  --fill-accent: var(--accent-ink);
+  --border-color-accent: var(--accent-ink);
+  --outline-color-accent: var(--accent-ink);
+  --ring-color-accent: var(--accent-ink);
+  --background-color-accent-light: var(--accent-tint);
+
+  --text-color-admin-accent: var(--admin-ink);
+  --stroke-admin-accent: var(--admin-ink);
+  --fill-admin-accent: var(--admin-ink);
+  --border-color-admin-accent: var(--admin-ink);
+  --outline-color-admin-accent: var(--admin-ink);
+  --background-color-admin-accent-light: var(--admin-tint);
+
+  --text-color-dark: var(--dark-ink);
+
+  /* text on a colored button stays white */
+  --text-color-surface: #ffffff;
+  --stroke-surface: #ffffff;
+  --fill-surface: #ffffff;
+
+  --text-color-red-600: var(--red-ink);
+  --stroke-red-600: var(--red-ink);
+  --text-color-green-600: var(--green-ink);
+  --stroke-green-600: var(--green-ink);
+  --text-color-yellow-600: var(--yellow-ink);
+  --stroke-yellow-600: var(--yellow-ink);
+  --text-color-amber-600: var(--amber-ink);
+  --stroke-amber-600: var(--amber-ink);
+  --text-color-blue-600: var(--blue-ink);
+  --stroke-blue-600: var(--blue-ink);
+  --text-color-orange-600: var(--orange-ink);
+  --stroke-orange-600: var(--orange-ink);
+}
+
+:root {
+  --accent-ink: var(--color-accent);
+  --accent-tint: var(--color-accent-light);
+  --admin-ink: var(--color-admin-accent);
+  --admin-tint: var(--color-admin-accent-light);
+  --dark-ink: var(--color-dark);
+  --red-ink: var(--color-red-600);
+  --green-ink: var(--color-green-600);
+  --yellow-ink: var(--color-yellow-600);
+  --amber-ink: var(--color-amber-600);
+  --blue-ink: var(--color-blue-600);
+  --orange-ink: var(--color-orange-600);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --color-bg: #101311;
+  --color-surface: #181c19;
+  --color-text-primary: #f1f3f1;
+  --color-text-secondary: #9aa39d;
+  --color-border: #2b312d;
+  --color-icon-bg: #222723;
+
+  /* the grays are reversed: a dark gray becomes a light one */
+  --color-gray-50: #1c201d;
+  --color-gray-100: #222723;
+  --color-gray-200: #2b312d;
+  --color-gray-300: #3d453f;
+  --color-gray-400: #7d877f;
+  --color-gray-500: #9aa39d;
+  --color-gray-600: #b6bdb8;
+  --color-gray-700: #cdd2ce;
+  --color-gray-800: #e3e6e4;
+  --color-gray-900: #f1f3f1;
+  --color-slate-50: #1c201d;
+  --color-slate-300: #3d453f;
+  --color-slate-600: #b6bdb8;
+
+  --accent-ink: color-mix(in oklab, var(--color-accent-hover) 50%, white);
+  --accent-tint: color-mix(in oklab, var(--color-accent) 38%, #181c19);
+  --admin-ink: color-mix(in oklab, var(--color-admin-accent-hover) 50%, white);
+  --admin-tint: color-mix(in oklab, var(--color-admin-accent) 38%, #181c19);
+  --dark-ink: #e3e6e4;
+
+  /* status colors: pale backgrounds and the text on them swap; the 500 and
+     600 backgrounds stay because buttons put white text on them */
+  --color-red-50: color-mix(in oklab, #ef4444 13%, #181c19);
+  --color-red-100: color-mix(in oklab, #ef4444 20%, #181c19);
+  --color-red-200: color-mix(in oklab, #ef4444 32%, #181c19);
+  --color-red-700: color-mix(in oklab, #ef4444 50%, white);
+  --color-red-800: color-mix(in oklab, #ef4444 35%, white);
+  --red-ink: color-mix(in oklab, #ef4444 75%, white);
+  --color-green-50: color-mix(in oklab, #22c55e 13%, #181c19);
+  --color-green-100: color-mix(in oklab, #22c55e 20%, #181c19);
+  --color-green-200: color-mix(in oklab, #22c55e 32%, #181c19);
+  --color-green-700: color-mix(in oklab, #22c55e 50%, white);
+  --color-green-800: color-mix(in oklab, #22c55e 35%, white);
+  --green-ink: color-mix(in oklab, #22c55e 75%, white);
+  --color-yellow-50: color-mix(in oklab, #eab308 13%, #181c19);
+  --color-yellow-100: color-mix(in oklab, #eab308 20%, #181c19);
+  --color-yellow-200: color-mix(in oklab, #eab308 32%, #181c19);
+  --color-yellow-700: color-mix(in oklab, #eab308 50%, white);
+  --color-yellow-800: color-mix(in oklab, #eab308 35%, white);
+  --yellow-ink: color-mix(in oklab, #eab308 75%, white);
+  --color-amber-50: color-mix(in oklab, #f59e0b 13%, #181c19);
+  --color-amber-100: color-mix(in oklab, #f59e0b 20%, #181c19);
+  --color-amber-200: color-mix(in oklab, #f59e0b 32%, #181c19);
+  --color-amber-700: color-mix(in oklab, #f59e0b 50%, white);
+  --color-amber-800: color-mix(in oklab, #f59e0b 35%, white);
+  --amber-ink: color-mix(in oklab, #f59e0b 75%, white);
+  --color-blue-50: color-mix(in oklab, #3b82f6 13%, #181c19);
+  --color-blue-100: color-mix(in oklab, #3b82f6 20%, #181c19);
+  --color-blue-200: color-mix(in oklab, #3b82f6 32%, #181c19);
+  --color-blue-700: color-mix(in oklab, #3b82f6 50%, white);
+  --color-blue-800: color-mix(in oklab, #3b82f6 35%, white);
+  --blue-ink: color-mix(in oklab, #3b82f6 75%, white);
+  --color-purple-50: color-mix(in oklab, #a855f7 13%, #181c19);
+  --color-purple-100: color-mix(in oklab, #a855f7 20%, #181c19);
+  --color-purple-200: color-mix(in oklab, #a855f7 32%, #181c19);
+  --color-purple-700: color-mix(in oklab, #a855f7 50%, white);
+  --color-purple-800: color-mix(in oklab, #a855f7 35%, white);
+  --color-orange-50: color-mix(in oklab, #f97316 13%, #181c19);
+  --color-orange-100: color-mix(in oklab, #f97316 20%, #181c19);
+  --color-orange-200: color-mix(in oklab, #f97316 32%, #181c19);
+  --color-orange-700: color-mix(in oklab, #f97316 50%, white);
+  --color-orange-800: color-mix(in oklab, #f97316 35%, white);
+  --orange-ink: color-mix(in oklab, #f97316 75%, white);
+  --color-cyan-50: color-mix(in oklab, #06b6d4 13%, #181c19);
+  --color-cyan-100: color-mix(in oklab, #06b6d4 20%, #181c19);
+  --color-cyan-200: color-mix(in oklab, #06b6d4 32%, #181c19);
+  --color-cyan-700: color-mix(in oklab, #06b6d4 50%, white);
+  --color-cyan-800: color-mix(in oklab, #06b6d4 35%, white);
+}
+
+.dark body {
+  background-color: var(--color-bg);
+  color: var(--color-text-primary);
+}
+
+.dark [data-sonner-toast][data-styled="true"] {
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  border-color: var(--color-border);
+}
+
+.dark .react-loading-skeleton {
+  --base-color: #222723;
+  --highlight-color: #2f3631;
 }
 
 .sidebar {

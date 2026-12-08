@@ -20,7 +20,7 @@ export const Empty = ({ text, subtext, className = "", textClassName = "", subte
       <h1 className={`text-sm font-medium text-dark md:text-xl md:font-semibold md:text-text-primary text-center ${textClassName}`} >
         {text}
       </h1>
-      <p className={`text-xs text-black md:text-sm md:text-text-secondary text-center ${subtextClassName}`}>{subtext}</p>
+      <p className={`text-xs text-black dark:text-text-primary md:text-sm md:text-text-secondary text-center ${subtextClassName}`}>{subtext}</p>
     </div>
   );
 };

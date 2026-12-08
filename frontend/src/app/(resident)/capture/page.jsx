@@ -431,7 +431,7 @@ export default function CapturePage() {
             <div className="w-full flex flex-col gap-3">
               <div className="grid w-full gap-3 grid-cols-2 items-center justify-center">
                 <button
-                  className="text-gray-600 p-3 rounded-xl text-sm new-border min-w-27 bg-white"
+                  className="text-gray-600 p-3 rounded-xl text-sm new-border min-w-27 bg-surface"
                   onClick={() => {
                     setCloudinaryUrl(null);
                     openCamera();

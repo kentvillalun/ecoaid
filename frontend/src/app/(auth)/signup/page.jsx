@@ -483,7 +483,7 @@ export default function SignupPage() {
                       {!isBarangayLoading &&
                         !barangayError &&
                         barangayOptions.length === 0 && (
-                          <p className="px-4 py-2 text-xs text-[#4C5F66]">
+                          <p className="px-4 py-2 text-xs text-[#4C5F66] dark:text-gray-600">
                             No registered barangays found.
                           </p>
                         )}
@@ -492,14 +492,14 @@ export default function SignupPage() {
                         !barangayError &&
                         barangayOptions.map((barangay) => (
                           <button
-                            className="block w-full px-4 py-2 text-left text-[14px] text-[#1E1E1E] hover:bg-[#F4F2F0]"
+                            className="block w-full px-4 py-2 text-left text-[14px] text-[#1E1E1E] dark:text-gray-800 hover:bg-[#F4F2F0] dark:hover:bg-gray-100"
                             key={barangay.id}
                             type="button"
                             onMouseDown={() => handleBarangaySelect(barangay)}
                           >
                             <span>{barangay.name}</span>
                             {barangay.municipality && (
-                              <span className="text-[#A3A3A3] text-xs">
+                              <span className="text-[#A3A3A3] dark:text-gray-500 text-xs">
                                 , {barangay.municipality}, {barangay.province}
                               </span>
                             )}
