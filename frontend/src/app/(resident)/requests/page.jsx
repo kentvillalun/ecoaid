@@ -11,6 +11,8 @@ import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 import { Empty } from "@/components/ui/Empty";
 import { ResidentRequestCard } from "@/components/requests/ResidentRequestCard";
+import { ShowMore } from "@/components/ui/Pagination";
+import { usePagination } from "@/hooks/usePagination";
 
 export default function RequestsPage() {
   const [currentTab, setCurrectTab] = useState("ongoing"); // 'ongoing' || 'completed'
@@ -28,6 +30,8 @@ export default function RequestsPage() {
         );
 
   const handleRefetchCount = () => setRefetchCount((prev) => prev + 1);
+
+  const pagination = usePagination(filteredRequests, currentTab);
 
   return (
     <Page className="overflow-hidden bg-bg">
@@ -108,10 +112,11 @@ export default function RequestsPage() {
                 subtext={"Tap the camera button to submit your first request"}
               />
             ) : (
-              filteredRequests?.map((r) => (
+              pagination.shownRows.map((r) => (
                 <ResidentRequestCard key={r.id} request={r} variant="list" />
               ))
             )}
+            <ShowMore {...pagination} />
           </div>
         </div>
       </PageContent>

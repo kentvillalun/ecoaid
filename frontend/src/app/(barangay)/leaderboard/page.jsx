@@ -29,6 +29,10 @@ import { countActiveAwards, ViewToggle } from "@/components/leaderboard/ViewTogg
 import { DrawerContext } from "@/app/(barangay)/BarangayLayoutClient.jsx";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
+import { SearchInput } from "@/components/ui/SearchInput";
+import { Pagination, ShowMore } from "@/components/ui/Pagination";
+import { usePagination } from "@/hooks/usePagination";
+import { matches } from "@/lib/paginate";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -105,6 +109,19 @@ export default function LeaderboardPage() {
 
   const topThree = leaderboard?.slice(0, 3);
   const rest = leaderboard?.slice(3);
+
+  // each row carries its own rank, so searching never changes it
+  const [search, setSearch] = useState("");
+  const filteredRest = rest?.filter((r) => matches(search, r.name));
+  const pagination = usePagination(filteredRest, `${type}|${period}|${search}`);
+
+  const emptyRankings = search.trim()
+    ? { text: "No residents found", subtext: "No ranks 4 and beyond match your search." }
+    : { text: "No more rankings", subtext: "There are no residents beyond the top 3 yet." };
+
+  const searchBox = (
+    <SearchInput value={search} onChange={setSearch} placeholder="Search resident" />
+  );
 
   const podiumOrder = topThree ? [topThree[1], topThree[0], topThree[2]] : [];
 
@@ -357,80 +374,82 @@ export default function LeaderboardPage() {
 
               {/* Desktop Table */}
               <Card
-                className={`${inter.className} hidden md:flex md:flex-col px-6 overflow-x-auto md:gap-3 md:items-start shadow-none! new-border`}
+                className={`${inter.className} hidden md:flex md:flex-col px-6 py-6 md:gap-3 md:items-start shadow-none! new-border`}
               >
-                <table className="w-full text-sm border-collapse">
-                  <thead className="border-b border-border">
-                    <tr>
-                      {tableHeaders.map((h) => (
-                        <th
-                          key={h}
-                          className="font-medium text-sm text-text-secondary p-4 text-left"
-                        >
-                          {h}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {isLoading ? (
+                {searchBox}
+                <div className="w-full overflow-x-auto">
+                  <table className="w-full text-sm border-collapse">
+                    <thead className="border-b border-border">
                       <tr>
-                        <td colSpan={tableHeaders.length}>
-                          <Spinner />
-                        </td>
+                        {tableHeaders.map((h) => (
+                          <th
+                            key={h}
+                            className="font-medium text-sm text-text-secondary p-4 text-left"
+                          >
+                            {h}
+                          </th>
+                        ))}
                       </tr>
-                    ) : isError ? (
-                      <tr>
-                        <td colSpan={tableHeaders.length}>
-                          <Error handleRefetchCount={handleRefetchCount} />
-                        </td>
-                      </tr>
-                    ) : !rest || rest.length === 0 ? (
-                      <tr>
-                        <td colSpan={tableHeaders.length}>
-                          <Empty
-                            text="No more rankings"
-                            subtext="There are no residents beyond the top 3 yet."
-                          />
-                        </td>
-                      </tr>
-                    ) : (
-                      rest.map((r) => (
-                        <tr
-                          key={r.rank}
-                          className="hover:bg-bg transition-all border-b border-icon-bg last:border-0"
-                        >
-                          <td className="p-4">
-                            <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-icon-bg text-xs font-bold text-text-secondary">
-                              {r.rank}
-                            </span>
-                          </td>
-                          <td className="p-4">
-                            <p className="font-semibold text-text-primary">
-                              {r.name}
-                            </p>
-                          </td>
-                          {hasSitio && (
-                            <td className="p-4">
-                              <p className="text-text-secondary text-sm">
-                                {r.purok ?? "—"}
-                              </p>
-                            </td>
-                          )}
-                          <td className="p-4">
-                            <p className="font-bold text-text-primary">
-                              {formatQty(r.total, unitLabel)} {unitLabel}
-                            </p>
+                    </thead>
+                    <tbody>
+                      {isLoading ? (
+                        <tr>
+                          <td colSpan={tableHeaders.length}>
+                            <Spinner />
                           </td>
                         </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
+                      ) : isError ? (
+                        <tr>
+                          <td colSpan={tableHeaders.length}>
+                            <Error handleRefetchCount={handleRefetchCount} />
+                          </td>
+                        </tr>
+                      ) : !filteredRest || filteredRest.length === 0 ? (
+                        <tr>
+                          <td colSpan={tableHeaders.length}>
+                            <Empty {...emptyRankings} />
+                          </td>
+                        </tr>
+                      ) : (
+                        pagination.pageRows.map((r) => (
+                          <tr
+                            key={r.rank}
+                            className="hover:bg-bg transition-all border-b border-icon-bg last:border-0"
+                          >
+                            <td className="p-4">
+                              <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-icon-bg text-xs font-bold text-text-secondary">
+                                {r.rank}
+                              </span>
+                            </td>
+                            <td className="p-4">
+                              <p className="font-semibold text-text-primary">
+                                {r.name}
+                              </p>
+                            </td>
+                            {hasSitio && (
+                              <td className="p-4">
+                                <p className="text-text-secondary text-sm">
+                                  {r.purok ?? "—"}
+                                </p>
+                              </td>
+                            )}
+                            <td className="p-4">
+                              <p className="font-bold text-text-primary">
+                                {formatQty(r.total, unitLabel)} {unitLabel}
+                              </p>
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+                <Pagination {...pagination} />
               </Card>
 
               {/* Mobile Cards */}
               <div className="flex flex-col gap-2 md:hidden">
+                {searchBox}
                 {isLoading ? (
                   Array.from({ length: 3 }).map((_, index) => (
                     <Card
@@ -447,13 +466,10 @@ export default function LeaderboardPage() {
                   ))
                 ) : isError ? (
                   <Error handleRefetchCount={handleRefetchCount} />
-                ) : !rest || rest.length === 0 ? (
-                  <Empty
-                    text="No more rankings"
-                    subtext="There are no residents beyond the top 3 yet."
-                  />
+                ) : !filteredRest || filteredRest.length === 0 ? (
+                  <Empty {...emptyRankings} />
                 ) : (
-                  rest.map((r) => (
+                  pagination.shownRows.map((r) => (
                     <Card
                       key={r.rank}
                       className="shadow-none! new-border flex-row! items-center! gap-3"
@@ -477,6 +493,7 @@ export default function LeaderboardPage() {
                     </Card>
                   ))
                 )}
+                <ShowMore {...pagination} />
               </div>
             </section>
           </>

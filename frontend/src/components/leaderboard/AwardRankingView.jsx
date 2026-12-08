@@ -11,6 +11,10 @@ import { useFetch } from "@/hooks/useFetch";
 import { formatQty } from "@/lib/formatQty";
 import { AWARD_STATES, AwardDetails, byState, emptyRankingText, formatScore } from "./AwardCard";
 import { RankMedal } from "./RankMedal";
+import { SearchInput } from "@/components/ui/SearchInput";
+import { Pagination, ShowMore } from "@/components/ui/Pagination";
+import { usePagination } from "@/hooks/usePagination";
+import { matches } from "@/lib/paginate";
 
 // "2.50 kg + 20 pcs", shown under a score in points
 const contributed = (entry) =>
@@ -28,11 +32,21 @@ const RankCircle = ({ rank }) => (
 );
 
 // One tab per award, then that award's full ranking
-export const AwardRankingView = ({ url }) => {
+export const AwardRankingView = ({ url, searchable }) => {
   const searchParams = useSearchParams();
   const [selectedId, setSelectedId] = useState(searchParams.get("award"));
   const [refetchCount, setRefetchCount] = useState(0);
   const { data, isLoading, isError } = useFetch({ url, refetchCount });
+
+  const awards = [...(data?.awards ?? [])].sort(byState);
+  const award = awards.find((a) => a.id === selectedId) ?? awards[0];
+
+  // each row carries its own rank, so searching never changes it
+  const [search, setSearch] = useState("");
+  const filteredRanking = (award?.ranking ?? []).filter((r) =>
+    matches(search, r.name),
+  );
+  const pagination = usePagination(filteredRanking, `${award?.id}|${search}`);
 
   if (isLoading && !data) return <Spinner />;
   if (isError) {
@@ -42,9 +56,6 @@ export const AwardRankingView = ({ url }) => {
       </Card>
     );
   }
-
-  const awards = [...(data?.awards ?? [])].sort(byState);
-  const award = awards.find((a) => a.id === selectedId) ?? awards[0];
 
   if (!award) {
     return (
@@ -58,6 +69,14 @@ export const AwardRankingView = ({ url }) => {
   const currentUserId = data.currentUserId;
   const hasSitio = ranking.some((r) => r.purok);
   const nameOf = (r) => (r.userId === currentUserId ? "You" : r.name);
+  const searchBox = searchable && (
+    <SearchInput value={search} onChange={setSearch} placeholder="Search resident" />
+  );
+  const noMatch = filteredRanking.length === 0 && (
+    <p className="text-sm text-text-secondary text-center py-4 w-full">
+      No residents match your search.
+    </p>
+  );
 
   return (
     <>
@@ -111,41 +130,48 @@ export const AwardRankingView = ({ url }) => {
       ) : (
         <>
           {/* Desktop Table */}
-          <Card className="hidden md:flex md:flex-col px-6 overflow-x-auto md:items-start shadow-none! new-border">
-            <table className="w-full text-sm border-collapse">
-              <thead className="border-b border-border">
-                <tr>
-                  {["Rank", "Resident", hasSitio && "Sitio", award.usesPoints && "Contributed", "Score"]
-                    .filter(Boolean)
-                    .map((h) => (
-                      <th key={h} className="font-medium text-sm text-text-secondary p-4 text-left">
-                        {h}
-                      </th>
-                    ))}
-                </tr>
-              </thead>
-              <tbody>
-                {ranking.map((r) => (
-                  <tr
-                    key={r.userId}
-                    className={`border-b border-icon-bg last:border-0 ${r.userId === currentUserId ? "bg-accent/10" : "hover:bg-bg"}`}
-                  >
-                    <td className="p-4">
-                      <RankCircle rank={r.rank} />
-                    </td>
-                    <td className="p-4 font-semibold text-text-primary">{nameOf(r)}</td>
-                    {hasSitio && <td className="p-4 text-text-secondary">{r.purok ?? "—"}</td>}
-                    {award.usesPoints && <td className="p-4 text-text-secondary">{contributed(r)}</td>}
-                    <td className="p-4 font-bold text-text-primary">{formatScore(award, r.score)}</td>
+          <Card className="hidden md:flex md:flex-col px-6 py-6 md:gap-3 md:items-start shadow-none! new-border">
+            {searchBox}
+            <div className="w-full overflow-x-auto">
+              <table className="w-full text-sm border-collapse">
+                <thead className="border-b border-border">
+                  <tr>
+                    {["Rank", "Resident", hasSitio && "Sitio", award.usesPoints && "Contributed", "Score"]
+                      .filter(Boolean)
+                      .map((h) => (
+                        <th key={h} className="font-medium text-sm text-text-secondary p-4 text-left">
+                          {h}
+                        </th>
+                      ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {pagination.pageRows.map((r) => (
+                    <tr
+                      key={r.userId}
+                      className={`border-b border-icon-bg last:border-0 ${r.userId === currentUserId ? "bg-accent/10" : "hover:bg-bg"}`}
+                    >
+                      <td className="p-4">
+                        <RankCircle rank={r.rank} />
+                      </td>
+                      <td className="p-4 font-semibold text-text-primary">{nameOf(r)}</td>
+                      {hasSitio && <td className="p-4 text-text-secondary">{r.purok ?? "—"}</td>}
+                      {award.usesPoints && <td className="p-4 text-text-secondary">{contributed(r)}</td>}
+                      <td className="p-4 font-bold text-text-primary">{formatScore(award, r.score)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {noMatch}
+            <Pagination {...pagination} />
           </Card>
 
           {/* Mobile Cards */}
           <div className="flex flex-col gap-2 md:hidden">
-            {ranking.map((r) => (
+            {searchBox}
+            {noMatch}
+            {pagination.shownRows.map((r) => (
               <Card
                 key={r.userId}
                 className={`shadow-none! new-border flex-row! items-center! gap-3 ${r.userId === currentUserId ? "ring-2 ring-accent" : ""}`}
@@ -161,6 +187,7 @@ export const AwardRankingView = ({ url }) => {
                 </div>
               </Card>
             ))}
+            <ShowMore {...pagination} />
           </div>
         </>
       )}

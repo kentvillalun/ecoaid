@@ -1,7 +1,7 @@
 "use client";
 
 import { formatQty } from "@/lib/formatQty";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Inter } from "next/font/google";
 import { Page } from "@/components/layout/Page";
 import { PageContent } from "@/components/layout/PageContent";
@@ -37,6 +37,10 @@ import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { DeleteStockOutModal } from "@/components/mrf-inventory/DeleteStockOutModal";
 import { toast } from "sonner";
 import { useMutation } from "@/hooks/useMutation";
+import { SearchInput } from "@/components/ui/SearchInput";
+import { Pagination, ShowMore } from "@/components/ui/Pagination";
+import { usePagination } from "@/hooks/usePagination";
+import { matches } from "@/lib/paginate";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -256,11 +260,10 @@ export default function MaterialStockPage() {
   const [materialFilter, setMaterialFilter] = useState("ALL");
   const [movementFilter, setMovementFilter] = useState("ALL");
   const [showMovementDropdown, setShowMovementDropdown] = useState(false);
-  const movementDropdownRef = useRef(null);
 
   useEffect(() => {
     const handler = (e) => {
-      if (!movementDropdownRef?.current?.contains(e.target))
+      if (!e.target.closest("[data-movement-menu]"))
         setShowMovementDropdown(false);
     };
 
@@ -389,8 +392,65 @@ export default function MaterialStockPage() {
   const movementCount = (key) =>
     materialLogs?.filter((row) => isInMovement(row, key)).length ?? 0;
 
-  const filteredTransactionLogs = materialLogs?.filter((row) =>
-    isInMovement(row, movementFilter),
+  const [search, setSearch] = useState("");
+
+  const filteredTransactionLogs = materialLogs
+    ?.filter((row) => isInMovement(row, movementFilter))
+    .filter((row) => matches(search, row.material?.name));
+
+  const pagination = usePagination(
+    filteredTransactionLogs,
+    `${materialFilter}|${movementFilter}|${search}`,
+  );
+
+  const searchBox = (
+    <SearchInput value={search} onChange={setSearch} placeholder="Search material">
+    <div className="flex flex-row flex-wrap lg:flex-nowrap lg:shrink-0 items-center gap-2">
+      <DropdownFilter
+        id="materialFilter"
+        options={materialFilterOptions}
+        value={materialFilter}
+        onChange={setMaterialFilter}
+      />
+
+      {/* Movement Filter — select */}
+      <div className="relative" data-movement-menu>
+        <button
+          onClick={() => setShowMovementDropdown((v) => !v)}
+          className="flex items-center gap-1.5 text-sm px-3 h-10 rounded-xl border bg-surface text-gray-600 border-border text-nowrap hover:cursor-pointer"
+        >
+          <ArrowsUpDownIcon className="w-4" />
+          {MOVEMENT_OPTIONS.find((o) => o.key === movementFilter)?.label}{" "}
+          ({movementCount(movementFilter)})
+          <ChevronDownIcon className="w-3.5" />
+        </button>
+        {showMovementDropdown && (
+          <div className="absolute left-0 md:left-auto md:right-0 top-10 z-40 flex flex-col items-start w-52 bg-surface rounded-lg new-border text-sm py-2">
+            {MOVEMENT_OPTIONS.map((o) => (
+              <div key={o.key} className="w-full">
+                {o.divider && (
+                  <div className="border-t border-gray-100 my-1" />
+                )}
+                <div
+                  onClick={() => {
+                    setMovementFilter(o.key);
+                    setShowMovementDropdown(false);
+                  }}
+                  className={`px-3.5 py-1.5 w-full hover:cursor-pointer hover:bg-gray-50 ${
+                    movementFilter === o.key
+                      ? "text-accent font-semibold"
+                      : "text-gray-600"
+                  }`}
+                >
+                  {o.label} ({movementCount(o.key)})
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+    </SearchInput>
   );
 
   const stockUnit = selectedMaterial?.unit === "PIECE" ? "pcs" : "kg";
@@ -792,203 +852,164 @@ export default function MaterialStockPage() {
                 onAction={() => setIsModalOpen((prev) => !prev)}
               />
 
-              <div className="flex flex-row flex-wrap items-center gap-2">
-                <DropdownFilter
-                  id="materialFilter"
-                  options={materialFilterOptions}
-                  value={materialFilter}
-                  onChange={setMaterialFilter}
-                />
-
-                {/* Movement Filter — select */}
-                <div className="relative" ref={movementDropdownRef}>
-                  <button
-                    onClick={() => setShowMovementDropdown((v) => !v)}
-                    className="flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-xl border bg-surface text-gray-600 border-border hover:cursor-pointer"
-                  >
-                    <ArrowsUpDownIcon className="w-4" />
-                    {MOVEMENT_OPTIONS.find((o) => o.key === movementFilter)?.label}{" "}
-                    ({movementCount(movementFilter)})
-                    <ChevronDownIcon className="w-3.5" />
-                  </button>
-                  {showMovementDropdown && (
-                    <div className="absolute left-0 top-10 z-40 flex flex-col items-start w-52 bg-surface rounded-lg new-border text-sm py-2">
-                      {MOVEMENT_OPTIONS.map((o) => (
-                        <div key={o.key} className="w-full">
-                          {o.divider && (
-                            <div className="border-t border-gray-100 my-1" />
-                          )}
-                          <div
-                            onClick={() => {
-                              setMovementFilter(o.key);
-                              setShowMovementDropdown(false);
-                            }}
-                            className={`px-3.5 py-1.5 w-full hover:cursor-pointer hover:bg-gray-50 ${
-                              movementFilter === o.key
-                                ? "text-accent font-semibold"
-                                : "text-gray-600"
-                            }`}
-                          >
-                            {o.label} ({movementCount(o.key)})
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-
               {/* Desktop table */}
               <Card
-                className={`${inter.className} hidden md:flex md:flex-col px-8 overflow-x-auto md:gap-3 md:items-start shadow-none! new-border`}
+                className={`${inter.className} hidden md:flex md:flex-col px-8 py-6 md:gap-3 md:items-start shadow-none! new-border`}
               >
-                <table className="w-full text-sm border-collapse text-gray-600 overflow-x-auto">
-                  <thead className="border-b border-border">
-                    <tr>
-                      {TABLE_HEADERS.map((h) => (
-                        <th
-                          key={h}
-                          className="font-medium text-start p-4 text-nowrap"
-                        >
-                          {h}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100">
-                    {isTransactionLogsLoading ? (
-                      <tr className="max-w-md">
-                        <td
-                          className="text-center"
-                          colSpan={TABLE_HEADERS.length}
-                        >
-                          <Spinner className="min-h-auto! p-12!" />
-                        </td>
-                      </tr>
-                    ) : isTransactionLogsError ? (
-                      <tr className="max-w-md">
-                        <td
-                          className="text-center"
-                          colSpan={TABLE_HEADERS.length}
-                        >
-                          <Error
-                            handleRefetchCount={handleTransactionRefetchCount}
-                            text={"Unable to get transaction logs"}
-                            subtext={
-                              "Unable to get stock transaction logs. Please try again."
-                            }
-                          />
-                        </td>
-                      </tr>
-                    ) : transactionLogsData?.transactionLogs?.length === 0 ? (
-                      <tr className="max-w-md">
-                        <td
-                          className="text-center"
-                          colSpan={TABLE_HEADERS.length}
-                        >
-                          <Empty
-                            text={"No transaction logs yet"}
-                            subtext={
-                              "No stock transaction logs yet. You can add by making transaction in (Pickup Request, Manual Intake, Redemption modules, or just press the stock out button to reduce "
-                            }
-                          />
-                        </td>
-                      </tr>
-                    ) : filteredTransactionLogs?.length === 0 ? (
-                      <tr className="max-w-md">
-                        <td
-                          className="text-center"
-                          colSpan={TABLE_HEADERS.length}
-                        >
-                          <Empty
-                            text={"No stock movements found"}
-                            subtext={
-                              "No stock movements match the selected filters."
-                            }
-                          />
-                        </td>
-                      </tr>
-                    ) : (
-                      filteredTransactionLogs?.map((row) => {
-                        const { qty, label } = applyUnit(
-                          row.quantity,
-                          row.unit,
-                          displayUnit,
-                        );
-                        const { qty: totalQty, label: totalLabel } = applyUnit(
-                          row.currentTotal,
-                          row.unit,
-                          displayUnit,
-                        );
-                        return (
-                          <tr
-                            key={row.id}
-                            className="text-start hover:bg-bg transition-all duration-150"
+                {searchBox}
+                <div className="w-full overflow-x-auto">
+                  <table className="w-full text-sm border-collapse text-gray-600 overflow-x-auto">
+                    <thead className="border-b border-border">
+                      <tr>
+                        {TABLE_HEADERS.map((h) => (
+                          <th
+                            key={h}
+                            className="font-medium text-start p-4 text-nowrap"
                           >
-                            <td className="p-4">
-                              <MaterialTag
-                                textOnly={true}
-                                type={row?.material?.category?.name}
-                                materialName={row?.material?.name}
-                              />
-                            </td>
-                            <td className="p-4 font-semibold text-text-primary tabular-nums">
-                              {qty}
-                              <span className="text-xs font-normal text-gray-400 ml-1">
-                                {label}
-                              </span>
-                            </td>
-                            <td className="p-4 font-semibold text-text-primary tabular-nums">
-                              {totalQty}
-                              <span className="text-xs font-normal text-gray-400 ml-1">
-                                {totalLabel}
-                              </span>
-                            </td>
-                            <td className="p-4 text-gray-500 text-nowrap flex flex-row gap-1 items-center ">
-                              <p className=" capitalize">
-                                {row.source.split("_").join(" ").toLowerCase()}
-                              </p>
-                              <div
-                                className={`capitalize font-semibold rounded-2xl text-xs px-2.5 py-0.5  ${row.transactionType === "IN" ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"} flex flex-row gap-1`}
-                              >
-                                <p className="">
-                                  {row.transactionType === "IN"
-                                    ? "Stock in"
-                                    : "Stock out"}
+                            {h}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                      {isTransactionLogsLoading ? (
+                        <tr className="max-w-md">
+                          <td
+                            className="text-center"
+                            colSpan={TABLE_HEADERS.length}
+                          >
+                            <Spinner className="min-h-auto! p-12!" />
+                          </td>
+                        </tr>
+                      ) : isTransactionLogsError ? (
+                        <tr className="max-w-md">
+                          <td
+                            className="text-center"
+                            colSpan={TABLE_HEADERS.length}
+                          >
+                            <Error
+                              handleRefetchCount={handleTransactionRefetchCount}
+                              text={"Unable to get transaction logs"}
+                              subtext={
+                                "Unable to get stock transaction logs. Please try again."
+                              }
+                            />
+                          </td>
+                        </tr>
+                      ) : transactionLogsData?.transactionLogs?.length === 0 ? (
+                        <tr className="max-w-md">
+                          <td
+                            className="text-center"
+                            colSpan={TABLE_HEADERS.length}
+                          >
+                            <Empty
+                              text={"No transaction logs yet"}
+                              subtext={
+                                "No stock transaction logs yet. You can add by making transaction in (Pickup Request, Manual Intake, Redemption modules, or just press the stock out button to reduce "
+                              }
+                            />
+                          </td>
+                        </tr>
+                      ) : filteredTransactionLogs?.length === 0 ? (
+                        <tr className="max-w-md">
+                          <td
+                            className="text-center"
+                            colSpan={TABLE_HEADERS.length}
+                          >
+                            <Empty
+                              text={"No stock movements found"}
+                              subtext={
+                                search.trim()
+                          ? "No stock movements match your search."
+                          : "No stock movements match the selected filters."
+                              }
+                            />
+                          </td>
+                        </tr>
+                      ) : (
+                        pagination.pageRows.map((row) => {
+                          const { qty, label } = applyUnit(
+                            row.quantity,
+                            row.unit,
+                            displayUnit,
+                          );
+                          const { qty: totalQty, label: totalLabel } = applyUnit(
+                            row.currentTotal,
+                            row.unit,
+                            displayUnit,
+                          );
+                          return (
+                            <tr
+                              key={row.id}
+                              className="text-start hover:bg-bg transition-all duration-150"
+                            >
+                              <td className="p-4">
+                                <MaterialTag
+                                  textOnly={true}
+                                  type={row?.material?.category?.name}
+                                  materialName={row?.material?.name}
+                                />
+                              </td>
+                              <td className="p-4 font-semibold text-text-primary tabular-nums">
+                                {qty}
+                                <span className="text-xs font-normal text-gray-400 ml-1">
+                                  {label}
+                                </span>
+                              </td>
+                              <td className="p-4 font-semibold text-text-primary tabular-nums">
+                                {totalQty}
+                                <span className="text-xs font-normal text-gray-400 ml-1">
+                                  {totalLabel}
+                                </span>
+                              </td>
+                              <td className="p-4 text-gray-500 text-nowrap flex flex-row gap-1 items-center ">
+                                <p className=" capitalize">
+                                  {row.source.split("_").join(" ").toLowerCase()}
                                 </p>
-                              </div>
-                            </td>
-                            <td className="p-4 text-nowrap text-gray-400 text-xs">
-                              {formatDate(row.createdAt)}
-                            </td>
-                            <td className="p-4">
-                              {canFix(row) && (
-                                <div className="flex items-center justify-start gap-4 text-sm">
-                                  <button
-                                    className="text-gray-500 hover:underline hover:cursor-pointer"
-                                    onClick={() => openEdit(row)}
-                                  >
-                                    Edit
-                                  </button>
-                                  <button
-                                    className="text-red-500 hover:underline hover:cursor-pointer"
-                                    onClick={() => setDeletingStockOut(row)}
-                                  >
-                                    Delete
-                                  </button>
+                                <div
+                                  className={`capitalize font-semibold rounded-2xl text-xs px-2.5 py-0.5  ${row.transactionType === "IN" ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"} flex flex-row gap-1`}
+                                >
+                                  <p className="">
+                                    {row.transactionType === "IN"
+                                      ? "Stock in"
+                                      : "Stock out"}
+                                  </p>
                                 </div>
-                              )}
-                            </td>
-                          </tr>
-                        );
-                      })
-                    )}
-                  </tbody>
-                </table>
+                              </td>
+                              <td className="p-4 text-nowrap text-gray-400 text-xs">
+                                {formatDate(row.createdAt)}
+                              </td>
+                              <td className="p-4">
+                                {canFix(row) && (
+                                  <div className="flex items-center justify-start gap-4 text-sm">
+                                    <button
+                                      className="text-gray-500 hover:underline hover:cursor-pointer"
+                                      onClick={() => openEdit(row)}
+                                    >
+                                      Edit
+                                    </button>
+                                    <button
+                                      className="text-red-500 hover:underline hover:cursor-pointer"
+                                      onClick={() => setDeletingStockOut(row)}
+                                    >
+                                      Delete
+                                    </button>
+                                  </div>
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+                <Pagination {...pagination} />
               </Card>
 
               {/* Mobile cards */}
               <div className="flex md:hidden flex-col gap-2">
+                {searchBox}
                 {isTransactionLogsLoading ? (
                   Array.from({ length: 5 }).map((_, index) => (
                     <Card
@@ -1024,11 +1045,13 @@ export default function MaterialStockPage() {
                   <Empty
                     text={"No stock movements found"}
                     subtext={
-                      "No stock movements match the selected filters."
+                      search.trim()
+                        ? "No stock movements match your search."
+                        : "No stock movements match the selected filters."
                     }
                   />
                 ) : (
-                  filteredTransactionLogs?.map((row) => {
+                  pagination.shownRows.map((row) => {
                     const { qty, label } = applyUnit(
                       row.quantity,
                       row.unit,
@@ -1104,6 +1127,7 @@ export default function MaterialStockPage() {
                     );
                   })
                 )}
+                <ShowMore {...pagination} />
               </div>
             </section>
           </>

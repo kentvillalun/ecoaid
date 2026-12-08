@@ -24,11 +24,23 @@ import { Spinner } from "@/components/ui/Spinner";
 import { useRouter } from "next/navigation";
 import { Empty } from "@/components/ui/Empty";
 import { formatMaterialRate } from "@/lib/formatMaterialRate";
+import { SearchInput } from "@/components/ui/SearchInput";
+import { StatusChip } from "@/components/ui/StatusChip";
+import { Pagination, ShowMore } from "@/components/ui/Pagination";
+import { usePagination } from "@/hooks/usePagination";
+import { matches } from "@/lib/paginate";
+
+// each tab's key lists the isActive values it shows
+const PROGRAM_TABS = [
+  { key: [true], label: "Active" },
+  { key: [false], label: "Inactive" },
+];
 
 export default function RedemptionProgramPage() {
   const [isProgramModalOpen, setIsProgramModalOpen] = useState(false);
   const [isTransactionModalOpen, setIsTransactionModalOpen] = useState(false);
   const [programFilter, setProgramFilter] = useState("ALL");
+  const [programTab, setProgramTab] = useState(PROGRAM_TABS[0].key);
   const url = "/api/redemption/programs";
   const [refetchCount, setRefetchCount] = useState(0);
   const [transactionRefetchCount, setTransactionRefetchCount] = useState(0);
@@ -36,6 +48,10 @@ export default function RedemptionProgramPage() {
   const router = useRouter();
 
   const activePrograms = data?.programs?.filter((p) => p.isActive) ?? [];
+
+  const shownPrograms =
+    data?.programs?.filter((p) => programTab.includes(p.isActive)) ?? [];
+  const tabName = programTab === PROGRAM_TABS[0].key ? "active" : "inactive";
 
   const transactionUrl = "/api/redemption/transactions";
   const {
@@ -51,12 +67,22 @@ export default function RedemptionProgramPage() {
     url: "/api/auth/barangay/me",
   });
 
-  const filteredTransactions =
-    programFilter === "ALL"
-      ? transactionData?.transactions
-      : transactionData?.transactions?.filter(
-          (t) => t?.program?.id === programFilter,
-        );
+  const [search, setSearch] = useState("");
+
+  const filteredTransactions = transactionData?.transactions
+    ?.filter(
+      (t) => programFilter === "ALL" || t?.program?.id === programFilter,
+    )
+    .filter((t) => matches(search, t.residentName));
+
+  const pagination = usePagination(
+    filteredTransactions,
+    `${programFilter}|${search}`,
+  );
+
+  const emptySubtext = search.trim()
+    ? "No transactions match your search."
+    : undefined;
 
   const hasPrograms = (data?.programs?.length ?? 0) > 0;
 
@@ -81,6 +107,18 @@ export default function RedemptionProgramPage() {
   const handleTransactionRefetch = () =>
     setTransactionRefetchCount((prev) => prev + 1);
   const handleProgramRefetch = () => setRefetchCount((prev) => prev + 1);
+
+  const searchBox = (filterId) => (
+    <SearchInput value={search} onChange={setSearch} placeholder="Search resident">
+      <DropdownFilter
+        id={filterId}
+        className="shrink-0"
+        options={programFilterOptions}
+        value={programFilter}
+        onChange={setProgramFilter}
+      />
+    </SearchInput>
+  );
 
   return (
     <Page className="bg-bg!">
@@ -118,11 +156,21 @@ export default function RedemptionProgramPage() {
         <section className="flex flex-col gap-3">
           <SectionHeader
             title={"Programs"}
-            subtitle={"Active redemption programs"}
+            subtitle={"Your redemption programs"}
             icon={<GiftIcon className="w-6 stroke-accent" />}
             buttonLabel={"Add Program"}
             onAction={() => setIsProgramModalOpen(true)}
           />
+
+          {hasPrograms && (
+            <StatusChip
+              STATUS_TABS={PROGRAM_TABS}
+              currentTab={programTab}
+              setCurrentTab={setProgramTab}
+              data={data.programs}
+              getItemValue={(program) => program.isActive}
+            />
+          )}
 
           {isLoading ? (
             <Spinner className="p-7!" />
@@ -135,20 +183,24 @@ export default function RedemptionProgramPage() {
                 "Please register a new redemption program by tapping the Add Program button above."
               }
             />
+          ) : shownPrograms.length === 0 ? (
+            <Empty
+              text={`No ${tabName} programs`}
+            />
           ) : (
             <div
-              className={`grid gap-3 ${data?.programs.length === 1 && "grid-cols-1"} ${data?.programs.length === 2 && "md:grid-cols-2"} ${data?.programs.length >= 3 && "md:grid-cols-2 lg:grid-cols-3"}`}
+              className={`grid gap-3 ${shownPrograms.length === 1 && "grid-cols-1"} ${shownPrograms.length === 2 && "md:grid-cols-2"} ${shownPrograms.length >= 3 && "md:grid-cols-2 lg:grid-cols-3"}`}
             >
-              {data?.programs.map((p) => (
+              {shownPrograms.map((p) => (
                 <Card
-                  className={`flex shadow-none! new-border flex-col gap-2 p-5! hover:-translate-y-0.5 transition-all duration-200 ease-in-out hover:cursor-pointer ${data?.programs?.length === 1 ? "items-center" : "items-start"}`}
+                  className={`flex shadow-none! new-border flex-col gap-2 p-5! hover:-translate-y-0.5 transition-all duration-200 ease-in-out hover:cursor-pointer ${shownPrograms.length === 1 ? "items-center" : "items-start"}`}
                   key={p.id}
                   handleClick={() =>
                     router.push(`/redemption/programs/${p.id}`)
                   }
                 >
                   <div
-                    className={`flex flex-row items-center  w-full ${data?.programs?.length === 1 ? "justify-center gap-2" : "justify-between"}`}
+                    className={`flex flex-row items-center  w-full ${shownPrograms.length === 1 ? "justify-center gap-2" : "justify-between"}`}
                   >
                     <h4 className="text-base font-semibold">{p.name}</h4>
                     <span
@@ -157,7 +209,7 @@ export default function RedemptionProgramPage() {
                       {p.isActive ? "Active" : "Inactive"}
                     </span>
                   </div>
-                  <div className={`grid gap-y-2 grid-cols-3 ${data?.programs?.length === 1 ? "md:grid-cols-4" : "md:grid-cols-2"}`}>
+                  <div className={`grid gap-y-2 grid-cols-3 ${shownPrograms.length === 1 ? "md:grid-cols-4" : "md:grid-cols-2"}`}>
                     <LabelValue
                       name="Budget"
                       value={formatCurrency(p.allotedBudget)}
@@ -168,7 +220,7 @@ export default function RedemptionProgramPage() {
                       value={p.isCashMode ? "Cash" : "Points"}
                     />
                     <LabelValue
-                      className={`text-nowrap ${data?.programs?.length === 1 ? "" : "md:col-span-2"}`}
+                      className={`text-nowrap ${shownPrograms.length === 1 ? "" : "md:col-span-2"}`}
                       name="Redemption Type"
                       value={p.allowDuplicates ? "Continuous" : "One-time"}
                     />
@@ -180,7 +232,7 @@ export default function RedemptionProgramPage() {
                   </div>
 
                   <div
-                    className={`flex flex-row flex-wrap gap-1 pt-3 border-t border-gray-100 w-full ${data?.programs?.length === 1 ? "items-center justify-center" : ""}`}
+                    className={`flex flex-row flex-wrap gap-1 pt-3 border-t border-gray-100 w-full ${shownPrograms.length === 1 ? "items-center justify-center" : ""}`}
                   >
                     {p.programMaterial.map((m) => (
                       <MaterialTag
@@ -206,25 +258,26 @@ export default function RedemptionProgramPage() {
             onAction={() => setIsTransactionModalOpen(true)}
           />
 
-          <DropdownFilter
-            id="programFilter"
-            options={programFilterOptions}
-            value={programFilter}
-            onChange={setProgramFilter}
-          />
-
           <TransactionTable
-            data={{ transactions: filteredTransactions }}
+            data={{ transactions: filteredTransactions && pagination.pageRows }}
             isLoading={transactionIsLoading}
             isError={transactionIsError}
             handleRefetchCount={handleTransactionRefetch}
+            emptySubtext={emptySubtext}
+            toolbar={searchBox("programFilter")}
+            footer={<Pagination {...pagination} />}
           />
+          <div className="md:hidden">{searchBox("programFilterMobile")}</div>
           <TransactionCard
-            data={{ transactions: filteredTransactions }}
+            data={{ transactions: filteredTransactions && pagination.shownRows }}
             isLoading={transactionIsLoading}
             isError={transactionIsError}
             handleRefetchCount={handleTransactionRefetch}
+            emptySubtext={emptySubtext}
           />
+          <div className="md:hidden">
+            <ShowMore {...pagination} />
+          </div>
         </section>
       </PageContent>
     </Page>

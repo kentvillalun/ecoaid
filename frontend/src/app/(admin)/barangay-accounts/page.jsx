@@ -11,6 +11,10 @@ import { BuildingOffice2Icon } from "@heroicons/react/24/outline";
 import { useState } from "react";
 import { useFetch } from "@/hooks/useFetch";
 import { useRouter } from "next/navigation";
+import { SearchInput } from "@/components/ui/SearchInput";
+import { Pagination, ShowMore } from "@/components/ui/Pagination";
+import { usePagination } from "@/hooks/usePagination";
+import { matches } from "@/lib/paginate";
 
 
 export default function BarangayAccountsPage() {
@@ -19,6 +23,17 @@ export default function BarangayAccountsPage() {
 
   const handleRefetchCount = () => setRefetchCount(prev => prev + 1)
   const router = useRouter()
+
+  const [search, setSearch] = useState("")
+  const filteredBarangays = barangaysData?.barangays?.filter((b) =>
+    matches(search, b.name, b.municipality, b.province),
+  )
+  const pagination = usePagination(filteredBarangays, search)
+  const emptySubtext = search.trim() ? "No barangays match your search." : undefined
+  const searchBox = (
+    <SearchInput value={search} onChange={setSearch} placeholder="Search barangay" />
+  )
+
   return (
     <Page className="bg-bg!">
       <AdminTopBar title="Barangays" />
@@ -38,19 +53,27 @@ export default function BarangayAccountsPage() {
         />
 
         <BarangayTable
-          data={barangaysData?.barangays}
+          data={filteredBarangays && pagination.pageRows}
+          emptySubtext={emptySubtext}
+          toolbar={searchBox}
+          footer={<Pagination {...pagination} fillClass="gradient-button-admin" />}
           isLoading={isLoading}
           isError={isError}
           error={error}
           handleRefetchCount={handleRefetchCount}
         />
+        <div className="md:hidden">{searchBox}</div>
         <BarangayCard
-          data={barangaysData?.barangays}
+          data={filteredBarangays && pagination.shownRows}
+          emptySubtext={emptySubtext}
           isLoading={isLoading}
           isError={isError}
           error={error}
           handleRefetchCount={handleRefetchCount}
         />
+        <div className="md:hidden">
+          <ShowMore {...pagination} fillClass="gradient-button-admin" />
+        </div>
       </PageContent>
     </Page>
   );

@@ -12,6 +12,8 @@ import { formatDate } from "@/lib/formatDate";
 import { useFetch } from "@/hooks/useFetch";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
+import { ShowMore } from "@/components/ui/Pagination";
+import { usePagination } from "@/hooks/usePagination";
 
 const CATEGORY_COLORS = {
   EVENT: "bg-blue-50 text-blue-700",
@@ -55,6 +57,7 @@ export default function AnnouncementsPage() {
   };
 
   const announcements = data?.announcements;
+  const pagination = usePagination(announcements);
 
   return (
     <Page className="bg-bg! overflow-hidden">
@@ -101,7 +104,7 @@ export default function AnnouncementsPage() {
           </div>
         ) : (
           <div className="flex flex-col gap-3">
-            {announcements?.map((item) => {
+            {pagination.shownRows.map((item) => {
               const isExpanded = expandedIds.has(item.id);
               const isLong =
                 item.content.length > TRUNCATE_THRESHOLD || item.content.split("\n").length > 3;
@@ -141,6 +144,7 @@ export default function AnnouncementsPage() {
                 </Card>
               );
             })}
+            <ShowMore {...pagination} />
           </div>
         )}
       </PageContent>

@@ -12,6 +12,9 @@ import { Badge } from "@/components/ui/Badge";
 import { IconContainer } from "@/components/ui/IconContainer";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { DropdownFilter } from "@/components/ui/DropdownFilter";
+import { Pagination, ShowMore } from "@/components/ui/Pagination";
+import { usePagination } from "@/hooks/usePagination";
+import { matches } from "@/lib/paginate";
 import { formatDate } from "@/lib/formatDate";
 import {
   UsersIcon,
@@ -121,12 +124,37 @@ export default function ResidentsPage() {
     },
   ];
 
-  const filteredResidents = data?.residents?.filter(
-    (r) =>
-      sitioFilter === "ALL" ||
-      (sitioFilter === "NO_SITIO" && !r.sitioId) ||
-      r.sitioId === sitioFilter,
-  );
+  const [search, setSearch] = useState("");
+
+  const filteredResidents = data?.residents
+    ?.filter(
+      (r) =>
+        sitioFilter === "ALL" ||
+        (sitioFilter === "NO_SITIO" && !r.sitioId) ||
+        r.sitioId === sitioFilter,
+    )
+    .filter((r) => matches(search, formatFullName(r), r.phoneNumber));
+
+  const pagination = usePagination(filteredResidents, `${sitioFilter}|${search}`);
+
+  // rendered beside the desktop search and above the mobile one
+  const sitioDropdown = (id) =>
+    // Hidden when the barangay has no sitios
+    sitioData?.sitios?.length > 0 && (
+      <DropdownFilter
+        id={id}
+        className="shrink-0"
+        options={sitioFilterOptions}
+        value={sitioFilter}
+        onChange={setSitioFilter}
+      />
+    );
+
+  const emptySubtext = search.trim()
+    ? "No residents match your search."
+    : sitioFilter === "ALL"
+      ? "There are no registered residents yet."
+      : "No residents registered in this sitio.";
 
   const totalCount = data?.residents?.length;
   const verifiedCount = data?.residents?.filter(
@@ -311,8 +339,6 @@ export default function ResidentsPage() {
           </Card>
         )}
 
-        {/* <SearchInput /> */}
-
         <section className="flex flex-col gap-3">
           <SectionHeader
             title="Residents"
@@ -321,20 +347,17 @@ export default function ResidentsPage() {
             noButton
           />
 
-          {/* Hidden when the barangay has no sitios */}
-          {sitioData?.sitios?.length > 0 && (
-            <DropdownFilter
-              id="sitioFilter"
-              options={sitioFilterOptions}
-              value={sitioFilter}
-              onChange={setSitioFilter}
-            />
-          )}
-
           {/* Desktop table */}
           <Card
-            className={`${inter.className} hidden md:flex md:flex-col px-8 md:gap-3 md:items-start shadow-none! new-border`}
+            className={`${inter.className} hidden md:flex md:flex-col px-8 py-6 md:gap-3 md:items-start shadow-none! new-border`}
           >
+            <SearchInput
+              value={search}
+              onChange={setSearch}
+              placeholder="Search name or phone number"
+            >
+              {sitioDropdown("sitioFilter")}
+            </SearchInput>
             <div className="w-full overflow-x-auto">
               <table className="w-full text-sm border-collapse text-gray-600">
                 <thead className="border-b border-border">
@@ -365,18 +388,11 @@ export default function ResidentsPage() {
                   ) : filteredResidents?.length === 0 ? (
                     <tr>
                       <td colSpan={TABLE_HEADERS.length}>
-                        <Empty
-                          text="No residents"
-                          subtext={
-                            sitioFilter === "ALL"
-                              ? "There are no registered residents yet."
-                              : "No residents registered in this sitio."
-                          }
-                        />
+                        <Empty text="No residents" subtext={emptySubtext} />
                       </td>
                     </tr>
                   ) : (
-                    filteredResidents?.map((resident) => (
+                    pagination.pageRows.map((resident) => (
                       <tr
                         key={resident.id}
                         className="hover:bg-bg transition-all duration-150"
@@ -427,10 +443,18 @@ export default function ResidentsPage() {
                 </tbody>
               </table>
             </div>
+            <Pagination {...pagination} />
           </Card>
 
           {/* Mobile cards */}
           <div className="flex md:hidden flex-col gap-2">
+            <SearchInput
+              value={search}
+              onChange={setSearch}
+              placeholder="Search name or phone number"
+            >
+              {sitioDropdown("sitioFilterMobile")}
+            </SearchInput>
             {isLoading ? (
               Array.from({ length: 1 }).map((_, index) => (
                 <Card
@@ -448,16 +472,9 @@ export default function ResidentsPage() {
             ) : isError ? (
               <Error handleRefetchCount={handleRefetchCount} />
             ) : filteredResidents?.length === 0 ? (
-              <Empty
-                text="No residents"
-                subtext={
-                  sitioFilter === "ALL"
-                    ? "There are no registered residents yet."
-                    : "No residents registered in this sitio."
-                }
-              />
+              <Empty text="No residents" subtext={emptySubtext} />
             ) : (
-              filteredResidents?.map((resident) => (
+              pagination.shownRows.map((resident) => (
                 <Card
                   key={resident.id}
                   className="flex flex-col items-start gap-2 shadow-none! new-border"
@@ -509,6 +526,7 @@ export default function ResidentsPage() {
                 </Card>
               ))
             )}
+            <ShowMore {...pagination} />
           </div>
         </section>
       </PageContent>

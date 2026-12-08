@@ -47,6 +47,7 @@ export const BarangayCard = ({
   isLoading,
   isError,
   handleRefetchCount,
+  emptySubtext = "There are no registered barangays on the platform yet.",
 }) => {
   const router = useRouter()
   return (
@@ -89,7 +90,7 @@ export const BarangayCard = ({
       ) : data?.length === 0 ? (
         <Empty
           text={"No barangays yet"}
-          subtext={"There are no registered barangays on the platform yet."}
+          subtext={emptySubtext}
         />
       ) : (
         data?.map((b) => (

@@ -34,6 +34,10 @@ import { Empty } from "@/components/ui/Empty";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 import { HoverPortal } from "@/components/ui/HoverReveal";
+import { SearchInput } from "@/components/ui/SearchInput";
+import { Pagination, ShowMore } from "@/components/ui/Pagination";
+import { usePagination } from "@/hooks/usePagination";
+import { matches } from "@/lib/paginate";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -193,16 +197,50 @@ export default function ManualIntakePage() {
     },
   ];
 
-  const filteredTransactions = allTransactions?.filter((t) => {
-    if (sitioFilter === "ALL") return true;
-    if (sitioFilter === "NONE") return !t.user?.sitioId;
-    return t.user?.sitioId === sitioFilter;
-  });
+  const [search, setSearch] = useState("");
 
-  const emptySubtext =
-    sitioFilter === "ALL"
+  const filteredTransactions = allTransactions
+    ?.filter((t) => {
+      if (sitioFilter === "ALL") return true;
+      if (sitioFilter === "NONE") return !t.user?.sitioId;
+      return t.user?.sitioId === sitioFilter;
+    })
+    .filter((t) =>
+      matches(
+        search,
+        t.user ? formatFullName(t.user) : t.householdName,
+        ...(t.manualIntakeItems?.map((m) => m.material?.name) ?? []),
+      ),
+    );
+
+  const pagination = usePagination(
+    filteredTransactions,
+    `${sitioFilter}|${search}`,
+  );
+
+  const emptySubtext = search.trim()
+    ? "No intake transactions match your search."
+    : sitioFilter === "ALL"
       ? "There are no intake transactions yet. Please tap the record intake button to make a trasaction."
       : "No intake transactions match the selected sitio.";
+
+  const searchBox = (filterId) => (
+    <SearchInput
+      value={search}
+      onChange={setSearch}
+      placeholder="Search name or material"
+    >
+      {hasSitio && (
+        <DropdownFilter
+          id={filterId}
+          className="shrink-0"
+          options={sitioFilterOptions}
+          value={sitioFilter}
+          onChange={setSitioFilter}
+        />
+      )}
+    </SearchInput>
+  );
 
   const handleTransactionRefetchCount = () =>
     setTransactionsRefetchCount((prev) => prev + 1);
@@ -787,141 +825,137 @@ export default function ManualIntakePage() {
             }}
           />
 
-          {hasSitio && (
-            <DropdownFilter
-              id="sitioFilter"
-              options={sitioFilterOptions}
-              value={sitioFilter}
-              onChange={setSitioFilter}
-            />
-          )}
-
           {/* Desktop table */}
 
           <Card
-            className={`${inter.className} hidden md:flex md:flex-col px-8 overflow-x-auto md:gap-3 md:items-start shadow-none! new-border`}
+            className={`${inter.className} hidden md:flex md:flex-col px-8 py-6 md:gap-3 md:items-start shadow-none! new-border`}
           >
-            <table className="w-full text-sm border-collapse text-gray-600 overflow-x-auto">
-              <thead className="border-b border-border">
-                <tr>
-                  {tableHeaders.map((h) => (
-                    <th
-                      key={h}
-                      className="font-medium text-start p-4 text-nowrap"
-                    >
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {isLoading ? (
-                  <tr className="max-w-md">
-                    <td className="text-center" colSpan={5}>
-                      <Spinner />
-                    </td>
+            {searchBox("sitioFilter")}
+            <div className="w-full overflow-x-auto">
+              <table className="w-full text-sm border-collapse text-gray-600 overflow-x-auto">
+                <thead className="border-b border-border">
+                  <tr>
+                    {tableHeaders.map((h) => (
+                      <th
+                        key={h}
+                        className="font-medium text-start p-4 text-nowrap"
+                      >
+                        {h}
+                      </th>
+                    ))}
                   </tr>
-                ) : isError ? (
-                  <tr className="max-w-md">
-                    <td className="text-center" colSpan={5}>
-                      <Error
-                        handleRefetchCount={handleTransactionRefetchCount}
-                        text={"Unable to get your intake transactions"}
-                      />
-                    </td>
-                  </tr>
-                ) : filteredTransactions?.length === 0 ? (
-                  <tr className="max-w-md">
-                    <td className="text-center" colSpan={5}>
-                      <Empty text={"No items"} subtext={emptySubtext} />
-                    </td>
-                  </tr>
-                ) : (
-                  filteredTransactions?.map((row) => (
-                    <tr
-                      key={row.id}
-                      className="text-start hover:bg-bg transition-all transform"
-                    >
-                      <td className="p-4">
-                        {row.user ? (
-                          <ResidentNameCell name={formatFullName(row?.user)} />
-                        ) : (
-                          <ResidentNameCell
-                            name={row?.householdName}
-                            isRegistered={false}
-                          />
-                        )}
-                      </td>
-                      {hasSitio && (
-                        <td className="p-4 text-nowrap">
-                          {row?.user?.sitio?.name ?? "—"}
-                        </td>
-                      )}
-                      <td className="p-4">
-                        <HoverPortal
-                          content={
-                            <>
-                              <p className="text-xs font-semibold text-gray-500 mb-2">
-                                Materials & Quantity
-                              </p>
-                              <div className="flex flex-col gap-1">
-                                {row?.manualIntakeItems?.map((m) => (
-                                  <div
-                                    key={m?.id}
-                                    className="flex items-center justify-between gap-6"
-                                  >
-                                    <MaterialTag
-                                      type={m?.material?.category?.name}
-                                      materialName={m?.material?.name}
-                                      textOnly
-                                    />
-                                    <span className="text-xs text-gray-500 text-nowrap lowercase">
-                                      {formatQty(m?.quantity, m?.unit)}{" "}
-                                      {m?.unit === "PIECE" ? "pcs" : m?.unit}
-                                    </span>
-                                  </div>
-                                ))}
-                              </div>
-                            </>
-                          }
-                        >
-                          {row?.manualIntakeItems?.map((m) => (
-                            <MaterialTag
-                              key={m.id}
-                              type={m?.material?.category?.name}
-                              materialName={m?.material?.name}
-                            />
-                          ))}
-                        </HoverPortal>
-                      </td>
-                      <td className="p-4 text-nowrap">
-                        {formatDate(row.createdAt)}
-                      </td>
-                      <td className="p-4">
-                        <div className="flex items-center justify-start gap-4">
-                          <button
-                            className="text-gray-500 hover:underline hover:cursor-pointer"
-                            onClick={() => openEdit(row)}
-                          >
-                            Edit
-                          </button>
-                          <button
-                            className="text-red-500 hover:underline hover:cursor-pointer"
-                            onClick={() => setDeletingIntake(row)}
-                          >
-                            Delete
-                          </button>
-                        </div>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {isLoading ? (
+                    <tr className="max-w-md">
+                      <td className="text-center" colSpan={5}>
+                        <Spinner />
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+                  ) : isError ? (
+                    <tr className="max-w-md">
+                      <td className="text-center" colSpan={5}>
+                        <Error
+                          handleRefetchCount={handleTransactionRefetchCount}
+                          text={"Unable to get your intake transactions"}
+                        />
+                      </td>
+                    </tr>
+                  ) : filteredTransactions?.length === 0 ? (
+                    <tr className="max-w-md">
+                      <td className="text-center" colSpan={5}>
+                        <Empty text={"No items"} subtext={emptySubtext} />
+                      </td>
+                    </tr>
+                  ) : (
+                    pagination.pageRows.map((row) => (
+                      <tr
+                        key={row.id}
+                        className="text-start hover:bg-bg transition-all transform"
+                      >
+                        <td className="p-4">
+                          {row.user ? (
+                            <ResidentNameCell name={formatFullName(row?.user)} />
+                          ) : (
+                            <ResidentNameCell
+                              name={row?.householdName}
+                              isRegistered={false}
+                            />
+                          )}
+                        </td>
+                        {hasSitio && (
+                          <td className="p-4 text-nowrap">
+                            {row?.user?.sitio?.name ?? "—"}
+                          </td>
+                        )}
+                        <td className="p-4">
+                          <HoverPortal
+                            content={
+                              <>
+                                <p className="text-xs font-semibold text-gray-500 mb-2">
+                                  Materials & Quantity
+                                </p>
+                                <div className="flex flex-col gap-1">
+                                  {row?.manualIntakeItems?.map((m) => (
+                                    <div
+                                      key={m?.id}
+                                      className="flex items-center justify-between gap-6"
+                                    >
+                                      <MaterialTag
+                                        type={m?.material?.category?.name}
+                                        materialName={m?.material?.name}
+                                        textOnly
+                                      />
+                                      <span className="text-xs text-gray-500 text-nowrap lowercase">
+                                        {formatQty(m?.quantity, m?.unit)}{" "}
+                                        {m?.unit === "PIECE" ? "pcs" : m?.unit}
+                                      </span>
+                                    </div>
+                                  ))}
+                                </div>
+                              </>
+                            }
+                          >
+                            {row?.manualIntakeItems?.map((m) => (
+                              <MaterialTag
+                                key={m.id}
+                                type={m?.material?.category?.name}
+                                materialName={m?.material?.name}
+                              />
+                            ))}
+                          </HoverPortal>
+                        </td>
+                        <td className="p-4 text-nowrap">
+                          {formatDate(row.createdAt)}
+                        </td>
+                        <td className="p-4">
+                          <div className="flex items-center justify-start gap-4">
+                            <button
+                              className="text-gray-500 hover:underline hover:cursor-pointer"
+                              onClick={() => openEdit(row)}
+                            >
+                              Edit
+                            </button>
+                            <button
+                              className="text-red-500 hover:underline hover:cursor-pointer"
+                              onClick={() => setDeletingIntake(row)}
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+            <Pagination {...pagination} />
           </Card>
 
           {/* Mobile cards */}
           <div className="flex md:hidden flex-col gap-2">
+            {searchBox("sitioFilterMobile")}
             {isLoading ? (
               Array.from({ length: 1 }).map((_, index) => (
                 <Card
@@ -957,7 +991,7 @@ export default function ManualIntakePage() {
             ) : filteredTransactions?.length === 0 ? (
               <Empty text={"No items"} subtext={emptySubtext} />
             ) : (
-              filteredTransactions?.map((row) => (
+              pagination.shownRows.map((row) => (
                 <Card
                   key={row.id}
                   className="flex flex-col items-start gap-3 shadow-none! new-border"
@@ -1027,6 +1061,7 @@ export default function ManualIntakePage() {
                 </Card>
               ))
             )}
+            <ShowMore {...pagination} />
           </div>
         </section>
       </PageContent>

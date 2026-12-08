@@ -34,6 +34,10 @@ import { Error } from "@/components/ui/Error";
 import { Empty } from "@/components/ui/Empty";
 import { Spinner } from "@/components/ui/Spinner";
 import { JunkshopDetailModal } from "@/components/junkshop-sales/modals/JunkshopDetailModal";
+import { SearchInput } from "@/components/ui/SearchInput";
+import { Pagination, ShowMore } from "@/components/ui/Pagination";
+import { usePagination } from "@/hooks/usePagination";
+import { matches } from "@/lib/paginate";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -177,7 +181,7 @@ export default function JunkshopSalesPage() {
     ? [
         {
           value: "ALL",
-          label: "All",
+          label: "All junkshops",
           count: salesData?.enrichedSales?.length ?? 0,
         },
         ...(pricesData?.junkshops?.map((shop) => ({
@@ -192,20 +196,53 @@ export default function JunkshopSalesPage() {
     (shop) => shop.id === salesJunkshopFilter,
   )?.name;
 
-  const filteredSales =
-    salesJunkshopFilter === "ALL"
-      ? salesData?.enrichedSales
-      : salesData?.enrichedSales?.filter(
-          (sale) => sale?.junkshop?.id === salesJunkshopFilter,
-        );
+  const [search, setSearch] = useState("");
+
+  const filteredSales = salesData?.enrichedSales
+    ?.filter(
+      (sale) =>
+        salesJunkshopFilter === "ALL" ||
+        sale?.junkshop?.id === salesJunkshopFilter,
+    )
+    .filter((sale) =>
+      matches(
+        search,
+        sale.junkshop?.name,
+        ...(sale.saleItems?.map((m) => m.material?.name) ?? []),
+      ),
+    );
+
+  const pagination = usePagination(
+    filteredSales,
+    `${salesJunkshopFilter}|${search}`,
+  );
 
   const salesEmptyText =
-    salesJunkshopFilter === "ALL" ? "No sale transactions yet" : "No items";
+    salesJunkshopFilter === "ALL" && !search.trim()
+      ? "No sale transactions yet"
+      : "No items";
 
-  const salesEmptySubtext =
-    salesJunkshopFilter === "ALL"
+  const salesEmptySubtext = search.trim()
+    ? "No sales match your search."
+    : salesJunkshopFilter === "ALL"
       ? "No sales yet. You can press the record sale button above to add sale transaction."
       : `No sales recorded for ${selectedSalesJunkshopName ?? "this junkshop"} yet.`;
+
+  const searchBox = (
+    <SearchInput
+      value={search}
+      onChange={setSearch}
+      placeholder="Search junkshop or material"
+    >
+      <DropdownFilter
+        id="salesJunkshopFilter"
+        className="shrink-0"
+        options={salesJunkshopFilterOptions}
+        value={salesJunkshopFilter}
+        onChange={setSalesJunkshopFilter}
+      />
+    </SearchInput>
+  );
 
 
   return (
@@ -593,17 +630,11 @@ export default function JunkshopSalesPage() {
             noButton
           />
 
-          <DropdownFilter
-            id="salesJunkshopFilter"
-            options={salesJunkshopFilterOptions}
-            value={salesJunkshopFilter}
-            onChange={setSalesJunkshopFilter}
-          />
-
           {/* Desktop table */}
           <Card
-            className={`${inter.className} hidden md:flex md:flex-col px-8 md:gap-3 md:items-start shadow-none! new-border`}
+            className={`${inter.className} hidden md:flex md:flex-col px-8 py-6 md:gap-3 md:items-start shadow-none! new-border`}
           >
+            {searchBox}
             <div className="w-full overflow-x-auto overflow-y-hidden">
               <table className="w-full text-sm border-collapse text-gray-600">
                 <thead className="border-b border-border">
@@ -646,7 +677,7 @@ export default function JunkshopSalesPage() {
                       </td>
                     </tr>
                   ) : (
-                    filteredSales?.map((row) => {
+                    pagination.pageRows.map((row) => {
                       const visible = row?.saleItems?.slice(0, 2);
                       const hidden = row?.saleItems?.slice(2);
                       return (
@@ -725,10 +756,12 @@ export default function JunkshopSalesPage() {
                 </tbody>
               </table>
             </div>
+            <Pagination {...pagination} />
           </Card>
 
           {/* Mobile cards */}
           <div className="flex md:hidden flex-col gap-2">
+            {searchBox}
             {isSalesLoading ? (
               <Card className="flex flex-col items-start gap-3 shadow-none! new-border">
                 <div className="flex flex-row items-center justify-between w-full">
@@ -756,7 +789,7 @@ export default function JunkshopSalesPage() {
             ) : filteredSales?.length === 0 ? (
               <Empty text={salesEmptyText} subtext={salesEmptySubtext} />
             ) : (
-              filteredSales?.map((row, i) => (
+              pagination.shownRows.map((row, i) => (
                 <Card
                   key={row.id ?? i}
                   className={`flex flex-col items-start gap-3 shadow-none! new-border ${row.voidedAt ? "opacity-60" : ""}`}
@@ -805,6 +838,7 @@ export default function JunkshopSalesPage() {
                 </Card>
               ))
             )}
+            <ShowMore {...pagination} />
           </div>
         </section>
 

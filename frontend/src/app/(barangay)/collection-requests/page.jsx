@@ -13,6 +13,10 @@ import { RequestTable } from "@/components/requests/RequestTable";
 import { useFetch } from "@/hooks/useFetch.js";
 import { useUpdate } from "@/hooks/useUpdate";
 import { toast } from "sonner";
+import { Pagination, ShowMore } from "@/components/ui/Pagination";
+import { usePagination } from "@/hooks/usePagination";
+import { matches } from "@/lib/paginate";
+import { formatFullName } from "@/lib/formatFullName";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -93,6 +97,33 @@ export default function CollectionRequests() {
     Closed: "Expired and Cancelled Requests"
   };
 
+  const [search, setSearch] = useState("");
+
+  const tabRows = data?.requests
+    ?.filter(
+      (item) =>
+        activeTabConfig?.key.includes("ALL") ||
+        activeTabConfig?.key.includes(item.status),
+    )
+    .filter((item) =>
+      matches(search, formatFullName(item.user), item.user?.phoneNumber),
+    );
+
+  // ticked requests are kept by id, so they survive page and search changes
+  const pagination = usePagination(tabRows, `${activeTabLabel}|${search}`);
+
+  const emptySubtext = search.trim()
+    ? "No requests match your search."
+    : "There are no item in this tab yet. Please go to the Pending tab to update status of pickup requests";
+
+  const searchBox = (
+    <SearchInput
+      value={search}
+      onChange={setSearch}
+      placeholder="Search resident name or phone number"
+    />
+  );
+
   const pendingCount =
     data?.requests?.filter((item) => item.status === "REQUESTED").length ?? 0;
 
@@ -106,7 +137,6 @@ export default function CollectionRequests() {
             "Review and manage resident pickup requests for recyclable collection."
           }
         />
-        {/* <SearchInput /> */}
         <div className="flex flex-col gap-3 relative">
           <div className="sticky -top-6 z-30 bg-bg pt-4">
             <StatusChip
@@ -134,8 +164,10 @@ export default function CollectionRequests() {
               </h2>
 
               <div className="flex md:hidden flex-col gap-2">
+                {searchBox}
                 <RequestCard
-                  data={data?.requests}
+                  data={pagination.shownRows}
+                  emptySubtext={emptySubtext}
                   status={activeTabLabel}
                   selectedIds={selectedApprovedRequests}
                   onToggleSelect={handleApprovedRequestSelect}
@@ -143,12 +175,17 @@ export default function CollectionRequests() {
                   isError={isError}
                   error={error}
                   handleRefetchCount={handleRefetchCount}
-                  STATUS_TABS={STATUS_TABS}
                 />
+                <ShowMore {...pagination} />
               </div>
 
               <RequestTable
-                data={data?.requests}
+                rows={pagination.pageRows}
+                // from every request, so the column does not change between pages
+                hasSitio={data?.requests?.some((req) => req?.user?.sitio)}
+                emptySubtext={emptySubtext}
+                toolbar={searchBox}
+                footer={<Pagination {...pagination} />}
                 status={activeTabLabel}
                 selectedIds={selectedApprovedRequests}
                 onToggleSelect={handleApprovedRequestSelect}
@@ -157,7 +194,6 @@ export default function CollectionRequests() {
                 isError={isError}
                 error={error}
                 categories={categoriesData?.categories}
-                STATUS_TABS={STATUS_TABS}
               />
             </div>
           )}

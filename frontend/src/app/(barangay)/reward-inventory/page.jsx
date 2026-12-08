@@ -32,6 +32,10 @@ import "react-loading-skeleton/dist/skeleton.css";
 import { Spinner } from "@/components/ui/Spinner";
 import { Error } from "@/components/ui/Error";
 import { Empty } from "@/components/ui/Empty";
+import { SearchInput } from "@/components/ui/SearchInput";
+import { Pagination, ShowMore } from "@/components/ui/Pagination";
+import { usePagination } from "@/hooks/usePagination";
+import { matches } from "@/lib/paginate";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -126,17 +130,39 @@ export default function RewardInventoryPage() {
   const rewardItems = rewardItemsData?.rewardItems;
   const rewardReleases = releaseData?.rewardReleases;
 
-  const filteredRewardItems =
-    itemProgramFilter === "ALL"
-      ? rewardItems
-      : rewardItems?.filter((item) => item.programId === itemProgramFilter);
+  const [itemSearch, setItemSearch] = useState("");
+  const [releaseSearch, setReleaseSearch] = useState("");
 
-  const filteredRewardReleases =
-    releaseProgramFilter === "ALL"
-      ? rewardReleases
-      : rewardReleases?.filter(
-          (entry) => entry.programId === releaseProgramFilter,
-        );
+  const filteredRewardItems = rewardItems
+    ?.filter(
+      (item) =>
+        itemProgramFilter === "ALL" || item.programId === itemProgramFilter,
+    )
+    .filter((item) => matches(itemSearch, item.name, item.programName));
+
+  const filteredRewardReleases = rewardReleases
+    ?.filter(
+      (entry) =>
+        releaseProgramFilter === "ALL" ||
+        entry.programId === releaseProgramFilter,
+    )
+    .filter((entry) =>
+      matches(
+        releaseSearch,
+        entry.residentName,
+        entry.rewardItem?.name,
+        entry.beneficiary && formatBeneficiary(entry.beneficiary),
+      ),
+    );
+
+  const itemPagination = usePagination(
+    filteredRewardItems,
+    `${itemProgramFilter}|${itemSearch}`,
+  );
+  const releasePagination = usePagination(
+    filteredRewardReleases,
+    `${releaseProgramFilter}|${releaseSearch}`,
+  );
 
   // all programs are listed (not just active ones), because items and
   // releases of an inactive program are still in the tables
@@ -163,6 +189,38 @@ export default function RewardInventoryPage() {
         })),
       ]
     : [{ value: "ALL", label: "No programs yet", disabled: true }];
+
+  const itemSearchBox = (
+    <SearchInput
+      value={itemSearch}
+      onChange={setItemSearch}
+      placeholder="Search item or program"
+    >
+      <DropdownFilter
+        id="rewardItemProgramFilter"
+        className="shrink-0"
+        options={itemFilterOptions}
+        value={itemProgramFilter}
+        onChange={setItemProgramFilter}
+      />
+    </SearchInput>
+  );
+
+  const releaseSearchBox = (
+    <SearchInput
+      value={releaseSearch}
+      onChange={setReleaseSearch}
+      placeholder="Search resident or item"
+    >
+      <DropdownFilter
+        id="releaseProgramFilter"
+        className="shrink-0"
+        options={releaseFilterOptions}
+        value={releaseProgramFilter}
+        onChange={setReleaseProgramFilter}
+      />
+    </SearchInput>
+  );
 
   return (
     <Page className="bg-bg!">
@@ -276,17 +334,11 @@ export default function RewardInventoryPage() {
             onAction={() => setIsAddModalOpen(true)}
           />
 
-          <DropdownFilter
-            id="rewardItemProgramFilter"
-            options={itemFilterOptions}
-            value={itemProgramFilter}
-            onChange={setItemProgramFilter}
-          />
-
           {/* Desktop table */}
           <Card
-            className={`${inter.className} hidden md:flex md:flex-col px-8 md:gap-3 md:items-start shadow-none! new-border`}
+            className={`${inter.className} hidden md:flex md:flex-col px-8 py-6 md:gap-3 md:items-start shadow-none! new-border`}
           >
+            {itemSearchBox}
             <div className="w-full overflow-x-auto">
               <table className="w-full text-sm border-collapse text-gray-600">
                 <thead className="border-b border-border">
@@ -326,13 +378,15 @@ export default function RewardInventoryPage() {
                         <Empty
                           text={"No reward items yet"}
                           subtext={
-                            "No items in inventory. Please Add Item to get started."
+                            itemSearch.trim()
+                    ? "No items match your search."
+                    : "No items in inventory. Please Add Item to get started."
                           }
                         />
                       </td>
                     </tr>
                   ) : (
-                    filteredRewardItems?.map((item) => (
+                    itemPagination.pageRows.map((item) => (
                       <tr
                         key={item.id}
                         className="hover:bg-bg transition-all duration-150"
@@ -386,10 +440,12 @@ export default function RewardInventoryPage() {
                 </tbody>
               </table>
             </div>
+            <Pagination {...itemPagination} />
           </Card>
 
           {/* Mobile cards */}
           <div className="flex md:hidden flex-col gap-2">
+            {itemSearchBox}
             {isRewardItemsLoading ? (
               Array.from({ length: 1 }, (_, i) => (
                 <Card
@@ -419,11 +475,13 @@ export default function RewardInventoryPage() {
                 className="p-5!"
                 text={"No reward items yet"}
                 subtext={
-                  "No items in inventory. Please Add Item to get started."
+                  itemSearch.trim()
+                    ? "No items match your search."
+                    : "No items in inventory. Please Add Item to get started."
                 }
               />
             ) : (
-              filteredRewardItems?.map((item) => (
+              itemPagination.shownRows.map((item) => (
                 <Card
                   key={item.id}
                   className="flex flex-col items-start gap-2 shadow-none! new-border"
@@ -473,6 +531,7 @@ export default function RewardInventoryPage() {
                 </Card>
               ))
             )}
+            <ShowMore {...itemPagination} />
           </div>
         </section>
 
@@ -486,17 +545,11 @@ export default function RewardInventoryPage() {
             onAction={() => setIsReleaseModalOpen(true)}
           />
 
-          <DropdownFilter
-            id="releaseProgramFilter"
-            options={releaseFilterOptions}
-            value={releaseProgramFilter}
-            onChange={setReleaseProgramFilter}
-          />
-
           {/* Desktop table */}
           <Card
-            className={`${inter.className} hidden md:flex md:flex-col px-8 md:gap-3 md:items-start shadow-none! new-border`}
+            className={`${inter.className} hidden md:flex md:flex-col px-8 py-6 md:gap-3 md:items-start shadow-none! new-border`}
           >
+            {releaseSearchBox}
             <div className="w-full overflow-x-auto">
               <table className="w-full text-sm border-collapse text-gray-600">
                 <thead className="border-b border-border">
@@ -535,12 +588,14 @@ export default function RewardInventoryPage() {
                       <td colSpan={HISTORY_HEADERS.length}>
                         <Empty
                           text={"No releases yet"}
-                          subtext={"No rewards have been distributed yet."}
+                          subtext={releaseSearch.trim()
+                    ? "No releases match your search."
+                    : "No rewards have been distributed yet."}
                         />
                       </td>
                     </tr>
                   ) : (
-                    filteredRewardReleases?.map((entry) => (
+                    releasePagination.pageRows.map((entry) => (
                       <tr
                         key={entry?.id}
                         className="hover:bg-bg transition-all duration-150"
@@ -588,10 +643,12 @@ export default function RewardInventoryPage() {
                 </tbody>
               </table>
             </div>
+            <Pagination {...releasePagination} />
           </Card>
 
           {/* Mobile cards */}
           <div className="flex md:hidden flex-col gap-2">
+            {releaseSearchBox}
             {isReleaseLoading ? (
               Array.from({ length: 1 }, (_, i) => (
                 <Card
@@ -623,10 +680,12 @@ export default function RewardInventoryPage() {
             ) : filteredRewardReleases?.length === 0 ? (
               <Empty
                 text={"No releases yet"}
-                subtext={"No rewards have been distributed yet."}
+                subtext={releaseSearch.trim()
+                    ? "No releases match your search."
+                    : "No rewards have been distributed yet."}
               />
             ) : (
-              filteredRewardReleases?.map((entry) => (
+              releasePagination.shownRows.map((entry) => (
                 <Card
                   key={entry.id}
                   className="flex flex-col items-start gap-2 shadow-none! new-border"
@@ -677,6 +736,7 @@ export default function RewardInventoryPage() {
                 </Card>
               ))
             )}
+            <ShowMore {...releasePagination} />
           </div>
         </section>
 

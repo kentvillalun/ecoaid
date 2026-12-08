@@ -20,7 +20,11 @@ const inter = Inter({
 });
 
 export const RequestTable = ({
-  data,
+  rows,
+  hasSitio,
+  emptySubtext,
+  toolbar,
+  footer,
   status,
   selectedIds = [],
   onToggleSelect,
@@ -29,7 +33,6 @@ export const RequestTable = ({
   isLoading,
   isError,
   categories,
-  STATUS_TABS,
 }) => {
   const router = useRouter();
 
@@ -678,77 +681,69 @@ export const RequestTable = ({
   };
 
   // Hide the Sitio column when none of the residents has a sitio
-  const hasSitio = data?.some((req) => req?.user?.sitio);
   const columns = tableConfig[status]?.filter(
     (col) => col.header !== "Sitio" || hasSitio,
   );
 
-  const activeTabConfig = STATUS_TABS.find((tab) => tab.label === status);
-
-  const filteredRequest = activeTabConfig.key.includes("ALL")
-    ? data
-    : data?.filter((item) => activeTabConfig.key.includes(item.status));
-
   return (
     <Card
-      className={`${inter.className} hidden md:flex md:flex-col px-8  overflow-x-auto md:gap-3 md:items-start shadow-none! new-border`}
+      className={`${inter.className} hidden md:flex md:flex-col px-8 py-6 md:gap-3 md:items-start shadow-none! new-border`}
     >
-      <table className="w-full text-sm border-collapse text-nowrap">
-        <thead className="border-b border-[#E6EFF5] dark:border-border">
-          <tr className="">
-            {columns?.map((col) => (
-              <th
-                className="font-medium p-4 text-start text-gray-500"
-                key={col.header}
-              >
-                {col.header}
-              </th>
-            ))}
-          </tr>
-        </thead>
+      {toolbar}
+      <div className="w-full overflow-x-auto">
+        <table className="w-full text-sm border-collapse text-nowrap">
+          <thead className="border-b border-[#E6EFF5] dark:border-border">
+            <tr className="">
+              {columns?.map((col) => (
+                <th
+                  className="font-medium p-4 text-start text-gray-500"
+                  key={col.header}
+                >
+                  {col.header}
+                </th>
+              ))}
+            </tr>
+          </thead>
 
-        <tbody className="divide-y divide-gray-100">
-          {isLoading && (
-            <tr className="max-w-md">
-              <td className="text-center" colSpan={9}>
-                <Spinner />
-              </td>
-            </tr>
-          )}
-          {isError && (
-            <tr className="max-w-md">
-              <td className="text-center" colSpan={9}>
-                <Error handleRefetchCount={handleRefetchCount} />
-              </td>
-            </tr>
-          )}
-          {filteredRequest?.length === 0 ? (
-            <tr className="max-w-md">
-              <td className="text-center" colSpan={9}>
-                <Empty
-                  text={"No items"}
-                  subtext={
-                    "There are no item in this tab yet. Please go to the Pending tab to update status of pickup requests"
-                  }
-                />
-              </td>
-            </tr>
-          ) : (
-            filteredRequest?.map((req) => (
-              <tr
-                className={`text-start hover:bg-bg transition-all transform ${isLoading && "hidden"}`}
-                key={req.id}
-              >
-                {columns?.map((col) => (
-                  <td key={col.header} className="p-4">
-                    {col.render(req)}
-                  </td>
-                ))}
+          <tbody className="divide-y divide-gray-100">
+            {isLoading && (
+              <tr className="max-w-md">
+                <td className="text-center" colSpan={9}>
+                  <Spinner />
+                </td>
               </tr>
-            ))
-          )}
-        </tbody>
-      </table>
+            )}
+            {isError && (
+              <tr className="max-w-md">
+                <td className="text-center" colSpan={9}>
+                  <Error handleRefetchCount={handleRefetchCount} />
+                </td>
+              </tr>
+            )}
+            {!isLoading && !isError && rows.length === 0 ? (
+              <tr className="max-w-md">
+                <td className="text-center" colSpan={9}>
+                  <Empty text={"No items"} subtext={emptySubtext} />
+                </td>
+              </tr>
+            ) : (
+              rows.map((req) => (
+                <tr
+                  className={`text-start hover:bg-bg transition-all transform ${isLoading && "hidden"}`}
+                  key={req.id}
+                >
+                  {columns?.map((col) => (
+                    <td key={col.header} className="p-4">
+                      {col.render(req)}
+                    </td>
+                  ))}
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+      {footer}
     </Card>
   );
 };

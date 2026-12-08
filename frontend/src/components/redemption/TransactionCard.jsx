@@ -15,6 +15,7 @@ export const TransactionCard = ({
   isLoading,
   isError,
   handleRefetchCount,
+  emptySubtext = "There are no redemption transaction yet.",
   program = null,
 }) => {
   const router = useRouter();
@@ -54,7 +55,7 @@ export const TransactionCard = ({
         <Empty
           text={"No transactions yet"}
           className="md:hidden"
-          subtext={"There are no redemption transaction yet."}
+          subtext={emptySubtext}
         />
       ) : (
         data?.transactions?.map((d) => (

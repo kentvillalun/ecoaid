@@ -21,7 +21,7 @@ export default function AwardRankingsPage() {
         />
         {/* useSearchParams needs a Suspense boundary to build */}
         <Suspense fallback={<Spinner className="pt-0!"/>}>
-          <AwardRankingView url="/api/leaderboard/awards" />
+          <AwardRankingView url="/api/leaderboard/awards" searchable />
         </Suspense>
       </PageContent>
     </Page>

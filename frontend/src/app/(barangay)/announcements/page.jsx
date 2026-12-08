@@ -20,6 +20,10 @@ import { Error } from "@/components/ui/Error";
 import { Empty } from "@/components/ui/Empty";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
+import { SearchInput } from "@/components/ui/SearchInput";
+import { Pagination, ShowMore } from "@/components/ui/Pagination";
+import { usePagination } from "@/hooks/usePagination";
+import { matches } from "@/lib/paginate";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -72,15 +76,30 @@ export default function AnnouncementsPage() {
     (tab) => tab.key === currentTab,
   );
 
-  const filteredAnnouncements = activeCategoryConfig?.key?.includes("ALL")
-    ? data?.announcements
-    : data?.announcements?.filter((item) =>
-        activeCategoryConfig?.key?.includes(item.category),
-      );
+  const [search, setSearch] = useState("");
 
-  const emptySubtext = activeCategoryConfig?.key?.includes("ALL")
-    ? "There are no announcements posted yet."
-    : `There are no ${activeCategoryConfig?.label} announcements yet.`;
+  const filteredAnnouncements = data?.announcements
+    ?.filter(
+      (item) =>
+        activeCategoryConfig?.key?.includes("ALL") ||
+        activeCategoryConfig?.key?.includes(item.category),
+    )
+    .filter((item) => matches(search, item.title));
+
+  const pagination = usePagination(
+    filteredAnnouncements,
+    `${activeCategoryConfig?.label}|${search}`,
+  );
+
+  const emptySubtext = search.trim()
+    ? "No announcements match your search."
+    : activeCategoryConfig?.key?.includes("ALL")
+      ? "There are no announcements posted yet."
+      : `There are no ${activeCategoryConfig?.label} announcements yet.`;
+
+  const searchBox = (
+    <SearchInput value={search} onChange={setSearch} placeholder="Search title" />
+  );
 
 
 
@@ -104,7 +123,7 @@ export default function AnnouncementsPage() {
           />
 
           {/* Category filter tabs */}
-          <div className="sticky top-0 z-10 bg-bg pt-1">
+          <div className="sticky -top-6 z-10 bg-bg pt-4">
             <StatusChip
               STATUS_TABS={CATEGORY_TABS}
               currentTab={currentTab}
@@ -116,8 +135,9 @@ export default function AnnouncementsPage() {
 
           {/* Desktop table */}
           <Card
-            className={`${inter.className} hidden md:flex md:flex-col px-8 md:gap-3 md:items-start shadow-none! new-border`}
+            className={`${inter.className} hidden md:flex md:flex-col px-8 py-6 md:gap-3 md:items-start shadow-none! new-border`}
           >
+            {searchBox}
             <div className="w-full overflow-x-auto">
               <table className="w-full text-sm border-collapse text-gray-600">
                 <thead className="border-b border-border">
@@ -152,7 +172,7 @@ export default function AnnouncementsPage() {
                       </td>
                     </tr>
                   ) : (
-                    filteredAnnouncements?.map((item) => (
+                    pagination.pageRows.map((item) => (
                       <tr
                         key={item.id}
                         className="hover:bg-bg transition-all duration-150"
@@ -194,10 +214,12 @@ export default function AnnouncementsPage() {
                 </tbody>
               </table>
             </div>
+            <Pagination {...pagination} />
           </Card>
 
           {/* Mobile cards */}
           <div className="flex md:hidden flex-col gap-2">
+            {searchBox}
             {isLoading ? (
               Array.from({ length: 3 }).map((_, index) => (
                 <Card
@@ -217,7 +239,7 @@ export default function AnnouncementsPage() {
             ) : filteredAnnouncements?.length === 0 ? (
               <Empty text="No announcements" subtext={emptySubtext} />
             ) : (
-              filteredAnnouncements?.map((item) => (
+              pagination.shownRows.map((item) => (
                 <Card
                   key={item.id}
                   className="flex flex-col items-start gap-2 shadow-none! new-border hover:cursor-pointer"
@@ -246,6 +268,7 @@ export default function AnnouncementsPage() {
                 </Card>
               ))
             )}
+            <ShowMore {...pagination} />
           </div>
         </section>
 

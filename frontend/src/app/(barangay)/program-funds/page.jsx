@@ -31,6 +31,10 @@ import { Spinner } from "@/components/ui/Spinner";
 import { Error } from "@/components/ui/Error";
 import { Empty } from "@/components/ui/Empty";
 import { DrawerContext } from "../BarangayLayoutClient";
+import { SearchInput } from "@/components/ui/SearchInput";
+import { Pagination, ShowMore } from "@/components/ui/Pagination";
+import { usePagination } from "@/hooks/usePagination";
+import { matches } from "@/lib/paginate";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -110,17 +114,55 @@ export default function ProgramFundsPage() {
     filterValue: t.voidedAt ? "voided" : t.type,
   }));
 
-  const filteredTransactions = activeTabConfig?.key?.includes("ALL")
-    ? transactions
-    : transactions?.filter((t) => activeTabConfig?.key?.includes(t.filterValue));
+  const [search, setSearch] = useState("");
 
-  const emptyTransactionsSubtext = activeTabConfig?.key?.includes("ALL")
-    ? "No income or expense records yet."
-    : activeTabConfig?.key?.includes("income")
-      ? "No income records yet."
-      : activeTabConfig?.key?.includes("voided")
-        ? "No voided records."
-        : "No expense records yet.";
+  const filteredTransactions = transactions
+    ?.filter(
+      (t) =>
+        activeTabConfig?.key?.includes("ALL") ||
+        activeTabConfig?.key?.includes(t.filterValue),
+    )
+    .filter((t) =>
+      matches(search, t.name, t.junkshop?.name, t.description, t.program?.name),
+    );
+
+  const pagination = usePagination(
+    filteredTransactions,
+    `${activeTabConfig?.label}|${search}`,
+  );
+
+  const emptyTransactionsSubtext = search.trim()
+    ? "No records match your search."
+    : activeTabConfig?.key?.includes("ALL")
+      ? "No income or expense records yet."
+      : activeTabConfig?.key?.includes("income")
+        ? "No income records yet."
+        : activeTabConfig?.key?.includes("voided")
+          ? "No voided records."
+          : "No expense records yet.";
+
+  const searchBox = (
+    <SearchInput
+      value={search}
+      onChange={setSearch}
+      placeholder="Search name, description or program"
+    />
+  );
+
+  // program budgets table
+  const [programSearch, setProgramSearch] = useState("");
+  const filteredPrograms = summaryData?.programBreakdown?.filter((p) =>
+    matches(programSearch, p.name),
+  );
+  const programPagination = usePagination(filteredPrograms, programSearch);
+
+  const programSearchBox = (
+    <SearchInput
+      value={programSearch}
+      onChange={setProgramSearch}
+      placeholder="Search program"
+    />
+  );
 
 
   return (
@@ -215,8 +257,9 @@ export default function ProgramFundsPage() {
 
             {/* Desktop table */}
             <Card
-              className={`${inter.className} hidden md:flex md:flex-col px-8 md:gap-3 md:items-start shadow-none! new-border`}
+              className={`${inter.className} hidden md:flex md:flex-col px-8 py-6 md:gap-3 md:items-start shadow-none! new-border`}
             >
+              {programSearchBox}
               <div className="w-full overflow-x-auto">
                 <table className="w-full text-sm border-collapse text-gray-600">
                   <thead className="border-b border-border">
@@ -256,7 +299,7 @@ export default function ProgramFundsPage() {
                           />
                         </td>
                       </tr>
-                    ) : summaryData?.programBreakdown?.length === 0 ? (
+                    ) : filteredPrograms?.length === 0 ? (
                       <tr className="max-w-md">
                         <td
                           className="text-center"
@@ -265,13 +308,15 @@ export default function ProgramFundsPage() {
                           <Empty
                             text={"No programs yet"}
                             subtext={
-                              "No redemption programs have been created yet."
+                              programSearch.trim()
+                    ? "No programs match your search."
+                    : "No redemption programs have been created yet."
                             }
                           />
                         </td>
                       </tr>
                     ) : (
-                      summaryData?.programBreakdown?.map((p) => {
+                      programPagination.pageRows.map((p) => {
                         const isOverBudget = p.remaining < 0;
                         return (
                           <tr
@@ -311,10 +356,12 @@ export default function ProgramFundsPage() {
                   </tbody>
                 </table>
               </div>
+              <Pagination {...programPagination} />
             </Card>
 
             {/* Mobile cards */}
             <div className="flex md:hidden flex-col gap-2">
+              {programSearchBox}
               {isSummaryLoading ? (
                 Array.from({ length: 1 }).map((_, index) => (
                   <Card
@@ -349,13 +396,15 @@ export default function ProgramFundsPage() {
                     "Unable to get program budget breakdown. Please try again."
                   }
                 />
-              ) : summaryData?.programBreakdown?.length === 0 ? (
+              ) : filteredPrograms?.length === 0 ? (
                 <Empty
                   text={"No programs yet"}
-                  subtext={"No redemption programs have been created yet."}
+                  subtext={programSearch.trim()
+                    ? "No programs match your search."
+                    : "No redemption programs have been created yet."}
                 />
               ) : (
-                summaryData?.programBreakdown?.map((p) => {
+                programPagination.shownRows.map((p) => {
                   const isOverBudget = p?.remaining < 0;
                   return (
                     <Card
@@ -401,6 +450,7 @@ export default function ProgramFundsPage() {
                   );
                 })
               )}
+              <ShowMore {...programPagination} />
             </div>
           </section>
         )}
@@ -431,8 +481,9 @@ export default function ProgramFundsPage() {
 
           {/* Desktop table */}
           <Card
-            className={`${inter.className} hidden md:flex md:flex-col px-8 md:gap-3 md:items-start shadow-none! new-border`}
+            className={`${inter.className} hidden md:flex md:flex-col px-8 py-6 md:gap-3 md:items-start shadow-none! new-border`}
           >
+            {searchBox}
             <div className="w-full overflow-x-auto">
               <table className="w-full text-sm border-collapse text-gray-600">
                 <thead className="border-b border-border">
@@ -485,7 +536,7 @@ export default function ProgramFundsPage() {
                       </td>
                     </tr>
                   ) : (
-                    filteredTransactions?.map((t) => (
+                    pagination.pageRows.map((t) => (
                       <tr
                         key={t?.id}
                         className={`hover:bg-bg transition-all duration-150 ${t.voidedAt ? "opacity-60" : ""}`}
@@ -556,10 +607,12 @@ export default function ProgramFundsPage() {
                 </tbody>
               </table>
             </div>
+            <Pagination {...pagination} />
           </Card>
 
           {/* Mobile cards */}
           <div className="flex md:hidden flex-col gap-2">
+            {searchBox}
             {isTransactionLoading ? (
               Array.from({ length: 1 }).map((_, index) => (
                 <Card
@@ -590,7 +643,7 @@ export default function ProgramFundsPage() {
                 subtext={emptyTransactionsSubtext}
               />
             ) : (
-              filteredTransactions?.map((t) => (
+              pagination.shownRows.map((t) => (
                 <Card
                   key={t.id}
                   className={`flex flex-col items-start gap-3 shadow-none! new-border ${t.voidedAt ? "opacity-60" : ""}`}
@@ -651,6 +704,7 @@ export default function ProgramFundsPage() {
                 </Card>
               ))
             )}
+            <ShowMore {...pagination} />
           </div>
         </section>
 

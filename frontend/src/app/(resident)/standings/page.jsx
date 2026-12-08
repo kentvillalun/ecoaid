@@ -22,6 +22,8 @@ import { countActiveAwards, ViewToggle } from "@/components/leaderboard/ViewTogg
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 import { useRouter } from "next/navigation";
+import { ShowMore } from "@/components/ui/Pagination";
+import { usePagination } from "@/hooks/usePagination";
 
 const TYPES = ["By Kilogram", "By Piece"];
 const PERIODS = [
@@ -107,6 +109,7 @@ export default function StandingsPage() {
   const currentUserId = data?.currentUserId;
   const topThree = leaderboard?.slice(0, 3);
   const rest = leaderboard?.slice(3);
+  const pagination = usePagination(rest, `${type}|${period}`);
 
   return (
     <Page className="bg-bg! overflow-hidden">
@@ -301,7 +304,7 @@ export default function StandingsPage() {
               {/* Rank 4+ list */}
               {!isLoading && !isError && rest && rest.length > 0 && (
                 <div className="flex flex-col gap-2">
-                  {rest.map((r) => {
+                  {pagination.shownRows.map((r) => {
                     const isCurrentUser = r.userId === currentUserId;
                     return (
                       <Card
@@ -331,6 +334,7 @@ export default function StandingsPage() {
                       </Card>
                     );
                   })}
+                  <ShowMore {...pagination} />
                 </div>
               )}
               </>

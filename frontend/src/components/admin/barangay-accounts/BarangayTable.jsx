@@ -43,88 +43,92 @@ const ModuleTag = ({ label, enabled }) => {
     </span>
   );
 };
-export const BarangayTable = ({ data, isLoading, isError, handleRefetchCount }) => {
+export const BarangayTable = ({ data, isLoading, isError, handleRefetchCount, toolbar, footer, emptySubtext = "There are no registered barangays on the platform yet." }) => {
   const router = useRouter()
   return (
     <Card
-      className={`${inter.className} hidden md:flex md:flex-col new-border px-8 overflow-x-auto md:gap-3 md:items-start shadow-none! rounded-xl!`}
+      className={`${inter.className} hidden md:flex md:flex-col new-border px-8 py-6 md:gap-3 md:items-start shadow-none! rounded-xl!`}
     >
-      <table className="w-full text-sm border-collapse text-nowrap">
-        <thead style={{ borderBottom: `0.5px solid var(--color-border)` }}>
-          <tr>
-            {TABLE_HEADERS.map((h) => (
-              <th key={h} className="font-medium p-4 text-start text-gray-500">
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-gray-100">
-          {isLoading && (
-            <tr className="max-w-md">
-              <td className="text-center" colSpan={TABLE_HEADERS.length}>
-                <Spinner />
-              </td>
+      {toolbar}
+      <div className="w-full overflow-x-auto">
+        <table className="w-full text-sm border-collapse text-nowrap">
+          <thead style={{ borderBottom: `0.5px solid var(--color-border)` }}>
+            <tr>
+              {TABLE_HEADERS.map((h) => (
+                <th key={h} className="font-medium p-4 text-start text-gray-500">
+                  {h}
+                </th>
+              ))}
             </tr>
-          )}
-          {isError && (
-            <tr className="max-w-md">
-              <td className="text-center" colSpan={TABLE_HEADERS.length}>
-                <Error handleRefetchCount={handleRefetchCount} subtext={"Unable to load registered barangays. Please try again."}/>
-              </td>
-            </tr>
-          )}
-          {!isLoading && !isError && data?.length === 0 ? (
-            <tr className="max-w-md">
-              <td className="text-center" colSpan={TABLE_HEADERS.length}>
-                <Empty
-                  text={"No barangays yet"}
-                  subtext={"There are no registered barangays on the platform yet."}
-                />
-              </td>
-            </tr>
-          ) : (
-            !isLoading &&
-            !isError &&
-            data?.map((b) => (
-              <tr
-                key={b?.id}
-                // TODO: onClick={() => router.push(`/barangay-accounts/${b.id}`)} once wired
-                className="text-start hover:bg-bg hover:cursor-pointer transition-all transform"
-              >
-                <td className="p-4">
-                  <div className="flex flex-col">
-                    <p
-                      className="font-semibold text-text-primary"
-                    >
-                      Barangay {b.name}
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      {b.municipality}, {b.province}
-                    </p>
-                  </div>
-                </td>
-                <td className="p-4 text-gray-600">{b.contactNumber}</td>
-                <td className="p-4 text-gray-600">{formatDate(b.createdAt)}</td>
-                <td className="p-4">
-                  <div className="flex flex-wrap gap-1">
-                    {MODULE_LABELS.map((module) => (
-                      <ModuleTag
-                        key={module.key}
-                        label={module.label}
-                        enabled={b[module.key]}
-                      />
-                    ))}
-                  </div>
-                </td>
-                <td className="p-4">
-                    <button className="text-text-secondary text-sm hover:underline" onClick={() => router.push(`/barangay-accounts/${b.id}`)}>View details</button>
+          </thead>
+          <tbody className="divide-y divide-gray-100">
+            {isLoading && (
+              <tr className="max-w-md">
+                <td className="text-center" colSpan={TABLE_HEADERS.length}>
+                  <Spinner />
                 </td>
               </tr>
-            ))
-          )}
-        </tbody>
-      </table>
+            )}
+            {isError && (
+              <tr className="max-w-md">
+                <td className="text-center" colSpan={TABLE_HEADERS.length}>
+                  <Error handleRefetchCount={handleRefetchCount} subtext={"Unable to load registered barangays. Please try again."}/>
+                </td>
+              </tr>
+            )}
+            {!isLoading && !isError && data?.length === 0 ? (
+              <tr className="max-w-md">
+                <td className="text-center" colSpan={TABLE_HEADERS.length}>
+                  <Empty
+                    text={"No barangays yet"}
+                    subtext={emptySubtext}
+                  />
+                </td>
+              </tr>
+            ) : (
+              !isLoading &&
+              !isError &&
+              data?.map((b) => (
+                <tr
+                  key={b?.id}
+                  // TODO: onClick={() => router.push(`/barangay-accounts/${b.id}`)} once wired
+                  className="text-start hover:bg-bg hover:cursor-pointer transition-all transform"
+                >
+                  <td className="p-4">
+                    <div className="flex flex-col">
+                      <p
+                        className="font-semibold text-text-primary"
+                      >
+                        Barangay {b.name}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {b.municipality}, {b.province}
+                      </p>
+                    </div>
+                  </td>
+                  <td className="p-4 text-gray-600">{b.contactNumber}</td>
+                  <td className="p-4 text-gray-600">{formatDate(b.createdAt)}</td>
+                  <td className="p-4">
+                    <div className="flex flex-wrap gap-1">
+                      {MODULE_LABELS.map((module) => (
+                        <ModuleTag
+                          key={module.key}
+                          label={module.label}
+                          enabled={b[module.key]}
+                        />
+                      ))}
+                    </div>
+                  </td>
+                  <td className="p-4">
+                      <button className="text-text-secondary text-sm hover:underline" onClick={() => router.push(`/barangay-accounts/${b.id}`)}>View details</button>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+      {footer}
     </Card>
   );
 };

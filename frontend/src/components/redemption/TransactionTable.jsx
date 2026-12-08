@@ -87,6 +87,9 @@ export const TransactionTable = ({
   isLoading,
   isError,
   handleRefetchCount,
+  toolbar,
+  footer,
+  emptySubtext = "There are no redemption transaction yet",
 }) => {
   const router = useRouter();
   const [editingTransaction, setEditingTransaction] = useState(null);
@@ -185,57 +188,61 @@ export const TransactionTable = ({
 
   return (
     <Card
-      className={`${inter.className} hidden md:flex md:flex-col px-8  overflow-x-auto md:gap-3 md:items-start shadow-none! new-border`}
+      className={`${inter.className} hidden md:flex md:flex-col px-8 py-6 md:gap-3 md:items-start shadow-none! new-border`}
     >
-      <table className="w-full text-sm border-collapse text-nowrap text-gray-600">
-        <thead className="border-b border-border">
-          <tr className="">
-            {tableConfig.map((col) => (
-              <th className="font-medium text-start p-4" key={col.header}>
-                {col.header}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-gray-100">
+      {toolbar}
+      <div className="w-full overflow-x-auto">
+        <table className="w-full text-sm border-collapse text-nowrap text-gray-600">
+          <thead className="border-b border-border">
+            <tr className="">
+              {tableConfig.map((col) => (
+                <th className="font-medium text-start p-4" key={col.header}>
+                  {col.header}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100">
           
-          {isLoading ? (
-            <tr className="max-w-md">
-              <td className="text-center" colSpan={6}>
-                <Spinner />
-              </td>
-            </tr>
-          ) : isError ? (
-            <tr className="max-w-md">
-              <td className="text-center" colSpan={6}>
-                <Error handleRefetchCount={handleRefetchCount} />
-              </td>
-            </tr>
-          ) : data?.transactions?.length === 0 ? (
-            <tr className="max-w-md">
-              <td className="text-center" colSpan={6}>
-                <Empty
-                  text={"No transaction yet"}
-                  subtext={"There are no redemption transaction yet"}
-                />
-              </td>
-            </tr>
-          ) : (
-            data?.transactions?.map((t) => (
-              <tr
-                className="text-start hover:bg-bg transition-all transform"
-                key={t.id}
-              >
-                {tableConfig.map((col) => (
-                  <td key={col.header} className="p-4">
-                    {col.render(t)}
-                  </td>
-                ))}
+            {isLoading ? (
+              <tr className="max-w-md">
+                <td className="text-center" colSpan={6}>
+                  <Spinner />
+                </td>
               </tr>
-            ))
-          )}
-        </tbody>
-      </table>
+            ) : isError ? (
+              <tr className="max-w-md">
+                <td className="text-center" colSpan={6}>
+                  <Error handleRefetchCount={handleRefetchCount} />
+                </td>
+              </tr>
+            ) : data?.transactions?.length === 0 ? (
+              <tr className="max-w-md">
+                <td className="text-center" colSpan={6}>
+                  <Empty
+                    text={"No transaction yet"}
+                    subtext={emptySubtext}
+                  />
+                </td>
+              </tr>
+            ) : (
+              data?.transactions?.map((t) => (
+                <tr
+                  className="text-start hover:bg-bg transition-all transform"
+                  key={t.id}
+                >
+                  {tableConfig.map((col) => (
+                    <td key={col.header} className="p-4">
+                      {col.render(t)}
+                    </td>
+                  ))}
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+      {footer}
 
       {editingTransaction && (
         <EditTransactionModal

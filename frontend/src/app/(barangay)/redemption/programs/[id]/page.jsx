@@ -32,6 +32,10 @@ import { AddProgramModal } from "@/components/redemption/modals/AddProgramModal"
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 import { useRouter } from "next/navigation";
+import { SearchInput } from "@/components/ui/SearchInput";
+import { Pagination, ShowMore } from "@/components/ui/Pagination";
+import { usePagination } from "@/hooks/usePagination";
+import { matches } from "@/lib/paginate";
 
 const TABLE_COLUMNS = [
   {
@@ -118,6 +122,20 @@ export default function ProgramDetails() {
 
   const handleRefetchCount = () => setRefetchCount((prev) => prev + 1);
   const transactions = data?.program?.redemptionTransaction;
+
+  const [search, setSearch] = useState("");
+  const filteredTransactions = transactions?.filter((t) =>
+    matches(search, t.residentName),
+  );
+  const pagination = usePagination(filteredTransactions, search);
+
+  const emptySubtext = search.trim()
+    ? "No transactions match your search."
+    : "There are no transactions under this program yet";
+
+  const searchBox = (
+    <SearchInput value={search} onChange={setSearch} placeholder="Search resident" />
+  );
 
   const { data: currentBarangayData } = useFetch({
     url: "/api/auth/barangay/me",
@@ -314,65 +332,68 @@ export default function ProgramDetails() {
 
             {/* Desktop: table */}
             <Card
-              className={` hidden md:flex md:flex-col px-8 overflow-x-auto md:gap-3 md:items-start shadow-none! new-border`}
+              className={` hidden md:flex md:flex-col px-8 py-6 md:gap-3 md:items-start shadow-none! new-border`}
             >
-              <table className="w-full text-sm border-collapse text-nowrap">
-                <thead className="border-b border-border">
-                  <tr>
-                    {TABLE_COLUMNS.map((col) => (
-                      <th
-                        className="font-medium text-base p-4"
-                        key={col.header}
-                      >
-                        {col.header}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {isLoading && (
-                    <tr className="max-w-md">
-                      <td className="text-center" colSpan={9}>
-                        <Spinner />
-                      </td>
+              {searchBox}
+              <div className="w-full overflow-x-auto">
+                <table className="w-full text-sm border-collapse text-nowrap">
+                  <thead className="border-b border-border">
+                    <tr>
+                      {TABLE_COLUMNS.map((col) => (
+                        <th
+                          className="font-medium text-base p-4"
+                          key={col.header}
+                        >
+                          {col.header}
+                        </th>
+                      ))}
                     </tr>
-                  )}
-                  {isError && (
-                    <tr className="max-w-md ">
-                      <td className="text-center" colSpan={9}>
-                        <Error handleRefetchCount={handleRefetchCount} />
-                      </td>
-                    </tr>
-                  )}
-                  {transactions?.length === 0 ? (
-                    <tr className="max-w-md">
-                      <td className="text-center" colSpan={9}>
-                        <Empty
-                          text={"No transaction yet"}
-                          subtext={
-                            "There are no transactions under this program yet"
-                          }
-                        />
-                      </td>
-                    </tr>
-                  ) : (
-                    transactions?.map((t) => (
-                      <tr
-                        key={t?.id}
-                        className="text-center hover:bg-bg transition-all"
-                      >
-                        {TABLE_COLUMNS.map((col) => (
-                          <td key={col.header} className="p-3">
-                            {col.render(t, data?.program?.isCashMode, router)}
-                          </td>
-                        ))}
+                  </thead>
+                  <tbody>
+                    {isLoading && (
+                      <tr className="max-w-md">
+                        <td className="text-center" colSpan={9}>
+                          <Spinner />
+                        </td>
                       </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+                    )}
+                    {isError && (
+                      <tr className="max-w-md ">
+                        <td className="text-center" colSpan={9}>
+                          <Error handleRefetchCount={handleRefetchCount} />
+                        </td>
+                      </tr>
+                    )}
+                    {filteredTransactions?.length === 0 ? (
+                      <tr className="max-w-md">
+                        <td className="text-center" colSpan={9}>
+                          <Empty
+                            text={"No transaction yet"}
+                            subtext={emptySubtext}
+                          />
+                        </td>
+                      </tr>
+                    ) : (
+                      pagination.pageRows.map((t) => (
+                        <tr
+                          key={t?.id}
+                          className="text-center hover:bg-bg transition-all"
+                        >
+                          {TABLE_COLUMNS.map((col) => (
+                            <td key={col.header} className="p-3">
+                              {col.render(t, data?.program?.isCashMode, router)}
+                            </td>
+                          ))}
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+              <Pagination {...pagination} />
             </Card>
 
+            <div className="md:hidden">{searchBox}</div>
             {isLoading ? (
               <SkeletonCard rowsCount={2} />
             ) : isError ? (
@@ -381,11 +402,15 @@ export default function ProgramDetails() {
               </div>
             ) : (
               <TransactionCard
-                data={{ transactions }}
+                data={{ transactions: filteredTransactions && pagination.shownRows }}
+                emptySubtext={emptySubtext}
                 program={data?.program}
                 handleRefetchCount={handleRefetchCount}
               />
             )}
+            <div className="md:hidden">
+              <ShowMore {...pagination} />
+            </div>
           </section>
         </div>
       </PageContent>

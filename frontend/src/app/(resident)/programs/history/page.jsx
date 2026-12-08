@@ -16,6 +16,8 @@ import { DropdownFilter } from "@/components/ui/DropdownFilter";
 import { useFetch } from "@/hooks/useFetch";
 import { formatDate } from "@/lib/formatDate";
 import { formatCurrency } from "@/lib/formatCurrency";
+import { ShowMore } from "@/components/ui/Pagination";
+import { usePagination } from "@/hooks/usePagination";
 
 const formatMaterialAmount = (m) =>
   `${formatQty(m.amount, m.unit)} ${m.unit === "PIECE" ? "pcs" : m.unit.toLowerCase()}`;
@@ -48,6 +50,7 @@ export default function RedemptionHistoryPage() {
     programFilter === "ALL"
       ? entries
       : entries.filter((e) => e.program.id === programFilter);
+  const pagination = usePagination(filteredEntries, programFilter);
 
   // only programs the resident actually has history in
   const programs = [...new Map(entries.map((e) => [e.program.id, e.program])).values()];
@@ -98,7 +101,7 @@ export default function RedemptionHistoryPage() {
             />
 
             <div className="flex flex-col gap-3">
-              {filteredEntries.map((entry) => (
+              {pagination.shownRows.map((entry) => (
                 <Card
                   key={`${entry.type}-${entry.id}`}
                   className="flex flex-col items-start gap-2 shadow-none! new-border"
@@ -154,6 +157,7 @@ export default function RedemptionHistoryPage() {
                   )}
                 </Card>
               ))}
+              <ShowMore {...pagination} />
             </div>
           </>
         )}

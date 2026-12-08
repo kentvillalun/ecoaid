@@ -18,15 +18,9 @@ export const RequestCard = ({
   isLoading,
   isError,
   handleRefetchCount,
-  STATUS_TABS,
+  emptySubtext,
 }) => {
   const router = useRouter();
-
-  const activeTabConfig = STATUS_TABS.find((tab) => tab.label === status);
-
-  const filteredRequest = activeTabConfig.key.includes("ALL")
-    ? data
-    : data?.filter((item) => activeTabConfig.key.includes(item.status));
 
   if (isLoading)
     return Array.from({ length: 1 }).map((_, index) => (
@@ -59,15 +53,10 @@ export const RequestCard = ({
 
   return (
     <>
-      {filteredRequest?.length === 0 ? (
-        <Empty
-          text={"No items"}
-          subtext={
-            "There are no item in this tab yet. Please go to the Pending tab to update status of pickup requests"
-          }
-        />
+      {data.length === 0 ? (
+        <Empty text={"No items"} subtext={emptySubtext} />
       ) : (
-        filteredRequest?.map((d) => {
+        data.map((d) => {
           const isApproved = status === "Approved";
           const isSelected = selectedIds.includes(d.id);
 

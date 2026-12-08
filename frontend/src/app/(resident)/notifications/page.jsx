@@ -14,6 +14,8 @@ import { useFetch } from "@/hooks/useFetch";
 import { useRouter } from "next/navigation";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
+import { ShowMore } from "@/components/ui/Pagination";
+import { usePagination } from "@/hooks/usePagination";
 
 export default function NotificationsPage() {
   const [refetchCount, setRefetchCount] = useState(0);
@@ -26,6 +28,7 @@ export default function NotificationsPage() {
   const handleRefetchCount = () => setRefetchCount((prev) => prev + 1);
 
   const notifications = data?.notifications;
+  const pagination = usePagination(notifications);
 
   return (
     <Page className="bg-bg! overflow-hidden">
@@ -62,7 +65,7 @@ export default function NotificationsPage() {
           </div>
         ) : (
           <div className="flex flex-col gap-3">
-            {notifications?.map((item) => {
+            {pagination.shownRows.map((item) => {
               const materialName = item.pickupRequests
                 ? item.pickupRequests.isAssorted
                   ? "Assorted"
@@ -105,6 +108,7 @@ export default function NotificationsPage() {
                 </Card>
               );
             })}
+            <ShowMore {...pagination} />
           </div>
         )}
       </PageContent>
