@@ -4,7 +4,6 @@ export const DropdownFilter = ({
   options,
   value,
   onChange,
-  id = "dropdownFilter",
   className = "",
   label = "Filter", // for screen readers; the options say what it filters
 }) => {
@@ -12,7 +11,6 @@ export const DropdownFilter = ({
     <div className={`flex flex-row items-center gap-2 ${className}`}>
       <div className="bg-surface new-border rounded-xl px-3 h-10 flex items-center text-sm text-gray-600 outline-none hover:cursor-pointer">
         <select
-          id={id}
           aria-label={label}
           value={value}
           onChange={(e) => onChange(e.target.value)}

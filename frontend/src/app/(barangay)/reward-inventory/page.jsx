@@ -197,7 +197,6 @@ export default function RewardInventoryPage() {
       placeholder="Search item or program"
     >
       <DropdownFilter
-        id="rewardItemProgramFilter"
         className="shrink-0"
         options={itemFilterOptions}
         value={itemProgramFilter}
@@ -213,7 +212,6 @@ export default function RewardInventoryPage() {
       placeholder="Search resident or item"
     >
       <DropdownFilter
-        id="releaseProgramFilter"
         className="shrink-0"
         options={releaseFilterOptions}
         value={releaseProgramFilter}

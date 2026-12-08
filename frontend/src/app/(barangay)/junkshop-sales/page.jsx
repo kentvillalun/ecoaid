@@ -235,7 +235,6 @@ export default function JunkshopSalesPage() {
       placeholder="Search junkshop or material"
     >
       <DropdownFilter
-        id="salesJunkshopFilter"
         className="shrink-0"
         options={salesJunkshopFilterOptions}
         value={salesJunkshopFilter}

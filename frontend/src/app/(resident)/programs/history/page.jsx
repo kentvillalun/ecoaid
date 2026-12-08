@@ -94,7 +94,6 @@ export default function RedemptionHistoryPage() {
         ) : (
           <>
             <DropdownFilter
-              id="historyProgramFilter"
               options={filterOptions}
               value={programFilter}
               onChange={setProgramFilter}

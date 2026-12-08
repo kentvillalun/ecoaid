@@ -407,7 +407,6 @@ export default function MaterialStockPage() {
     <SearchInput value={search} onChange={setSearch} placeholder="Search material">
     <div className="flex flex-row flex-wrap lg:flex-nowrap lg:shrink-0 items-center gap-2">
       <DropdownFilter
-        id="materialFilter"
         options={materialFilterOptions}
         value={materialFilter}
         onChange={setMaterialFilter}

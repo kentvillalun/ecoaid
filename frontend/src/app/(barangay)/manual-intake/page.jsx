@@ -224,7 +224,7 @@ export default function ManualIntakePage() {
       ? "There are no intake transactions yet. Please tap the record intake button to make a trasaction."
       : "No intake transactions match the selected sitio.";
 
-  const searchBox = (filterId) => (
+  const searchBox = (
     <SearchInput
       value={search}
       onChange={setSearch}
@@ -232,7 +232,6 @@ export default function ManualIntakePage() {
     >
       {hasSitio && (
         <DropdownFilter
-          id={filterId}
           className="shrink-0"
           options={sitioFilterOptions}
           value={sitioFilter}
@@ -830,7 +829,7 @@ export default function ManualIntakePage() {
           <Card
             className={`${inter.className} hidden md:flex md:flex-col px-8 py-6 md:gap-3 md:items-start shadow-none! new-border`}
           >
-            {searchBox("sitioFilter")}
+            {searchBox}
             <div className="w-full overflow-x-auto">
               <table className="w-full text-sm border-collapse text-gray-600 overflow-x-auto">
                 <thead className="border-b border-border">
@@ -955,7 +954,7 @@ export default function ManualIntakePage() {
 
           {/* Mobile cards */}
           <div className="flex md:hidden flex-col gap-2">
-            {searchBox("sitioFilterMobile")}
+            {searchBox}
             {isLoading ? (
               Array.from({ length: 1 }).map((_, index) => (
                 <Card

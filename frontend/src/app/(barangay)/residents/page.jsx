@@ -138,11 +138,10 @@ export default function ResidentsPage() {
   const pagination = usePagination(filteredResidents, `${sitioFilter}|${search}`);
 
   // rendered beside the desktop search and above the mobile one
-  const sitioDropdown = (id) =>
+  const sitioDropdown =
     // Hidden when the barangay has no sitios
     sitioData?.sitios?.length > 0 && (
       <DropdownFilter
-        id={id}
         className="shrink-0"
         options={sitioFilterOptions}
         value={sitioFilter}
@@ -356,7 +355,7 @@ export default function ResidentsPage() {
               onChange={setSearch}
               placeholder="Search name or phone number"
             >
-              {sitioDropdown("sitioFilter")}
+              {sitioDropdown}
             </SearchInput>
             <div className="w-full overflow-x-auto">
               <table className="w-full text-sm border-collapse text-gray-600">
@@ -453,7 +452,7 @@ export default function ResidentsPage() {
               onChange={setSearch}
               placeholder="Search name or phone number"
             >
-              {sitioDropdown("sitioFilterMobile")}
+              {sitioDropdown}
             </SearchInput>
             {isLoading ? (
               Array.from({ length: 1 }).map((_, index) => (

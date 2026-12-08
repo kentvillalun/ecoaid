@@ -108,10 +108,9 @@ export default function RedemptionProgramPage() {
     setTransactionRefetchCount((prev) => prev + 1);
   const handleProgramRefetch = () => setRefetchCount((prev) => prev + 1);
 
-  const searchBox = (filterId) => (
+  const searchBox = (
     <SearchInput value={search} onChange={setSearch} placeholder="Search resident">
       <DropdownFilter
-        id={filterId}
         className="shrink-0"
         options={programFilterOptions}
         value={programFilter}
@@ -264,10 +263,10 @@ export default function RedemptionProgramPage() {
             isError={transactionIsError}
             handleRefetchCount={handleTransactionRefetch}
             emptySubtext={emptySubtext}
-            toolbar={searchBox("programFilter")}
+            toolbar={searchBox}
             footer={<Pagination {...pagination} />}
           />
-          <div className="md:hidden">{searchBox("programFilterMobile")}</div>
+          <div className="md:hidden">{searchBox}</div>
           <TransactionCard
             data={{ transactions: filteredTransactions && pagination.shownRows }}
             isLoading={transactionIsLoading}
