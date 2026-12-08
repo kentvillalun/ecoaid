@@ -21,7 +21,7 @@ export const DetailHeader = ({ icon, title, subtitle, badgeLabel, badgeColor }) 
         <div className="flex flex-col flex-1">
           <div className="flex flex-row items-center gap-3">
             <h2 className="font-semibold text-xl">{title}</h2>
-            <Badge label={badgeLabel} color={badgeColor}/>
+            {badgeLabel && <Badge label={badgeLabel} color={badgeColor}/>}
           </div>
           <p className="text-sm text-gray-500">{subtitle}</p>
         </div>
