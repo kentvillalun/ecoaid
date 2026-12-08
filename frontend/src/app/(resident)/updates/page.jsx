@@ -103,7 +103,8 @@ export default function AnnouncementsPage() {
           <div className="flex flex-col gap-3">
             {announcements?.map((item) => {
               const isExpanded = expandedIds.has(item.id);
-              const isLong = item.content.length > TRUNCATE_THRESHOLD;
+              const isLong =
+                item.content.length > TRUNCATE_THRESHOLD || item.content.split("\n").length > 3;
 
               return (
                 <Card
@@ -123,7 +124,7 @@ export default function AnnouncementsPage() {
                   <p className="font-bold text-text-primary">{item.title}</p>
 
                   <p
-                    className={`text-sm text-gray-600 ${!isExpanded ? "line-clamp-3" : ""}`}
+                    className={`text-sm text-gray-600 whitespace-pre-line ${!isExpanded ? "line-clamp-3" : ""}`}
                   >
                     {item.content}
                   </p>
