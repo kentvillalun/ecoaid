@@ -225,3 +225,15 @@ Full spec and QA results: `docs/reports-spec.md`.
 - **Program Funds** shows the opening balance (all income minus expenses before the range), the period's income and expenses, and the closing balance. **Program Budgets** shows each program's budget, spending in the period, spending to date and what remains; spent to date and remaining count every expense up to today.
 - **Collector** is shown for manual intakes. App pickup requests show "—", because the system does not record who collected them.
 - **Exports** follow the same rules: one sheet per page (Export) or all seven (Export all), numbers stored as numbers, and a total row on every sheet except Material Inventory.
+
+## 27. Leaderboard Awards
+
+Full spec: `docs/intent/2026-12-08-leaderboard-reward/spec.md`.
+
+- **An award** has a title, a typed prize, one or more materials, and a start and end date (Manila days). Captain and Secretary manage awards; SK and Treasurer can view; residents see them on Standings. Several can run at once, and none is tied to a redemption program.
+- **Points** are optional, and required when the materials mix kg and pieces. Either every material has points or none.
+- **Only active residents are ranked.** Staff and deactivated residents never appear. The ranking is computed from the stock ledger, never stored. Equal scores share a rank.
+- **Once there are contributions,** materials, points and the start date are locked and the end date can only move later. While a winner is confirmed, only the title can change.
+- **Staff confirm the winner** after the end date. A reason is required to pick someone not ranked first, and to change or undo a winner. Every action is kept in a history, with the name, score and prize at that time.
+- **An award that ever had a winner can't be deleted.** A material used by an award can't be deleted either.
+- **"Top Contributor"** is shown on the all-material rankings when no award is running.

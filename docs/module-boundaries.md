@@ -43,7 +43,7 @@ Tracks all financial records for the barangay's recycling program: income from j
 ---
 
 ## Leaderboard
-Ranks contributors by total recyclable contribution, by kilogram and by piece, with a period filter. Counts every ledger entry linked to an account (pickup collections, manual intake, redemption), for residents and for staff. Entries recorded under a free-text household name cannot be ranked. Serves as recognition for the barangay and motivation for residents. Resident view: Standings.
+Ranks contributors by total recyclable contribution, by kilogram and by piece, with a period filter. Counts every ledger entry linked to an account (pickup collections, manual intake, redemption), for residents and for staff. Entries recorded under a free-text household name cannot be ranked. Serves as recognition for the barangay and motivation for residents. Resident view: Standings. It also owns **Awards** (prize, materials, dates, winner history): residents only, ranked from the stock ledger, which it only reads. The prize is text, with no link to Reward Inventory or Program Funds. An award or winner can post an announcement, which the Announcements module owns afterwards. See `business-rules.md` section 27.
 
 ---
 

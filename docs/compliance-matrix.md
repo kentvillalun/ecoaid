@@ -12,7 +12,7 @@ Legend: `[x]` done, `[~]` partly done, `[ ]` not started, `[?]` waiting on a dec
 
 ## 1. At a glance
 
-**11 done, 0 partly done, 3 not started, 1 waiting** (15 items). Next session: pick the next item (9 needs product decisions first; 12 is the largest).
+**11 done, 1 partly done, 2 not started, 1 waiting** (15 items). Next: review and deploy item 9, then item 12 (dark mode).
 
 | # | Item | Status | Next step |
 |---|------|--------|-----------|
@@ -24,7 +24,7 @@ Legend: `[x]` done, `[~]` partly done, `[ ]` not started, `[?]` waiting on a dec
 | 6 | Parents as primary users, children as beneficiaries | `[x]` | Done Nov 25: household account with an optional beneficiary name on rewards, a duplicate guard for one-time programs, and delete release (section 2). Tested end to end on the demo database; production QA guide sent to the team. Bugs found there are separate fixes, not part of this item. Deploy migration `20261124105401_add_beneficiary_and_allow_duplicates` to production first |
 | 7 | SMS for points and announcements (panel: optional) | `[?]` | Waiting on the SMS provider (email in section 8) |
 | 8 | Prices always 2 decimals, right-aligned | `[x]` | Done Nov 21: peso amounts use `formatCurrency` and are right-aligned; pieces show as whole numbers and other units with 2 decimals (`formatQty`). Left as they are: reward counts, input fields, and the redemption tables that mix points and pesos. Dec 7: every report Excel sheet now stores numbers as numbers with ₱/pts formats |
-| 9 | Reward for the monthly leaderboard winner | `[ ]` | Brainstorm |
+| 9 | Reward for the monthly leaderboard winner | `[~]` | Built, reviewed and tested locally Dec 9; production database migrated. Next: deploy backend then frontend, check the live site |
 | 10 | Expand "MRF" to "Material Recycling Facility" | `[x]` | Done Nov 21: sidebar says "Inventory", the page title says "Material Recycling Facility Inventory". Dec 7: the Excel sheet is now "Material Inventory Report" |
 | 11 | System-wide warning before critical actions | `[x]` | Done Dec 7: confirm summaries before every critical action, voids for sales and expenses, a fund balance that can't go negative, corrections for intakes, stock outs, reward items, materials and junkshops (section 3; business rules 22 to 25) |
 | 12 | Per-user light and dark theme | `[ ]` | Largest item; start early |
@@ -132,7 +132,7 @@ Keep these short. Go deeper right before building each one.
 - Find the 15 files that bypass `formatCurrency` (search for `toFixed`, `toLocaleString`, `₱`). Add a plain-number helper (kg and other floats, 2 decimals). Right-align everything that shows money, not only table columns. Where a card or summary makes right-alignment look wrong, decide when building.
 
 **9. Leaderboard reward**
-- Brainstorm: who sets the prize, title or prize or both, per month, who gets notified.
+- Built Dec 9: staff-set awards with a prize, chosen materials, dates and a confirmed winner. Intent, spec and plan: `docs/intent/2026-12-08-leaderboard-reward/`; rules: business-rules section 27.
 
 **10. MRF rename**
 - Done Nov 21. Visible text only. The sidebar label is "Inventory" and the page title is "Material Recycling Facility Inventory" (singular, as the maintainer chose). The Reports section, the delete modal text, routes and DB names are unchanged apart from that. The Excel sheet name was changed to "Material Inventory Report" on Dec 7.
