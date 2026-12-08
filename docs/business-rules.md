@@ -237,3 +237,10 @@ Full spec: `docs/intent/2026-12-08-leaderboard-reward/spec.md`.
 - **Staff confirm the winner** after the end date. A reason is required to pick someone not ranked first, and to change or undo a winner. Every action is kept in a history, with the name, score and prize at that time.
 - **An award that ever had a winner can't be deleted.** A material used by an award can't be deleted either.
 - **"Top Contributor"** is shown on the all-material rankings when no award is running.
+
+## 28. Appearance
+
+- Every user chooses Light, Dark or System. No choice means System, which follows the device.
+- The choice is kept per account on that device only. It does not change other accounts or other devices.
+- Screens before login follow the device.
+- The barangay color is set by the Super Admin and is not part of a user's choice.
