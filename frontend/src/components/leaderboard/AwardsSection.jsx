@@ -82,7 +82,7 @@ export const AwardsSection = ({ data, isLoading, isError, onChange, isStaff, can
       {isLoading && !data ? (
         <Spinner />
       ) : isError ? (
-        <Card className="shadow-none! new-border">
+        <Card className="shadow-none! new-border justify-center">
           <Error handleRefetchCount={onChange} />
         </Card>
       ) : shown.length === 0 ? (

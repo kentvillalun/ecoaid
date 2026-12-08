@@ -303,7 +303,7 @@ export default function LeaderboardPage() {
                   ))}
                 </div>
               ) : isError ? (
-                <Card className="shadow-none! new-border">
+                <Card className="shadow-none! new-border justify-center">
                   <Error handleRefetchCount={handleRefetchCount} />
                 </Card>
               ) : !topThree || topThree.length === 0 ? (
