@@ -15,6 +15,14 @@ export const Pagination = ({
 }) => {
   if (pageCount <= 1) return null;
 
+  // the buttons sit under the table, so bring the top of its card back into view
+  const goTo = (n, event) => {
+    const card = event.currentTarget.closest("nav").parentElement.parentElement;
+    card.style.scrollMarginTop = "5rem"; // room for the tabs that stay on top
+    card.scrollIntoView({ block: "start" });
+    setPage(n);
+  };
+
   const arrow = `${BOX} ${fillClass} text-white cursor-pointer disabled:opacity-40 disabled:cursor-default`;
 
   return (
@@ -28,7 +36,7 @@ export const Pagination = ({
           aria-label="Previous page"
           className={arrow}
           disabled={page === 1}
-          onClick={() => setPage(page - 1)}
+          onClick={(e) => goTo(page - 1, e)}
         >
           <ChevronLeftIcon className="w-4" />
         </button>
@@ -43,7 +51,7 @@ export const Pagination = ({
               type="button"
               aria-current={n === page ? "page" : undefined}
               className={`${BOX} cursor-pointer ${n === page ? `${fillClass} text-white font-medium` : "text-text-primary hover:bg-bg"}`}
-              onClick={() => setPage(n)}
+              onClick={(e) => goTo(n, e)}
             >
               {n}
             </button>
@@ -54,7 +62,7 @@ export const Pagination = ({
           aria-label="Next page"
           className={arrow}
           disabled={page === pageCount}
-          onClick={() => setPage(page + 1)}
+          onClick={(e) => goTo(page + 1, e)}
         >
           <ChevronRightIcon className="w-4" />
         </button>
