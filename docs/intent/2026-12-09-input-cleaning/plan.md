@@ -1,6 +1,6 @@
 # Input cleaning, terms and privacy policy: implementation plan
 
-Spec: [spec.md](spec.md). Wording: [legal-text.md](legal-text.md). Status: approved and built December 9, 2026, not committed. Checked: helper script, build, lint, four controllers on `ecoaid_demo`, both documents in the browser. Not checked: signup/OTP flows, light mode, a phone.
+Spec: [spec.md](spec.md). Wording: [legal-text.md](legal-text.md). Status: approved, built and merged to `main` December 9, 2026 (`28c5f2d`, review fixes `f456e1a`). Checked: helper script, build, lint, four controllers on `ecoaid_demo`, both documents in the browser. Not checked: signup/OTP flows, light mode, a phone.
 
 **Goal:** text saved by users is cleaned the same way everywhere, and the app shows updated Terms & Conditions and a separate Privacy Policy.
 

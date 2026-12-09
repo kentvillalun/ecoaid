@@ -17,10 +17,11 @@ Last feature day before the final implementation (2026-12-10).
 - **Item 9** — leaderboard awards, deployed and tested on production.
 - **Item 12** — light, dark and system appearance, plus renamed color presets. Tested on `ecoaid_demo`, reviewed, pushed to `main`.
 - **Search and pagination** (polish backlog) — all long lists; build passes, checked on `ecoaid_demo` at desktop and 390px.
-- **Resident history beneficiary** (branch `feat/resident-history`, not committed) — claimed cards in the resident's Redemption History show a Beneficiary row; `getMyHistory` selects the beneficiary; `formatBeneficiary` moved to `lib/formatFullName.js`. Lint clean, checked in the browser on `ecoaid_demo` (dark, 390px). Not checked: `npm run build`, light mode, a long name, a phone. Docs: `docs/intent/2026-12-09-resident-history/`.
+- **Resident history beneficiary** (merged to `main`: `1f90e85`, `3606ff0`) — claimed cards in the resident's Redemption History show a Beneficiary row; `getMyHistory` selects the beneficiary; both history and the reward page use `formatFullName`, which now skips an "NA" middle name. Lint clean, checked in the browser on `ecoaid_demo` (dark, 390px). Not checked: `npm run build`, light mode, a long name, a phone. Docs: `docs/intent/2026-12-09-resident-history/`.
+- **Resident bottom nav, dark mode** (`953a71c`) — deeper brand green for the active tab, a quieter grey for inactive tabs and a green-tinted top border. Not checked on a phone or the live site.
 - **UI polish** — Active/Inactive tabs for redemption programs; stock movement filters beside the search on desktop.
 - **Barangay logo** — upload on Settings; shown in the staff sidebar and Barangay Contact card. Tested on `ecoaid_demo` with a sample link.
-- **Input cleaning, Terms & Conditions and a new Privacy Policy** — built on `feat/input-cleaning`, not committed. Backend only; verified on `ecoaid_demo` for announcements, resident edits, junkshops and materials, and both documents on signup and resident Settings (dark mode, 390px).
+- **Input cleaning, Terms & Conditions and a new Privacy Policy** — merged to `main` (`28c5f2d`, review fixes `f456e1a`). Backend only; verified on `ecoaid_demo` for announcements, resident edits, junkshops and materials, and both documents on signup and resident Settings (dark mode, 390px). Review fixes: phone numbers are saved only as plain `09xxxxxxxxx` (`+63` becomes `0`) and the backend rejects other formats on every route that saves one; blank names are refused on edit; a junkshop needs a name; `formatFullName` (backend and frontend) skips the "NA" middle name.
 - **Merged and pushed to `main`** — search and pagination, the logo, three review fixes and a leaderboard error-message alignment fix.
 
 ### Decisions
@@ -39,7 +40,7 @@ Last feature day before the final implementation (2026-12-10).
 - Barangay logo: confirm one real upload, light mode and the live site.
 - **Technical debt:** check the error, loading and empty states on every page for alignment problems (one on the leaderboard was fixed Dec 9).
 - Server-side pagination only if stakeholders report that lists are slow.
-- Input cleaning: forms still show what was typed until it is saved; saved data from before is not cleaned; the barangay contact number only loses extra spaces (landline dashes are kept); not tested: signup/OTP flows (real SMS key), leaderboard, pickup notes, program funds, redemption programs, reward items, Super Admin forms.
+- Input cleaning: forms still show what was typed until it is saved; saved data from before is not cleaned; the barangay contact number now follows the same 09xxxxxxxxx rule as every phone number; not tested: signup/OTP flows (real SMS key), leaderboard, pickup notes, program funds, redemption programs, reward items, Super Admin forms.
 - Legal text: have a barangay official or the adviser read both documents before the final implementation.
 - Next: item 13 (the EcoAid app logo).
 

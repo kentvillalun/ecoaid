@@ -1,6 +1,6 @@
 # Resident history beneficiary: implementation plan
 
-Spec: [spec.md](spec.md). Status: approved and built December 9, 2026, not committed.
+Spec: [spec.md](spec.md). Status: approved, built and merged to `main` December 9, 2026 (`1f90e85`, review fixes `3606ff0`).
 
 **Goal:** a claimed reward shows its beneficiary in the resident's Redemption History.
 
