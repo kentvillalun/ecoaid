@@ -9,13 +9,13 @@ Spec: [spec.md](spec.md). Status: approved and built December 9, 2026, not commi
 **Watch for:**
 - A null beneficiary rendering an empty footer.
 - The "NA" middle name showing on the card.
-- The barangay reward page breaking after `formatBeneficiary` moves.
+- The barangay reward page breaking after its local `formatBeneficiary` is replaced by `formatFullName`.
 
 ## Task 1: backend
 - [ ] `getMyHistory`: add the `beneficiary` select to the release query; add `beneficiary: r.beneficiary` to each claimed entry.
 
 ## Task 2: frontend
-- [ ] Move `formatBeneficiary` into `lib/formatFullName.js` (export); import it in `reward-inventory/page.jsx` and delete the local copy.
+- [x] Use `formatFullName` (it skips "NA" since the input-cleaning review fix) on both pages; the local `formatBeneficiary` in `reward-inventory/page.jsx` is gone.
 - [ ] `programs/history/page.jsx`: add the footer row for a CLAIMED entry with a beneficiary, as in the spec.
 
 ## Task 3: check and docs

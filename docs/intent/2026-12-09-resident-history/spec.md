@@ -11,7 +11,7 @@ Intent: [intent.md](intent.md). Status: approved December 9, 2026.
 
 ## 2. Frontend
 
-- `formatBeneficiary` (now a local helper in `reward-inventory/page.jsx`: full name, "NA" middle name hidden) moves to `frontend/src/lib/formatFullName.js` as an export, and both pages import it. No change to how the barangay page looks.
+- The page uses `formatFullName` from `frontend/src/lib/formatFullName.js`, which already skips an "NA" middle name (the input-cleaning review fix). The barangay reward page uses it too, replacing its local `formatBeneficiary`; its look does not change.
 - `programs/history/page.jsx`: a CLAIMED card with a `beneficiary` gets a footer row under the reward and points lines:
 
 ```
