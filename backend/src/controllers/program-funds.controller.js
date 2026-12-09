@@ -2,11 +2,14 @@ import { prisma } from "../config/db.js";
 import { formatFullName } from "../utils/formatFullName.js";
 import { getFundBalance } from "../utils/fundBalance.js";
 import { formatCurrency } from "../utils/formatCurrency.js";
+import { cleanParagraph, cleanText } from "../utils/cleanInput.js";
 
 const addExpense = async (req, res) => {
   try {
     const { role, barangayId, id } = req.user;
-    const { programId, amount, description, name } = req.body ?? {};
+    const { programId, amount } = req.body ?? {};
+    const description = cleanParagraph(req.body?.description);
+    const name = cleanText(req.body?.name);
 
     if (!programId || !amount || !description || !name) {
       return res.status(404).json({ error: "Required fields are missing" });
@@ -56,7 +59,8 @@ const voidExpense = async (req, res) => {
     const { reason } = req.body ?? {};
     const { id, barangayId } = req.user;
 
-    const trimmedReason = typeof reason === "string" ? reason.trim() : "";
+    const trimmedReason =
+      typeof reason === "string" ? cleanParagraph(reason) : "";
     if (!trimmedReason) {
       return res.status(422).json({ error: "A reason is required" });
     }

@@ -4,6 +4,12 @@ import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import { prisma } from "../config/db.js";
 import { sendOtp } from "../utils/sms.js";
+import {
+  cleanMiddleName,
+  cleanName,
+  cleanPhone,
+  cleanText,
+} from "../utils/cleanInput.js";
 import jwt from "jsonwebtoken";
 import { generateToken } from "../utils/generateToken.js";
 import {
@@ -25,7 +31,7 @@ const isUuid = (value) => UUID_REGEX.test(value ?? "");
 // ─────────────────────────────────────────────
 const listBarangays = async (req, res) => {
   try {
-    const search = req.query.search?.trim() ?? "";
+    const search = cleanText(req.query.search);
 
     const barangays = await prisma.barangay.findMany({
       where: {
@@ -88,7 +94,7 @@ const listSitiosByBarangay = async (req, res) => {
 // ─────────────────────────────────────────────
 const register = async (req, res) => {
   try {
-    const {
+    let {
       phoneNumber,
       barangayId,
       password,
@@ -100,6 +106,10 @@ const register = async (req, res) => {
     } = req.body ?? {};
     // ?? {} means "if req.body is null or undefined, use empty object"
     // prevents a crash when destructuring
+
+    phoneNumber = cleanPhone(phoneNumber);
+    firstName = cleanName(firstName);
+    lastName = cleanName(lastName);
 
     // ── Field presence check ──────────────────────────────────
     if (
@@ -199,7 +209,7 @@ const register = async (req, res) => {
 // ─────────────────────────────────────────────
 const verifyOtp = async (req, res) => {
   try {
-    const {
+    let {
       phoneNumber,
       code,
       barangayId,
@@ -210,6 +220,12 @@ const verifyOtp = async (req, res) => {
       firstName,
       middleName,
     } = req.body ?? {};
+
+    phoneNumber = cleanPhone(phoneNumber);
+    firstName = cleanName(firstName);
+    lastName = cleanName(lastName);
+    middleName = cleanMiddleName(middleName) || null;
+
     const token = req.cookies.resident_token;
 
     if (!phoneNumber || !code || !username || !lastName || !firstName) {
@@ -325,7 +341,8 @@ const verifyOtp = async (req, res) => {
 // ─────────────────────────────────────────────
 const resendOtp = async (req, res) => {
   try {
-    const { phoneNumber, otpFlow = "signup" } = req.body ?? {};
+    const { otpFlow = "signup" } = req.body ?? {};
+    const phoneNumber = cleanPhone(req.body?.phoneNumber);
 
     if (!phoneNumber) {
       return res.status(400).json({ error: "Phone number is required" });
@@ -451,7 +468,7 @@ const login = async (req, res) => {
 // ─────────────────────────────────────────────
 const forgotPassword = async (req, res) => {
   try {
-    const { phoneNumber } = req.body ?? {};
+    const phoneNumber = cleanPhone(req.body?.phoneNumber);
 
     if (!phoneNumber) {
       return res.status(400).json({ error: "Phone number is required" });
@@ -513,7 +530,8 @@ const forgotPassword = async (req, res) => {
 // ─────────────────────────────────────────────
 const verifyForgotPasswordOtp = async (req, res) => {
   try {
-    const { phoneNumber, code } = req.body ?? {};
+    const { code } = req.body ?? {};
+    const phoneNumber = cleanPhone(req.body?.phoneNumber);
 
     if (!phoneNumber || !code) {
       return res
@@ -572,7 +590,8 @@ const verifyForgotPasswordOtp = async (req, res) => {
 // ─────────────────────────────────────────────
 const resetPassword = async (req, res) => {
   try {
-    const { token, phoneNumber, password, confirmPassword } = req.body ?? {};
+    const { token, password, confirmPassword } = req.body ?? {};
+    const phoneNumber = cleanPhone(req.body?.phoneNumber);
 
     if (!token || !phoneNumber || !password || !confirmPassword) {
       return res.status(400).json({ error: "Missing required fields" });

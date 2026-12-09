@@ -1,12 +1,13 @@
 import { prisma } from "../config/db.js";
-import { cleanMiddleName, cleanName } from "../utils/cleanInput.js";
+import { cleanMiddleName, cleanName, cleanText } from "../utils/cleanInput.js";
 import { formatFullName } from "../utils/formatFullName.js";
 import { getResidentProgramBalance } from "../utils/residentPoints.js";
 
 const addRewardItem = async (req, res) => {
   try {
     const { barangayId } = req.user;
-    const { name, category, programId, quantity, pointCost } = req.body ?? {};
+    const { category, programId, quantity, pointCost } = req.body ?? {};
+    const name = cleanText(req.body?.name);
 
     if (!programId || !name || !category || !quantity || !pointCost) {
       return res.status(400).json({ error: "Required fields are missing" });
@@ -58,7 +59,7 @@ const updateRewardItem = async (req, res) => {
     const { barangayId } = req.user;
     const { name, category, quantity, pointCost } = req.body ?? {};
 
-    const trimmedName = typeof name === "string" ? name.trim() : "";
+    const trimmedName = typeof name === "string" ? cleanText(name) : "";
 
     if (!trimmedName || !REWARD_CATEGORIES.includes(category)) {
       return res.status(400).json({ error: "Required fields are missing" });

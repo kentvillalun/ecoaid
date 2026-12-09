@@ -19,6 +19,8 @@ Last feature day before the final implementation (2026-12-10).
 - **Search and pagination** (polish backlog) — all long lists; build passes, checked on `ecoaid_demo` at desktop and 390px.
 - **UI polish** — Active/Inactive tabs for redemption programs; stock movement filters beside the search on desktop.
 - **Barangay logo** — upload on Settings; shown in the staff sidebar and Barangay Contact card. Tested on `ecoaid_demo` with a sample link.
+- **Input cleaning, Terms & Conditions and a new Privacy Policy** — built on `feat/input-cleaning`, not committed. Backend only; verified on `ecoaid_demo` for announcements, resident edits, junkshops and materials, and both documents on signup and resident Settings (dark mode, 390px).
+- **Merged and pushed to `main`** — search and pagination, the logo, three review fixes and a leaderboard error-message alignment fix.
 
 ### Decisions
 
@@ -33,7 +35,11 @@ Last feature day before the final implementation (2026-12-10).
 - Portal pages are now rendered on the server, so taps may lag on a weak signal.
 - No backend rate limit on login or OTP (the resend cooldown is frontend only).
 - Pagination still to check: light mode, color presets, a real phone, ticked collection requests across pages. On standings, a resident's own rank can sit behind "Show more".
-- Barangay logo: do one real upload, check light mode and the live site.
+- Barangay logo: confirm one real upload, light mode and the live site.
+- **Technical debt:** check the error, loading and empty states on every page for alignment problems (one on the leaderboard was fixed Dec 9).
+- Server-side pagination only if stakeholders report that lists are slow.
+- Input cleaning: forms still show what was typed until it is saved; saved data from before is not cleaned; the barangay contact number only loses extra spaces (landline dashes are kept); not tested: signup/OTP flows (real SMS key), leaderboard, pickup notes, program funds, redemption programs, reward items, Super Admin forms.
+- Legal text: have a barangay official or the adviser read both documents before the final implementation.
 - Next: item 13 (the EcoAid app logo).
 
 ---

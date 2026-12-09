@@ -1,10 +1,14 @@
 import { prisma } from "../config/db.js";
 import { formatFullName } from "../utils/formatFullName.js";
+import { cleanParagraph, cleanText } from "../utils/cleanInput.js";
 
 const createAnnouncement = async (req, res) => {
   try {
     const { barangayId, id, role } = req.user;
     const { title, content, category } = req.body ?? {};
+    const cleanedTitle = cleanText(title);
+    const cleanedContent = cleanParagraph(content);
+    const cleanedCategory = cleanText(category);
 
     const user = await prisma.user.findUnique({
       where: { id },
@@ -19,9 +23,9 @@ const createAnnouncement = async (req, res) => {
       data: {
         barangayId,
         userId: id,
-        title,
-        content,
-        category,
+        title: cleanedTitle,
+        content: cleanedContent,
+        category: cleanedCategory,
         performedBy: formatFullName(user),
         performedByRole: role,
       },

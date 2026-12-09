@@ -1,5 +1,6 @@
 import { prisma } from "../config/db.js";
 import { isValidLogoUrl } from "../utils/logoUrl.js";
+import { cleanText } from "../utils/cleanInput.js";
 
 const getTheme = async (req, res) => {
   try {
@@ -94,7 +95,8 @@ const updateLogo = async (req, res) => {
 const addMaterial = async (req, res) => {
   try {
     const { barangayId } = req.user;
-    const { name, categoryId, defaultUnit } = req.body ?? {};
+    const { categoryId, defaultUnit } = req.body ?? {};
+    const name = cleanText(req.body?.name);
 
     if (!name || !categoryId || !defaultUnit) {
       return res.status(400).json({ error: "Missing required fields" });
@@ -110,7 +112,7 @@ const addMaterial = async (req, res) => {
 
     const material = await prisma.material.create({
       data: {
-        name: name.trim(),
+        name,
         categoryId,
         barangayId,
         defaultUnit,

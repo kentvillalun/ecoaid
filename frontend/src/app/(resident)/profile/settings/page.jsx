@@ -21,7 +21,14 @@ export default function SettingsPage() {
 
           <Link href={"/profile/settings/terms"}>
             <div className="py-6 border-b border-border flex flex-row gap-2 items-center justify-between">
-              <h2 className="font-medium text-sm">Terms & Privacy</h2>
+              <h2 className="font-medium text-sm">Terms & Conditions</h2>
+              <ChevronRightIcon className="h-5 w-5 text-gray-400" />
+            </div>
+          </Link>
+
+          <Link href={"/profile/settings/privacy"}>
+            <div className="py-6 border-b border-border flex flex-row gap-2 items-center justify-between">
+              <h2 className="font-medium text-sm">Privacy Policy</h2>
               <ChevronRightIcon className="h-5 w-5 text-gray-400" />
             </div>
           </Link>

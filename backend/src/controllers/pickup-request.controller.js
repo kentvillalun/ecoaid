@@ -2,6 +2,7 @@ import { prisma } from "../config/db.js";
 import { convertToKg } from "../utils/covertToKg.js";
 import { findUnitMismatch } from "../utils/unitMismatch.js";
 import { getMismatchAlert } from "../utils/photoMismatch.js";
+import { cleanParagraph } from "../utils/cleanInput.js";
 
 const pickupRequest = async (req, res) => {
   try {
@@ -39,7 +40,7 @@ const pickupRequest = async (req, res) => {
         estimatedValue,
         estimatedUnit,
         photoUrl,
-        notes,
+        notes: cleanParagraph(notes) || null,
         isAssorted,
         barangayId,
         clientRequestId,
@@ -342,7 +343,9 @@ const updateStatus = async (req, res) => {
 
     if (status === "REJECTED") {
       const reason =
-        typeof rejectionReason === "string" ? rejectionReason.trim() : "";
+        typeof rejectionReason === "string"
+          ? cleanParagraph(rejectionReason)
+          : "";
 
       if (!reason) {
         return res

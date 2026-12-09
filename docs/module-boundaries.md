@@ -68,7 +68,7 @@ Seven read-only pages, one table each (Material Inventory, Collection & Intake, 
 ---
 
 ## Settings
-CAPTAIN and SECRETARY choose the barangay's color theme, add, retire or delete materials (a material's name and unit are never edited), and add or edit junkshops and their price lists. The AI classification does not learn materials added here, but it follows the barangay's unit for each core material.
+CAPTAIN and SECRETARY choose the barangay's color theme, upload or remove the barangay logo, add, retire or delete materials (a material's name and unit are never edited), and add or edit junkshops and their price lists. The AI classification does not learn materials added here, but it follows the barangay's unit for each core material.
 
 ---
 

@@ -305,7 +305,8 @@
 - **Item 9, leaderboard awards** — deployed and tested on production. Rules: `docs/business-rules.md` section 27.
 - **Item 12, appearance** — Light, Dark or System for every user (staff, residents, Super Admin), saved on the device per account; color presets renamed and their buttons made easier to read. Pushed to `main`; not yet confirmed on the live site or a phone. Rules: section 28.
 - **Search and pagination** — 20 rows per batch: numbered pages on larger screens, "Show more" on mobile, search on the long staff and admin lists (`usePagination`, `lib/paginate.js`, `Pagination.jsx`). Browser only, no backend change. Reports left out. See `docs/intent/2026-12-09-pagination/`. Also: Active/Inactive tabs for redemption programs, and the stock movement filters on one line on desktop.
-- **Barangay logo** — Captain or Secretary uploads, replaces or removes it on Settings (`PATCH /api/settings/logo`, Cloudinary links only, no migration); shown in the staff sidebar and the resident Barangay Contact card. Needs one real upload and a live check.
+- **Barangay logo** — Captain or Secretary uploads, replaces or removes it on Settings (`PATCH /api/settings/logo`, Cloudinary links only, no migration); shown in the staff sidebar and the resident Barangay Contact card. Pushed to `main`; a real upload and the live site are not yet confirmed. Rules: `docs/business-rules.md` section 29.
+- **Input cleaning and legal documents** — the backend cleans typed text before saving (spacing, names, phone numbers; no regex; passwords and ids untouched), and the Terms & Conditions were rewritten with a separate Privacy Policy, both on signup and the resident Settings page. No migration; old records keep their spacing. Rules: `docs/business-rules.md` section 30. Not yet checked: signup with a real OTP, light mode, a phone, the live site. Needs a read by a barangay official or the adviser before the wording is final.
 - **Item 7, SMS** — deferred: an optional feature for after the final implementation, only if the stakeholders want it.
 - **Known gaps** — in light mode the small buttons inside the green card (staff dashboard, resident home) are hard to read; not every window and toast was viewed in dark mode.
 
@@ -370,7 +371,8 @@ Post-defense revisions. The panel's items are tracked in `docs/compliance-matrix
 2. Technical debt batch:
    - Archive pattern (soft delete) — panel forbids hard deletion
    - Rate limiting and other backend security/hardening — still only exists on the `/pickup-requests/classify` endpoint (5 req/min, added because it's a paid Claude API call); every other endpoint remains unlimited
-   - Server-side pagination, only if lists get too large to load whole (browser paging was added Dec 9)
+   - Server-side pagination, only if stakeholders report that lists are slow (browser paging was added Dec 9)
+   - UI: check the error, loading and empty states on every page for alignment problems (one on the leaderboard was fixed Dec 9)
    - Backend hardening (input validation, consistent error format; the `useMutation` hook only surfaces 4xx messages)
    - Dashboard rewiring (3 hardcoded stat cards — should now be unblocked since Program Funds is done)
    - A "who has not submitted in a period" view does not exist; non-submitters have to be found by comparing the Residents list with the Collection & Intake report (only registered residents with account-linked entries are traceable)

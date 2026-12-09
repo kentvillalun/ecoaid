@@ -5,6 +5,8 @@ import { ArrowLeftIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { TermsModal } from "@/components/auth/TermsModal";
+import { TERMS } from "@/lib/termsContent";
+import { PRIVACY } from "@/lib/privacyContent";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
@@ -108,7 +110,7 @@ export default function SignupPage() {
   // These are separate from form field values.
   // Form field values are owned by react-hook-form above.
   // UI state (dropdowns, loading, modal) is owned by useState.
-  const [isTermsOpen, setIsTermsOpen] = useState(false);
+  const [legalDocument, setLegalDocument] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -273,11 +275,11 @@ export default function SignupPage() {
     <>
       <DesktopGuard />
       <Page className="bg-bg! lg:hidden">
-        {isTermsOpen && (
+        {legalDocument && (
           <section className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm">
             <TermsModal
-              setIsTermsOpen={setIsTermsOpen}
-              isTermsOpen={isTermsOpen}
+              setIsTermsOpen={() => setLegalDocument(null)}
+              content={legalDocument}
             />
           </section>
         )}
@@ -578,18 +580,23 @@ export default function SignupPage() {
                     className="h-4.25 w-4.25 shrink-0"
                     {...register("termsAccepted")}
                   />
-                  <p
-                    className="px-1 text-[13px] text-text-primary"
-                    onClick={() => setIsTermsOpen(true)}
-                  >
+                  <p className="px-1 text-[13px] text-text-primary">
                     I accept{" "}
-                    <span className="font-medium text-accent">
+                    <button
+                      type="button"
+                      className="font-medium text-accent"
+                      onClick={() => setLegalDocument(TERMS)}
+                    >
                       Terms & conditions
-                    </span>{" "}
+                    </button>{" "}
                     and{" "}
-                    <span className="font-medium text-accent">
+                    <button
+                      type="button"
+                      className="font-medium text-accent"
+                      onClick={() => setLegalDocument(PRIVACY)}
+                    >
                       Privacy policy.
-                    </span>
+                    </button>
                   </p>
                 </div>
                 <p className="text-xs text-red-500">

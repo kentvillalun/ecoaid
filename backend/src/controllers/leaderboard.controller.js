@@ -1,5 +1,6 @@
 import { prisma } from "../config/db.js";
 import { formatFullName } from "../utils/formatFullName.js";
+import { cleanParagraph, cleanText } from "../utils/cleanInput.js";
 import { getBarangayAwards, getRankedLeaderboard } from "../utils/leaderboard.js";
 import { checkAwardInput, findLockedChange } from "../utils/awardRules.js";
 import { toManilaDay } from "../utils/reportHelpers.js";
@@ -125,8 +126,8 @@ const createAward = async (req, res) => {
       announcementData = {
         barangayId,
         userId: id,
-        title: title.trim(),
-        content: `Prize: ${prize.trim()}\nFrom ${formatDay(startDate)} to ${formatDay(endDate)}\n\nMaterials that count:\n${materialLines.join("\n")}`,
+        title: cleanText(title),
+        content: `Prize: ${cleanText(prize)}\nFrom ${formatDay(startDate)} to ${formatDay(endDate)}\n\nMaterials that count:\n${materialLines.join("\n")}`,
         category: "EVENT",
         performedBy: formatFullName(user),
         performedByRole: role,
@@ -137,8 +138,8 @@ const createAward = async (req, res) => {
       await tx.leaderboardAward.create({
         data: {
           barangayId,
-          title: title.trim(),
-          prize: prize.trim(),
+          title: cleanText(title),
+          prize: cleanText(prize),
           startDate: new Date(startDate),
           endDate: new Date(endDate),
           materials: {
@@ -194,8 +195,8 @@ const updateAward = async (req, res) => {
     await prisma.leaderboardAward.update({
       where: { id: award.id, barangayId },
       data: {
-        title: title.trim(),
-        prize: prize.trim(),
+        title: cleanText(title),
+        prize: cleanText(prize),
         startDate: new Date(startDate),
         endDate: new Date(endDate),
         // locked materials were checked to be the same, so replacing is safe
@@ -246,7 +247,8 @@ const setAwardWinner = async (req, res) => {
   try {
     const { barangayId, id, role } = req.user;
     const { residentId, reason, announce } = req.body ?? {};
-    const trimmedReason = typeof reason === "string" ? reason.trim() : "";
+    const trimmedReason =
+      typeof reason === "string" ? cleanParagraph(reason) : "";
 
     const [award] = await getBarangayAwards(barangayId, { id: req.params.id });
     if (!award) {
@@ -323,7 +325,8 @@ const undoAwardWinner = async (req, res) => {
     const { barangayId, id, role } = req.user;
     const { reason } = req.body ?? {};
 
-    const trimmedReason = typeof reason === "string" ? reason.trim() : "";
+    const trimmedReason =
+      typeof reason === "string" ? cleanParagraph(reason) : "";
     if (!trimmedReason) {
       return res.status(400).json({ error: "A reason is required" });
     }

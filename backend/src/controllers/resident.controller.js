@@ -1,5 +1,11 @@
 import { prisma } from "../config/db.js";
 import { getMismatchStats } from "../utils/photoMismatch.js";
+import {
+  cleanMiddleName,
+  cleanName,
+  cleanPhone,
+  cleanText,
+} from "../utils/cleanInput.js";
 
 const getResidentProfile = async (req, res) => {
   try {
@@ -104,10 +110,12 @@ const updateResidentProfile = async (req, res) => {
     }
 
     const data = {};
-    if (firstName !== undefined) data.firstName = firstName.trim();
-    if (middleName !== undefined) data.middleName = middleName?.trim() || null;
-    if (lastName !== undefined) data.lastName = lastName.trim();
-    if (phoneNumber !== undefined) data.phoneNumber = phoneNumber.trim();
+    if (firstName !== undefined) data.firstName = cleanName(firstName);
+    if (middleName !== undefined) {
+      data.middleName = cleanMiddleName(middleName) || null;
+    }
+    if (lastName !== undefined) data.lastName = cleanName(lastName);
+    if (phoneNumber !== undefined) data.phoneNumber = cleanPhone(phoneNumber);
 
     if (Object.keys(data).length === 0) {
       return res.status(400).json("Invalid request");
@@ -136,7 +144,11 @@ const updateResidentProfile = async (req, res) => {
 const searchResident = async (req, res) => {
   try {
     const barangayId = req.user.barangayId;
-    const { name } = req.query;
+    const name = cleanText(req.query.name);
+
+    if (!name) {
+      return res.status(200).json({ message: "Fetch success", users: [] });
+    }
 
     // staff are included too: barangay staff bring recyclables as their
     // attendance, and those have to be recorded against their own account
@@ -224,10 +236,12 @@ const editResident = async (req, res) => {
     }
 
     const data = {};
-    if (firstName !== undefined) data.firstName = firstName.trim();
-    if (middleName !== undefined) data.middleName = middleName?.trim() || null;
-    if (lastName !== undefined) data.lastName = lastName.trim();
-    if (phoneNumber !== undefined) data.phoneNumber = phoneNumber.trim();
+    if (firstName !== undefined) data.firstName = cleanName(firstName);
+    if (middleName !== undefined) {
+      data.middleName = cleanMiddleName(middleName) || null;
+    }
+    if (lastName !== undefined) data.lastName = cleanName(lastName);
+    if (phoneNumber !== undefined) data.phoneNumber = cleanPhone(phoneNumber);
     if (sitioId !== undefined) data.sitioId = sitioId;
     if (isVerified !== undefined) data.isVerified = isVerified;
 

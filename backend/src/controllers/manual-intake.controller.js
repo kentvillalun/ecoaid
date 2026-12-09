@@ -1,5 +1,6 @@
 import { prisma } from "../config/db.js";
 import { formatFullName } from "../utils/formatFullName.js";
+import { cleanText } from "../utils/cleanInput.js";
 import { convertToKg } from "../utils/covertToKg.js";
 import { findUnitMismatch } from "../utils/unitMismatch.js";
 import { findStockProblem } from "../utils/stockProblem.js";
@@ -30,7 +31,8 @@ const findItemsProblem = async (items, barangayId) => {
 const recordIntake = async (req, res) => {
   try {
     const { id, barangayId, role } = req.user;
-    const { items, userId, householdName } = req.body ?? {};
+    const { items, userId } = req.body ?? {};
+    const householdName = cleanText(req.body?.householdName);
 
     const collectorName = await prisma.user.findUnique({
       where: { id },
@@ -51,7 +53,7 @@ const recordIntake = async (req, res) => {
       return res.status(400).json({ error: itemsProblem });
     }
 
-    const hasHousehold = Boolean(householdName?.trim());
+    const hasHousehold = Boolean(householdName);
 
     if (Boolean(userId) === hasHousehold) {
       return res.status(400).json({
@@ -74,7 +76,7 @@ const recordIntake = async (req, res) => {
       const transaction = await tx.manualIntakeTransaction.create({
         data: {
           userId,
-          householdName,
+          householdName: householdName || null,
           collectorId: id,
           barangayId,
           collectorName: formatFullName(collectorName),
@@ -193,7 +195,8 @@ const updateIntake = async (req, res) => {
   try {
     const { barangayId } = req.user;
     const { id } = req.params;
-    const { items, householdName } = req.body ?? {};
+    const { items } = req.body ?? {};
+    const householdName = cleanText(req.body?.householdName);
 
     const intake = await intakeWithStock(id, barangayId);
 
@@ -203,7 +206,7 @@ const updateIntake = async (req, res) => {
 
     const isHousehold = !intake.userId;
 
-    if (isHousehold && !householdName?.trim()) {
+    if (isHousehold && !householdName) {
       return res.status(400).json({ error: "Enter the resident's name" });
     }
 
@@ -240,7 +243,7 @@ const updateIntake = async (req, res) => {
       if (isHousehold) {
         await tx.manualIntakeTransaction.update({
           where: { id, barangayId },
-          data: { householdName: householdName.trim() },
+          data: { householdName },
         });
       }
 

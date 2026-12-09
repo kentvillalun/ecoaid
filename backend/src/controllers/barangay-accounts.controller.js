@@ -1,6 +1,12 @@
 import bcrypt from "bcryptjs";
 import { prisma } from "../config/db.js";
 import { BARANGAY_ROLES } from "./auth.controller.js";
+import {
+  cleanMiddleName,
+  cleanName,
+  cleanPhone,
+  cleanText,
+} from "../utils/cleanInput.js";
 import { createCoreMaterials } from "../utils/coreMaterials.js";
 
 const getBarangays = async (req, res) => {
@@ -33,7 +39,7 @@ const getBarangays = async (req, res) => {
 
 const registerBarangay = async (req, res) => {
   try {
-    const {
+    let {
       name,
       municipality,
       province,
@@ -45,6 +51,11 @@ const registerBarangay = async (req, res) => {
       hasRewardInventory,
       hasLeaderboard,
     } = req.body ?? {};
+
+    name = cleanText(name);
+    municipality = cleanText(municipality);
+    province = cleanText(province);
+    contactNumber = cleanText(contactNumber);
 
     if (
       !name ||
@@ -115,11 +126,13 @@ const editBarangay = async (req, res) => {
     const { id } = req.params;
 
     const data = {};
-    if (name !== undefined) data.name = name;
-    if (municipality !== undefined) data.municipality = municipality;
-    if (province !== undefined) data.province = province;
+    if (name !== undefined) data.name = cleanText(name);
+    if (municipality !== undefined) data.municipality = cleanText(municipality);
+    if (province !== undefined) data.province = cleanText(province);
     if (zipCode !== undefined) data.zipCode = zipCode;
-    if (contactNumber !== undefined) data.contactNumber = contactNumber;
+    if (contactNumber !== undefined) {
+      data.contactNumber = cleanText(contactNumber);
+    }
     if (themeAccent !== undefined) data.themeAccent = themeAccent;
     if (hasCollectionRequests !== undefined)
       data.hasCollectionRequests = hasCollectionRequests;
@@ -199,9 +212,14 @@ const getBarangayDetails = async (req, res) => {
 
 const registerStaffAccount = async (req, res) => {
   try {
-    const { username, password, firstName, lastName, middleName, phoneNumber, role } =
+    let { username, password, firstName, lastName, middleName, phoneNumber, role } =
       req.body ?? {};
     const { id } = req.params;
+
+    firstName = cleanName(firstName);
+    lastName = cleanName(lastName);
+    middleName = cleanMiddleName(middleName);
+    phoneNumber = cleanPhone(phoneNumber);
 
     if (
       !username ||
@@ -323,7 +341,7 @@ const updateStaffStatus = async (req, res) => {
 
 const createSitio = async (req, res) => {
   try {
-    const { name } = req.body ?? {};
+    const name = cleanText(req.body?.name);
     const { id } = req.params;
 
     if (!name) {
@@ -376,7 +394,7 @@ const getSitios = async (req, res) => {
 const editSitios = async (req, res) => {
   try {
     const { id } = req.params;
-    const { name } = req.body ?? {};
+    const name = cleanText(req.body?.name);
 
     if (!name) {
       return res.status(400).json({ error: "Sitio name is required" });

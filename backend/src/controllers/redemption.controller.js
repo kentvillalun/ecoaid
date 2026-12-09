@@ -2,6 +2,7 @@ import { prisma } from "../config/db.js";
 import { formatFullName } from "../utils/formatFullName.js";
 import { convertToKg } from "../utils/covertToKg.js";
 import { getResidentProgramBalance } from "../utils/residentPoints.js";
+import { cleanParagraph, cleanText } from "../utils/cleanInput.js";
 
 // every material in a request has to belong to the requesting barangay,
 // otherwise a program could be built from another barangay's materials
@@ -29,7 +30,7 @@ const programWithMaterials = {
 
 const createProgram = async (req, res) => {
   try {
-    const {
+    let {
       name,
       allotedBudget,
       programMaterial,
@@ -40,6 +41,9 @@ const createProgram = async (req, res) => {
     } = req.body ?? {};
 
     const { barangayId, id: userId, role } = req.user;
+
+    name = cleanText(name);
+    description = cleanParagraph(description);
 
     if (!name || !allotedBudget || !programMaterial || !description) {
       return res.status(400).json({ error: "Missing required fields" });
@@ -277,9 +281,11 @@ const updateProgram = async (req, res) => {
     }
 
     const data = {};
-    if (name !== undefined) data.name = name;
+    if (name !== undefined) data.name = cleanText(name);
     if (allotedBudget !== undefined) data.allotedBudget = allotedBudget;
-    if (description !== undefined) data.description = description;
+    if (description !== undefined) {
+      data.description = cleanParagraph(description);
+    }
     if (maxPoints !== undefined) data.maxPoints = maxPoints;
     if (isActive !== undefined) data.isActive = isActive;
 

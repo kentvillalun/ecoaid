@@ -1,5 +1,6 @@
 import { prisma } from "../config/db.js";
 import { formatFullName } from "../utils/formatFullName.js";
+import { cleanParagraph, cleanText } from "../utils/cleanInput.js";
 import { convertToKg } from "../utils/covertToKg.js";
 import { getFundBalance } from "../utils/fundBalance.js";
 import { formatCurrency } from "../utils/formatCurrency.js";
@@ -134,7 +135,8 @@ const voidSale = async (req, res) => {
     const { reason } = req.body ?? {};
     const { id, barangayId } = req.user;
 
-    const trimmedReason = typeof reason === "string" ? reason.trim() : "";
+    const trimmedReason =
+      typeof reason === "string" ? cleanParagraph(reason) : "";
     if (!trimmedReason) {
       return res.status(422).json({ error: "A reason is required" });
     }
@@ -300,14 +302,15 @@ const getJunkshopWithPrices = async (req, res) => {
 const addJunkshop = async (req, res) => {
   try {
     const { barangayId } = req.user;
-    const { name, description, location, priceItems } = req.body ?? {};
+    const { description, location, priceItems } = req.body ?? {};
+    const name = cleanText(req.body?.name);
 
     await prisma.junkshop.create({
       data: {
         barangayId,
         name,
-        description,
-        location,
+        description: cleanParagraph(description) || null,
+        location: cleanText(location) || null,
         priceItems: {
           createMany: {
             data: priceItems.map((item) => ({
@@ -389,9 +392,9 @@ const updateJunkshop = async (req, res) => {
       await tx.junkshop.update({
         where: { id: junkshopId, barangayId },
         data: {
-          name: name.trim(),
-          description: description?.trim() || null,
-          location: location?.trim() || null,
+          name: cleanText(name),
+          description: cleanParagraph(description) || null,
+          location: cleanText(location) || null,
           isAvailable,
         },
       });

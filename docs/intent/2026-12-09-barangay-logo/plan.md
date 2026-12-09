@@ -1,6 +1,6 @@
 # Barangay logo: implementation plan
 
-Spec: [spec.md](spec.md). Status: built December 9, 2026, not committed. One real upload is still to be done by Kent.
+Spec: [spec.md](spec.md). Status: built and pushed to `main` December 9, 2026. A real upload and the live site are not yet confirmed.
 
 **Goal:** a barangay can upload its logo and see it in the staff sidebar and the resident Barangay Contact card.
 

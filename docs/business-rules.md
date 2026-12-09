@@ -244,3 +244,17 @@ Full spec: `docs/intent/2026-12-08-leaderboard-reward/spec.md`.
 - The choice is kept per account on that device only. It does not change other accounts or other devices.
 - Screens before login follow the device.
 - The barangay color is set by the Super Admin and is not part of a user's choice.
+
+## 29. Barangay Logo
+
+- The Captain or Secretary uploads, replaces or removes the logo on Settings (PNG, JPG or WebP, up to 2 MB).
+- Staff see it in the sidebar; residents see it in the Barangay Contact card on the Community page.
+- Without a logo, or if the image fails to load, both look as before.
+- Only a Cloudinary link is saved, and only for the staff member's own barangay.
+
+## 30. Typed Text and the Legal Documents
+
+- Text that users or staff type is cleaned by the backend before it is saved: extra spaces, tabs and line breaks are removed, names are written as "Juan Dela Cruz" (also after a hyphen or apostrophe), and phone numbers lose spaces and dashes. Multi-line text (announcement content, descriptions, reasons, notes) keeps its line breaks, with at most one blank line in a row.
+- Passwords, usernames, codes, links, ids, numbers and dates are never changed.
+- Text saved before this change is not rewritten.
+- The Terms & Conditions and the Privacy Policy are two separate documents. Both are shown on signup and on the resident Settings page; their wording is in `docs/intent/2026-12-09-input-cleaning/legal-text.md`. Keep the "last updated" date in step when either changes.
