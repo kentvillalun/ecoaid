@@ -9,7 +9,6 @@ import { Spinner } from "@/components/ui/Spinner";
 import { AwardRankingView } from "@/components/leaderboard/AwardRankingView";
 import { useFetch } from "@/hooks/useFetch";
 import { Error } from "@/components/ui/Error";
-import { div } from "motion/react-client";
 
 export default function ResidentAwardRankingsPage() {
   const router = useRouter();
