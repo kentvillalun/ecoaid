@@ -84,7 +84,7 @@ Each redemption line item stores the value in force at the time (`currentValue`)
 - Recording a redemption transaction marks the resident as verified, like a completed pickup or manual intake, so they can see programs and points in the resident app. Staff who witness a real registration can also verify a resident with one tap from the Residents list, without waiting for a transaction.
 - Points belong to one resident **in one program**. Nothing stores the number: the balance is computed as *points earned in that program* minus *points spent on rewards in that program*, so it can never disagree with the records.
 - Points earned in one program cannot be spent on another program's rewards.
-- In a one-time program a reward release also names the household member who received it. That name is kept in a names-only `Beneficiary` table (unique per program and cleaned name) and is not a person record. One beneficiary can receive a reward once per program.
+- In a one-time program a reward release also names the household member who received it. That name is kept in a names-only `Beneficiary` table (unique per program and cleaned name) and is not a person record. One beneficiary can receive a reward once per program. The resident sees the beneficiary on their own Redemption History card for that release (nothing is shown for continuous releases or releases made before this feature).
 
 ---
 

@@ -816,6 +816,9 @@ const getMyHistory = async (req, res) => {
         quantity: true,
         program: { select: { id: true, name: true, isCashMode: true } },
         rewardItem: { select: { name: true, pointCost: true } },
+        beneficiary: {
+          select: { firstName: true, middleName: true, lastName: true },
+        },
       },
     });
 
@@ -842,6 +845,7 @@ const getMyHistory = async (req, res) => {
       program: r.program,
       reward: r.rewardItem.name,
       quantity: r.quantity,
+      beneficiary: r.beneficiary,
       points: r.quantity * r.rewardItem.pointCost,
     }));
 

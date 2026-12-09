@@ -16,6 +16,7 @@ import { DropdownFilter } from "@/components/ui/DropdownFilter";
 import { useFetch } from "@/hooks/useFetch";
 import { formatDate } from "@/lib/formatDate";
 import { formatCurrency } from "@/lib/formatCurrency";
+import { formatFullName } from "@/lib/formatFullName";
 import { ShowMore } from "@/components/ui/Pagination";
 import { usePagination } from "@/hooks/usePagination";
 
@@ -138,6 +139,15 @@ export default function RedemptionHistoryPage() {
                       {formatEntryPoints(entry)}
                     </p>
                   </div>
+
+                  {entry.type === "CLAIMED" && entry.beneficiary && (
+                    <div className="flex flex-row items-center justify-between gap-3 w-full pt-2 border-t border-gray-100 text-sm">
+                      <p className="text-gray-600">Beneficiary</p>
+                      <p className="text-gray-500 truncate">
+                        {formatFullName(entry.beneficiary)}
+                      </p>
+                    </div>
+                  )}
 
                   {entry.type === "EARNED" && (
                     <div className="flex flex-col gap-1 w-full pt-2 border-t border-gray-100">
