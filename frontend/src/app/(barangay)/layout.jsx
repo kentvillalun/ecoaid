@@ -1,7 +1,7 @@
-import { time } from "motion";
+
 import BarangayLayoutClient from "./BarangayLayoutClient";
 import { PortalAppearance } from "@/components/ui/PortalAppearance";
-import { title } from "motion/react-client";
+
 
 export const metadata = {
   manifest: "/barangay-manifest.json",
