@@ -9,6 +9,7 @@ import {
   cleanName,
   cleanPhone,
   cleanText,
+  isPhone,
 } from "../utils/cleanInput.js";
 import jwt from "jsonwebtoken";
 import { generateToken } from "../utils/generateToken.js";
@@ -124,6 +125,10 @@ const register = async (req, res) => {
       return res.status(400).json({ error: "Missing required fields" });
     }
 
+    if (!isPhone(phoneNumber)) {
+      return res.status(400).json({ error: "Enter a valid 11-digit phone number" });
+    }
+
     // ── UUID format check ─────────────────────────────────────
     // Never trust IDs from the frontend — validate format before
     // even touching the database
@@ -230,6 +235,10 @@ const verifyOtp = async (req, res) => {
 
     if (!phoneNumber || !code || !username || !lastName || !firstName) {
       return res.status(400).json({ error: "Missing required fields" });
+    }
+
+    if (!isPhone(phoneNumber)) {
+      return res.status(400).json({ error: "Enter a valid 11-digit phone number" });
     }
 
     if (termsAccepted !== true) {

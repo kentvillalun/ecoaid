@@ -88,8 +88,9 @@ const getResidentAwards = async (req, res) => {
 const createAward = async (req, res) => {
   try {
     const { barangayId, id, role } = req.user;
-    const { title, prize, startDate, endDate, materials, announce } =
-      req.body ?? {};
+    const { startDate, endDate, materials, announce } = req.body ?? {};
+    const title = cleanText(req.body?.title);
+    const prize = cleanText(req.body?.prize);
 
     const barangayMaterials = await prisma.material.findMany({
       where: { barangayId },
@@ -126,8 +127,8 @@ const createAward = async (req, res) => {
       announcementData = {
         barangayId,
         userId: id,
-        title: cleanText(title),
-        content: `Prize: ${cleanText(prize)}\nFrom ${formatDay(startDate)} to ${formatDay(endDate)}\n\nMaterials that count:\n${materialLines.join("\n")}`,
+        title,
+        content: `Prize: ${prize}\nFrom ${formatDay(startDate)} to ${formatDay(endDate)}\n\nMaterials that count:\n${materialLines.join("\n")}`,
         category: "EVENT",
         performedBy: formatFullName(user),
         performedByRole: role,
@@ -138,8 +139,8 @@ const createAward = async (req, res) => {
       await tx.leaderboardAward.create({
         data: {
           barangayId,
-          title: cleanText(title),
-          prize: cleanText(prize),
+          title,
+          prize,
           startDate: new Date(startDate),
           endDate: new Date(endDate),
           materials: {

@@ -42,8 +42,19 @@ export const cleanMiddleName = (name) => {
   return NO_MIDDLE_NAME.includes(cleaned.toLowerCase()) ? "NA" : cleaned;
 };
 
-// Drops spaces and dashes only; the 09XXXXXXXXX check stays where it is.
-export const cleanPhone = (phone) =>
-  Array.from(String(phone ?? ""))
+// "+63 917 123-4567" becomes "09171234567", the one format saved in the database
+export const cleanPhone = (phone) => {
+  const digits = Array.from(String(phone ?? ""))
     .filter((char) => char.trim() !== "" && char !== "-")
     .join("");
+
+  if (digits.startsWith("+63")) return `0${digits.slice(3)}`;
+  if (digits.startsWith("63") && digits.length === 12) return `0${digits.slice(2)}`;
+  return digits;
+};
+
+// call it on a cleaned phone: 11 digits, starting with 09
+export const isPhone = (phone) =>
+  phone.length === 11 &&
+  phone.startsWith("09") &&
+  Array.from(phone).every((char) => char >= "0" && char <= "9");

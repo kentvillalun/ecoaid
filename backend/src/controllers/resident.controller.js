@@ -5,6 +5,7 @@ import {
   cleanName,
   cleanPhone,
   cleanText,
+  isPhone,
 } from "../utils/cleanInput.js";
 
 const getResidentProfile = async (req, res) => {
@@ -101,13 +102,7 @@ const findBlankField = (fields) => {
 const updateResidentProfile = async (req, res) => {
   try {
     const id = req.user.id;
-    const { firstName, middleName, lastName, phoneNumber, address } =
-      req.body ?? {};
-
-    const blankField = findBlankField({ firstName, lastName, phoneNumber });
-    if (blankField) {
-      return res.status(400).json({ error: `${blankField} cannot be empty` });
-    }
+    const { firstName, middleName, lastName, phoneNumber } = req.body ?? {};
 
     const data = {};
     if (firstName !== undefined) data.firstName = cleanName(firstName);
@@ -116,6 +111,19 @@ const updateResidentProfile = async (req, res) => {
     }
     if (lastName !== undefined) data.lastName = cleanName(lastName);
     if (phoneNumber !== undefined) data.phoneNumber = cleanPhone(phoneNumber);
+
+    const blankField = findBlankField({
+      firstName: data.firstName,
+      lastName: data.lastName,
+      phoneNumber: data.phoneNumber,
+    });
+    if (blankField) {
+      return res.status(400).json({ error: `${blankField} cannot be empty` });
+    }
+
+    if (data.phoneNumber !== undefined && !isPhone(data.phoneNumber)) {
+      return res.status(400).json({ error: "Enter a valid 11-digit phone number" });
+    }
 
     if (Object.keys(data).length === 0) {
       return res.status(400).json("Invalid request");
@@ -230,11 +238,6 @@ const editResident = async (req, res) => {
     // the name and phone number can be changed but never left blank
     // middleName stays optional here: residents from before the field existed
     // have none, and the frontend forms are what ask for it
-    const blankField = findBlankField({ firstName, lastName, phoneNumber });
-    if (blankField) {
-      return res.status(400).json({ error: `${blankField} cannot be empty` });
-    }
-
     const data = {};
     if (firstName !== undefined) data.firstName = cleanName(firstName);
     if (middleName !== undefined) {
@@ -242,6 +245,20 @@ const editResident = async (req, res) => {
     }
     if (lastName !== undefined) data.lastName = cleanName(lastName);
     if (phoneNumber !== undefined) data.phoneNumber = cleanPhone(phoneNumber);
+
+    const blankField = findBlankField({
+      firstName: data.firstName,
+      lastName: data.lastName,
+      phoneNumber: data.phoneNumber,
+    });
+    if (blankField) {
+      return res.status(400).json({ error: `${blankField} cannot be empty` });
+    }
+
+    if (data.phoneNumber !== undefined && !isPhone(data.phoneNumber)) {
+      return res.status(400).json({ error: "Enter a valid 11-digit phone number" });
+    }
+
     if (sitioId !== undefined) data.sitioId = sitioId;
     if (isVerified !== undefined) data.isVerified = isVerified;
 

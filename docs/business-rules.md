@@ -254,7 +254,7 @@ Full spec: `docs/intent/2026-12-08-leaderboard-reward/spec.md`.
 
 ## 30. Typed Text and the Legal Documents
 
-- Text that users or staff type is cleaned by the backend before it is saved: extra spaces, tabs and line breaks are removed, names are written as "Juan Dela Cruz" (also after a hyphen or apostrophe), and phone numbers lose spaces and dashes. Multi-line text (announcement content, descriptions, reasons, notes) keeps its line breaks, with at most one blank line in a row.
+- Text that users or staff type is cleaned by the backend before it is saved: extra spaces, tabs and line breaks are removed, names are written as "Juan Dela Cruz" (also after a hyphen or apostrophe), and phone numbers are saved as plain 11 digits, "09xxxxxxxxx" (spaces and dashes are removed, "+63" becomes "0"); the backend rejects any other format, including the barangay contact number. Multi-line text (announcement content, descriptions, reasons, notes) keeps its line breaks, with at most one blank line in a row.
 - Passwords, usernames, codes, links, ids, numbers and dates are never changed.
 - Text saved before this change is not rewritten.
 - The Terms & Conditions and the Privacy Policy are two separate documents. Both are shown on signup and on the resident Settings page; their wording is in `docs/intent/2026-12-09-input-cleaning/legal-text.md`. Keep the "last updated" date in step when either changes.

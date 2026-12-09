@@ -11,7 +11,7 @@ Helpers live in `backend/src/utils/cleanInput.js` (existing file; no new file).
 | `cleanParagraph` (new) | Trim each line, collapse spaces inside a line, allow at most one blank line in a row, trim the ends. | Multi-line text: announcement content, descriptions, reasons |
 | `cleanName` | `cleanText`, then capital letter at the start of each word and after a hyphen or apostrophe, rest lowercase. | Person names: first, last |
 | `cleanMiddleName` | `cleanName`, with "na", "none", "n/a" saved as "NA" (unchanged). | Middle name |
-| `cleanPhone` (new) | Remove spaces and dashes, then the existing `PHONE_REGEX` check still applies. | Phone numbers typed by users or staff |
+| `cleanPhone` (new) | Remove spaces and dashes, turn a leading "+63" (or "63" with 12 digits) into "0"; `isPhone` then requires 11 digits starting with "09" (the backend check added Dec 9 after review; before it only the forms checked). | Phone numbers typed by users or staff |
 
 - **No regular expressions in the cleaning code.** Only plain JavaScript string and array methods: `trim`, `split`, `filter`, `map`, `join`, `toUpperCase`, `toLowerCase`. Tabs and line breaks become spaces by checking each character with `trim()`; phone cleaning keeps only characters that are not a space or a dash. (The existing `PHONE_REGEX` check stays as it is; it is validation, not cleaning.)
 - A cleaned value that is empty counts as missing, so the existing "required" checks reject it.

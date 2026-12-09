@@ -305,6 +305,8 @@ const addJunkshop = async (req, res) => {
     const { description, location, priceItems } = req.body ?? {};
     const name = cleanText(req.body?.name);
 
+    if (!name) return res.status(400).json({ error: "Name is required" });
+
     await prisma.junkshop.create({
       data: {
         barangayId,

@@ -6,6 +6,7 @@ import {
   cleanName,
   cleanPhone,
   cleanText,
+  isPhone,
 } from "../utils/cleanInput.js";
 import { createCoreMaterials } from "../utils/coreMaterials.js";
 
@@ -55,7 +56,7 @@ const registerBarangay = async (req, res) => {
     name = cleanText(name);
     municipality = cleanText(municipality);
     province = cleanText(province);
-    contactNumber = cleanText(contactNumber);
+    contactNumber = cleanPhone(contactNumber);
 
     if (
       !name ||
@@ -66,6 +67,10 @@ const registerBarangay = async (req, res) => {
       !themeAccent
     ) {
       return res.status(400).json({ error: "Missing required fields" });
+    }
+
+    if (!isPhone(contactNumber)) {
+      return res.status(400).json({ error: "Enter a valid 11-digit contact number" });
     }
 
     const existingZip = await prisma.barangay.findFirst({ where: { zipCode } });
@@ -129,9 +134,15 @@ const editBarangay = async (req, res) => {
     if (name !== undefined) data.name = cleanText(name);
     if (municipality !== undefined) data.municipality = cleanText(municipality);
     if (province !== undefined) data.province = cleanText(province);
+    if (data.name === "" || data.municipality === "" || data.province === "") {
+      return res.status(400).json({ error: "Name, municipality and province cannot be empty" });
+    }
     if (zipCode !== undefined) data.zipCode = zipCode;
     if (contactNumber !== undefined) {
-      data.contactNumber = cleanText(contactNumber);
+      data.contactNumber = cleanPhone(contactNumber);
+      if (!isPhone(data.contactNumber)) {
+        return res.status(400).json({ error: "Enter a valid 11-digit contact number" });
+      }
     }
     if (themeAccent !== undefined) data.themeAccent = themeAccent;
     if (hasCollectionRequests !== undefined)
@@ -236,6 +247,11 @@ const registerStaffAccount = async (req, res) => {
     if (!BARANGAY_ROLES.includes(role)) {
       return res.status(400).json({ error: "Invalid role" });
     }
+
+    if (!isPhone(phoneNumber)) {
+      return res.status(400).json({ error: "Enter a valid 11-digit phone number" });
+    }
+
     const existingUsername = await prisma.user.findUnique({
       where: { username },
     });

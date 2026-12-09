@@ -6,6 +6,7 @@ import {
   cleanName,
   cleanMiddleName,
   cleanPhone,
+  isPhone,
 } from "./cleanInput.js";
 
 assert.equal(cleanText("  a   b\tc\nd "), "a b c d");
@@ -29,5 +30,11 @@ assert.equal(cleanParagraph("  \n "), "");
 
 assert.equal(cleanPhone("0917 123-4567"), "09171234567");
 assert.equal(cleanPhone(undefined), "");
+assert.equal(cleanPhone("+63 917 123-4567"), "09171234567");
+assert.equal(cleanPhone("639171234567"), "09171234567");
+assert.equal(isPhone("09171234567"), true);
+assert.equal(isPhone("0917123456"), false);
+assert.equal(isPhone("08171234567"), false);
+assert.equal(isPhone("0917123456a"), false);
 
 console.log("cleanInput checks passed");

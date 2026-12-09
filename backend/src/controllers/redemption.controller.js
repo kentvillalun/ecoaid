@@ -282,6 +282,9 @@ const updateProgram = async (req, res) => {
 
     const data = {};
     if (name !== undefined) data.name = cleanText(name);
+    if (data.name === "") {
+      return res.status(400).json({ error: "Program name cannot be empty" });
+    }
     if (allotedBudget !== undefined) data.allotedBudget = allotedBudget;
     if (description !== undefined) {
       data.description = cleanParagraph(description);

@@ -76,10 +76,6 @@ const HISTORY_HEADERS = [
   "Action",
 ];
 
-// "NA" is saved when there is no middle name, so it is not shown
-const formatBeneficiary = (b) =>
-  formatFullName({ ...b, middleName: b.middleName === "NA" ? "" : b.middleName });
-
 export default function RewardInventoryPage() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isReleaseModalOpen, setIsReleaseModalOpen] = useState(false);
@@ -151,7 +147,7 @@ export default function RewardInventoryPage() {
         releaseSearch,
         entry.residentName,
         entry.rewardItem?.name,
-        entry.beneficiary && formatBeneficiary(entry.beneficiary),
+        entry.beneficiary && formatFullName(entry.beneficiary),
       ),
     );
 
@@ -611,7 +607,7 @@ export default function RewardInventoryPage() {
                           <p>{entry.residentName}</p>
                           {entry.beneficiary && (
                             <p className="text-xs text-gray-400">
-                              For: {formatBeneficiary(entry.beneficiary)}
+                              For: {formatFullName(entry.beneficiary)}
                             </p>
                           )}
                         </td>
@@ -704,7 +700,7 @@ export default function RewardInventoryPage() {
                       <p className="text-sm text-gray-600">
                         Beneficiary:{" "}
                         <span className="font-semibold text-text-primary">
-                          {formatBeneficiary(entry.beneficiary)}
+                          {formatFullName(entry.beneficiary)}
                         </span>
                       </p>
                     )}
@@ -782,7 +778,7 @@ export default function RewardInventoryPage() {
           release={releaseToDelete}
           beneficiaryName={
             releaseToDelete?.beneficiary &&
-            formatBeneficiary(releaseToDelete.beneficiary)
+            formatFullName(releaseToDelete.beneficiary)
           }
           handleReleasesRefetchCount={handleReleaseRefetchCount}
           handleSummaryRefetchCount={handleSummaryRefetchCount}
