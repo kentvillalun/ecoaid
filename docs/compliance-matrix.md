@@ -6,35 +6,67 @@ Post-defense panel revisions. This file is the single place to see what is done 
 
 **Working style:** the maintainer writes the code. The AI assistant acts as a senior developer (review, risks, explanations, plans) and writes code only for repetitive work when the maintainer asks. Nothing is committed unless asked. One item at a time, planned only as deep as needed right before building it.
 
-Legend: `[x]` done, `[~]` partly done, `[ ]` not started, `[?]` waiting on a decision or an outside party.
+Legend: `[x]` done, `[~]` built but not fully checked, `[ ]` not started, `[?]` waiting on a decision or an outside party.
+
+**How to read this file:** section 1 is the whole picture (what needs attention, what is done). Everything after it is reference: decisions, build notes, leftovers and history.
 
 ---
 
-## 1. At a glance
+## 1. Dashboard
 
-**12 done, 1 partly done, 1 not started, 1 deferred** (15 items). Next: check item 12 (dark mode) on the live site and a phone, then item 13 (logo).
+**Panel items: 12 done, 1 built but unchecked (12), 1 not started (13), 1 deferred (7).** Nothing else from the panel is open.
 
-| # | Item | Status | Next step |
-|---|------|--------|-----------|
-| 1 | Uniform text inputs, asterisks on required fields | `[x]` | Click-through in the browser |
-| 2 | Remove sitio from resident registration | `[x]` | None |
-| 3 | Real-time form validation | `[x]` | Done Nov 21: `mode: "onTouched"` on every react-hook-form form, so errors show when a field is left; the other forms keep inline messages on submit |
-| 4 | OTP message masks the number | `[x]` | Include in the push test |
-| 5 | Activate and ban resident accounts | `[x]` | Done Nov 22: ban and lift, photo-mismatch flag, Needs review card (section 2). Include in the push test |
-| 6 | Parents as primary users, children as beneficiaries | `[x]` | Done Nov 25: household account with an optional beneficiary name on rewards, a duplicate guard for one-time programs, and delete release (section 2). Tested end to end on the demo database; production QA guide sent to the team. Bugs found there are separate fixes, not part of this item. Deploy migration `20261124105401_add_beneficiary_and_allow_duplicates` to production first |
-| 7 | SMS for points and announcements (panel: optional) | `[?]` | Deferred Dec 9: build after the final implementation, only if the stakeholders want it. Semaphore has replied that SMS may be used in any part of the app |
-| 8 | Prices always 2 decimals, right-aligned | `[x]` | Done Nov 21: peso amounts use `formatCurrency` and are right-aligned; pieces show as whole numbers and other units with 2 decimals (`formatQty`). Left as they are: reward counts, input fields, and the redemption tables that mix points and pesos. Dec 7: every report Excel sheet now stores numbers as numbers with ₱/pts formats |
-| 9 | Reward for the monthly leaderboard winner | `[x]` | Done Dec 9: deployed and tested on production |
-| 10 | Expand "MRF" to "Material Recycling Facility" | `[x]` | Done Nov 21: sidebar says "Inventory", the page title says "Material Recycling Facility Inventory". Dec 7: the Excel sheet is now "Material Inventory Report" |
-| 11 | System-wide warning before critical actions | `[x]` | Done Dec 7: confirm summaries before every critical action, voids for sales and expenses, a fund balance that can't go negative, corrections for intakes, stock outs, reward items, materials and junkshops (section 3; business rules 22 to 25) |
-| 12 | Per-user light and dark theme | `[~]` | Built, reviewed and pushed to `main` Dec 9; tested on the demo database. Still to check on the live site and a phone. `docs/intent/2026-12-09-dark-mode/` |
-| 13 | Enhance the app logo | `[ ]` | Design decision |
-| 14 | Group the sidebar items into categories | `[x]` | Done Nov 21: collapsible groups Materials, Finance and Community; check the drawer on a phone and with the Collector, SK and Treasurer roles |
-| 15 | Reports as sidebar subitems (one section = one page) | `[x]` | Done Nov 21: four pages under Reports; each has Export and Export all. Reworked Dec 7 into seven one-table pages with fixed numbers (section 3, `docs/reports-spec.md`) |
+### 1.1 Needs attention
+
+**A. Panel items still open**
+
+| # | Item | State | What is needed |
+|---|------|-------|----------------|
+| 13 | Enhance the app logo | `[ ]` not started | A design decision (which logo), then swap it in the login pages, sidebar, favicon and app icon |
+| 12 | Per-user light and dark theme | `[~]` built, pushed | Check on the live site and a phone. Known gap: in light mode the small buttons inside the green card (staff dashboard, resident home) are hard to read. Details: `docs/intent/2026-12-09-dark-mode/` |
+| 7 | SMS for points and announcements (panel: optional) | `[?]` deferred | Build after the final implementation, only if the stakeholders want it. Still to decide: triggers (points milestone, new announcement) and opt-out. Semaphore already replied that SMS may be used in any part of the app (section 8) |
+
+**B. Built, but not checked on the live site or a phone**
+
+| Work | Still to check |
+|------|----------------|
+| Dark mode (item 12) | Live site, phone, other color presets |
+| Search and pagination | Light mode, color presets, a real phone, ticked collection requests across pages. On standings a resident's own rank can sit behind "Show more" |
+| Barangay logo | One real upload, light mode, live site |
+| Input cleaning, Terms and Privacy Policy | Signup with a real OTP, both legal pages in light mode, a phone, live site. Not tested: leaderboard, pickup notes, program funds, redemption programs, reward items, Super Admin |
+| Resident history beneficiary | Phone, live site |
+| Resident bottom nav, dark mode | Phone colors, live site |
+| States alignment fixes (Dec 9) | Live site, phone. Left as is, to fix only if production reports it: see `docs/PROGRESS.md` |
+| Item 14 sidebar groups | The mobile drawer, and the Collector, SK and Treasurer roles |
+| Older, never confirmed in this file | The push test of `3e2893e` (checklist in section 5), and the browser click-through of item 1 |
+
+**C. Other open work (not panel items)**
+
+- Rate limits on login and OTP (proposed, not decided; the resend cooldown is frontend only).
+- Legal text (Terms and Privacy Policy): have a barangay official or the adviser read it before the final implementation.
+- Ask the adviser for the revision deadline and what "100%" means for the paperwork.
+- Known limits and technical debt are listed in section 7. They are accepted unless production reports a problem.
+
+### 1.2 Done
+
+| # | Item | Done | Details |
+|---|------|------|---------|
+| 1 | Uniform text inputs, asterisks on required fields | Nov 17 | Browser click-through still unchecked (1.1 B) |
+| 2 | Remove sitio from resident registration | Nov 15 | Staff assign it in Edit Resident |
+| 3 | Real-time form validation | Nov 21 | `mode: "onTouched"` on the scoped forms; the rest validate on submit (sections 2, 3) |
+| 4 | OTP message masks the number | Nov 2026 | Part of the push test |
+| 5 | Activate and ban resident accounts | Nov 22 | Ban and lift, photo-mismatch flag, "Needs review" card (section 2) |
+| 6 | Parents as primary users, children as beneficiaries | Nov 25 | Household account, beneficiary on one-time programs, delete release (section 2). Production migration run |
+| 8 | Prices always 2 decimals, right-aligned | Nov 21 | `formatCurrency`, `formatQty`; report Excel numbers stored as numbers (Dec 7) |
+| 9 | Reward for the monthly leaderboard winner | Dec 9 | Deployed and tested on production (business rules 27) |
+| 10 | Expand "MRF" to "Material Recycling Facility" | Nov 21 | Sidebar says "Inventory", page title spelled out |
+| 11 | System-wide warning before critical actions | Dec 7 | Confirm summaries, voids, no negative fund balance (section 3; business rules 22 to 25) |
+| 14 | Group the sidebar items into categories | Nov 21 | Groups Materials, Finance, Community |
+| 15 | Reports as sidebar subitems | Nov 21, reworked Dec 7 | Seven one-table pages (`docs/reports-spec.md`) |
 
 Items 14 and 15 were raised verbally by the panel (panelist not recorded) and are not in the written sheet. They are treated as required, because the panel can raise them again at the next check.
 
-### Where each panel recommendation went
+### 1.3 Where each panel recommendation went
 
 | Panel # | Recommendation | Location | By | Tracker item |
 |---|---|---|---|---|
@@ -110,9 +142,9 @@ Items 14 and 15 were raised verbally by the panel (panelist not recorded) and ar
 
 ---
 
-## 3. Plans per open item
+## 3. Build notes per item
 
-Keep these short. Go deeper right before building each one.
+What was planned and built for each item, in item order. Keep these short. Go deeper right before building anything new.
 
 **3. Real-time validation**
 - Scoped to signup, barangay onboarding, login and staff forms: add `mode: "onTouched"` (gentler) or `"onChange"` to those `react-hook-form` forms and check each field shows its error as the user leaves it.
@@ -173,23 +205,13 @@ Not from the panel. Do these only after items 1 to 15, and build once on the Res
 
 ## 5. Order of work
 
-**Next session (evening, 2026-11-19):**
-1. [ ] Push-test `3e2893e` on local `ecoaid_demo` (checklist below).
-2. [x] Item 10: rename the visible "MRF" text (done Nov 21, see section 3).
-3. [x] Item 3 (done): add `mode: "onTouched"` to the signup, barangay onboarding, login and staff forms, then check each shows its errors on leaving a field.
+Final implementation is 2026-12-10. Remaining order: check the built items on the live site and a phone (1.1 B), decide the logo (item 13), then SMS only if the stakeholders want it (item 7).
 
-Item 8 was finished on Nov 21.
-
-The earlier day-by-day schedule predates items 14 and 15. Kent is drafting a new week-by-week order. Fixed points until then:
-
-1. Push-test `3e2893e` on `ecoaid_demo` (`DATABASE_URL` was checked on 2026-11-19 and points to local `ecoaid_demo`; never Neon; for phone testing, run both servers locally and expose only the frontend through a tunnel; use the blank-SMS-key guard when testing signup). Test list: middle name on every screen, Edit Resident (no change, sitio only, no middle name, no sitio), resident profile edit, decline modal, approve and schedule, name search, OTP screen.
-2. [x] Item 8 and the quick wins (10).
-3. Dark mode (12) starts early because it is the largest risk.
-4. Item 7 (SMS) is deferred until after the final implementation. Semaphore has already replied (section 8).
+Push-test checklist for `3e2893e` (on `ecoaid_demo`; `DATABASE_URL` was checked on 2026-11-19 and points to local `ecoaid_demo`; never Neon; for phone testing, run both servers locally and expose only the frontend through a tunnel; use the blank-SMS-key guard when testing signup): middle name on every screen, Edit Resident (no change, sitio only, no middle name, no sitio), resident profile edit, decline modal, approve and schedule, name search, OTP screen.
 
 ---
 
-## 6. What was done (2026-11-15 to 2026-11-17)
+## 6. History (2026-11-15 to 2026-11-17)
 
 All of it is committed and on `origin/main` (checked 2026-11-18).
 
@@ -217,11 +239,11 @@ All of it is committed and on `origin/main` (checked 2026-11-18).
 
 - Old records keep first-and-last-name text in stored `performedBy` and `collectorName` columns.
 - A `react-hooks/set-state-in-effect` lint error on the resident personal information page (existed before).
-- No build, browser click-through or end-to-end test has been run on `3e2893e` yet (the push test covers it).
+- No build, browser click-through or end-to-end test has been confirmed on `3e2893e` in this file (the push test, section 5, covers it).
 - **Production:** before the deployed backend runs this code (it now selects `middleName`), check that the production database has the middle name migration applied (`prisma migrate deploy`).
 - **Item 5 limits:** (1) nobody is recorded when a mismatch flag is corrected from the detail page. (2) The reject endpoint has no status guard, so a direct API call can reject a collected request (the pickup-request status guard is already an accepted risk above). (3) The forgot-password reply now tells anyone who types a phone number that the account is banned, which the old generic reply avoided on purpose. (4) Banned residents' open requests are hidden from the staff request list and, since Dec 9, left out of the dashboard Pending requests count; reports only read collected requests, so their history stays. (5) The Reject link in the request list rows (the plain-link version) was checked in the browser on Dec 9: it opens the same modal as the detail page and the empty-reason check works.
 - **Line endings:** working files are CRLF but the repo stores LF, so `git status` lists about 31 files as modified while `git diff --ignore-space-at-eol` shows nothing. Settle `.gitattributes` or `core.autocrlf` before the next commit.
-- **Item 6 limits (not bugs):** (1) There is no cap on how many beneficiaries one household can register in a one-time program; points are the only limit. (2) Two releases for the same brand-new beneficiary at the same instant can both pass the check (marked `shortcut:` in `releaseReward`; move the check into the transaction if it ever happens). (3) ~~The resident's own history does not show the beneficiary~~ Fixed Dec 9: a claimed card shows a Beneficiary row (see `docs/intent/2026-12-09-resident-history/`). (4) Releases made before item 6, and continuous releases, have no beneficiary. (5) Deleting a release returns points at the reward item's current `pointCost`, not a snapshot. (6) Names are cleaned but free text, so a misspelling is a different beneficiary. (7) `cleanInput.js` now has a check script (`node src/utils/cleanInput.check.js`, Dec 9). (8) Production: apply migration `20261124105401_add_beneficiary_and_allow_duplicates` before the deployed backend runs this code.
+- **Item 6 limits (not bugs):** (1) There is no cap on how many beneficiaries one household can register in a one-time program; points are the only limit. (2) Two releases for the same brand-new beneficiary at the same instant can both pass the check (marked `shortcut:` in `releaseReward`; move the check into the transaction if it ever happens). (3) ~~The resident's own history does not show the beneficiary~~ Fixed Dec 9: a claimed card shows a Beneficiary row (see `docs/intent/2026-12-09-resident-history/`). (4) Releases made before item 6, and continuous releases, have no beneficiary. (5) Deleting a release returns points at the reward item's current `pointCost`, not a snapshot. (6) Names are cleaned but free text, so a misspelling is a different beneficiary. (7) `cleanInput.js` now has a check script (`node src/utils/cleanInput.check.js`, Dec 9). (8) Production migration `20261124105401_add_beneficiary_and_allow_duplicates` was run before deploy (Shipped log).
 - **Technical debt, input cleaning (found 2026-11-24; fixed Dec 9 on `feat/input-cleaning`, backend only; old rows are not cleaned, by decision; see section 4 and `docs/intent/2026-12-09-input-cleaning/`).** Original note: there is no shared rule for typed text, and nothing changes letter case anywhere. The backend trims only in a few places (resident profile edit, junkshop add). Saved as typed, with no trim: signup names (`auth.controller.js`), staff names and the barangay name (`barangay-accounts.controller.js`), the household name in manual intake (it is trimmed only to check it is not blank), the reward item name, announcements and program expenses (these are trimmed only in the frontend form). So "juan", "JUAN" and "Juan " are stored as three different values, which hurts search, duplicate checks and reports. Fix later: decide one rule (trim, collapse extra spaces, a case rule for personal names), apply it on the backend, and decide whether old rows get cleaned. Build it before any duplicate check that compares typed names (item 6 beneficiary).
 - **Technical debt, Terms and Conditions and policy update (noted 2026-11-24; mostly done Dec 9: new date, repeated line removed, a separate Privacy Policy; the household clause was added to Terms section 4 on Dec 9).** Original note: `termsContent.js` was last updated on September 5, 2026 and says nothing about household accounts. Item 6 is built as a household account with an optional beneficiary name, so the Terms need a clause saying the account holder answers for the contributions and rewards recorded under the account. Do this as one review of the Terms and the policy text: add that clause, remove the line repeated in section 4 ("Any activity performed using your account is your responsibility."), and change the last-updated date. The signup page gets no household note, because how the account is used depends on each barangay's program.
 - **Duplicate pickup requests (noted 2026-11-25, fixed; checked in the code 2026-12-09):** the capture page disables Submit while sending and sends a `clientRequestId`, and `PickupRequests` is unique on `userId` plus `clientRequestId`, so a double press or retry saves one request. The other submit buttons (manual intake, redemption, release) have not been checked for the same weakness.
