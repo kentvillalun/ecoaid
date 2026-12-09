@@ -14,7 +14,8 @@ const getDashboardStats = async (req, res) => {
       saleItems,
     ] = await Promise.all([
       prisma.pickupRequests.count({
-        where: { barangayId, status: "REQUESTED" },
+        // a banned resident's open requests are hidden from the request list, so skip them here too
+        where: { barangayId, status: "REQUESTED", user: { isActive: true } },
       }),
       prisma.pickupRequests.count({
         where: { barangayId, status: "COLLECTED" },
