@@ -173,7 +173,7 @@ export default function BarangayDashboardPage() {
           </section>
         ) : isError ? (
           <Error
-            subtext={"We coudn't get your dashboard data"}
+            subtext={"We couldn't get your dashboard data"}
             handleRefetchCount={handleRefetchCount}
           />
         ) : (

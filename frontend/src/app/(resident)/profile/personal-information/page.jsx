@@ -254,7 +254,7 @@ export default function PersonalInformationPage() {
               </div>
             ) : isError ? (
               <Error
-                subtext={"We coudn't get your personal information"}
+                subtext={"We couldn't get your personal information"}
                 handleRefetchCount={handleRefetchCount}
               />
             ) : (
