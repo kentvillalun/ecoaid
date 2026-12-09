@@ -42,7 +42,7 @@ const CATEGORY_LABELS = {
 export default function CommunityPage() {
   const [refetchCount, setRefetchCount] = useState(0);
   const url = `/api/resident/barangay-info`;
-  const { data, isLoading } = useFetch({ url, refetchCount });
+  const { data, isLoading, isError } = useFetch({ url, refetchCount });
   const logo = useLogo(data?.barangay?.logoUrl);
   const [announcementRefetchCount, setAnnouncementRefetchCount] = useState(0);
   const {
@@ -69,6 +69,8 @@ export default function CommunityPage() {
   const handleMaterialsRefetchCount = () =>
     setMaterialRefetchCount((prev) => prev + 1);
 
+  const handleBarangayRefetchCount = () => setRefetchCount((prev) => prev + 1);
+
   const toggleExpand = (id) => {
     setExpandedIds((prev) => {
       const next = new Set(prev);
@@ -93,7 +95,7 @@ export default function CommunityPage() {
         title={
           isLoading ? (
             <Skeleton width={200} />
-          ) : (
+          ) : isError ? `Community Page` : (
             `${data?.barangay?.name}, ${data?.barangay?.municipality}`
           )
         }
@@ -238,7 +240,8 @@ export default function CommunityPage() {
                 {announcements?.map((item) => {
                   const isExpanded = expandedIds.has(item.id);
                   const isLong =
-                    item.content.length > TRUNCATE_THRESHOLD || item.content.split("\n").length > 3;
+                    item.content.length > TRUNCATE_THRESHOLD ||
+                    item.content.split("\n").length > 3;
 
                   return (
                     <Card
@@ -286,66 +289,93 @@ export default function CommunityPage() {
             <p className="text-base text-text-primary font-semibold">
               Barangay Contact
             </p>
-            <Card className="flex-row gap-3 new-border shadow-none">
-              <div className="">
-                {logo.src ? (
-                  <img
-                    src={logo.src}
-                    onError={logo.onError}
-                    alt={`${data.barangay.name} logo`}
-                    className="w-12 h-12 rounded-full bg-white object-contain"
-                  />
-                ) : (
-                  <div className="gradient-button p-3 rounded-full flex items-center justify-center">
-                    <BuildingLibraryIcon className="stroke-white w-6 stroke-2" />
+
+            {isLoading ? (
+              <Card className="flex-row gap-3 new-border shadow-none">
+                <Skeleton borderRadius={100} width={50} height={50} />
+                <div className="flex flex-col gap-2 text-sm flex-1">
+                  <div className="flex flex-col">
+                    <div className="flex flex-row gap-2 items-center justify-between w-full">
+                      <Skeleton width={150} />
+                      <Skeleton width={50} />
+                    </div>
+                    <Skeleton width={130} />
+                    <Skeleton width={80} />
                   </div>
-                )}
+                </div>
+              </Card>
+            ) : isError ? (
+              <div className="text-xs text-gray-400">
+                Unable to get barangay details.{" "}
+                <button
+                  className="font-medium text-accent"
+                  onClick={handleBarangayRefetchCount}
+                >
+                  Please try again.
+                </button>
               </div>
-              <div className="flex flex-col gap-2 text-sm flex-1">
-                <div className="flex flex-col">
-                  <div className="flex flex-row gap-2 items-center justify-between w-full">
-                    <p className="font-semibold text-base">
+            ) : (
+              <Card className="flex-row gap-3 new-border shadow-none">
+                <div className="">
+                  {logo.src ? (
+                    <img
+                      src={logo.src}
+                      onError={logo.onError}
+                      alt={`${data.barangay.name} logo`}
+                      className="w-12 h-12 rounded-full bg-white object-contain"
+                    />
+                  ) : (
+                    <div className="gradient-button p-3 rounded-full flex items-center justify-center">
+                      <BuildingLibraryIcon className="stroke-white w-6 stroke-2" />
+                    </div>
+                  )}
+                </div>
+                <div className="flex flex-col gap-2 text-sm flex-1">
+                  <div className="flex flex-col">
+                    <div className="flex flex-row gap-2 items-center justify-between w-full">
+                      <p className="font-semibold text-base">
+                        {isLoading ? (
+                          <Skeleton width={150} />
+                        ) : (
+                          `Brgy. ${data?.barangay?.name}`
+                        )}
+                      </p>
                       {isLoading ? (
-                        <Skeleton width={150} />
+                        <Skeleton width={50} />
                       ) : (
-                        `Brgy. ${data?.barangay?.name}`
+                        <Badge
+                          label={
+                            data?.barangay?.isRegistered
+                              ? "Registered"
+                              : "Unregistered"
+                          }
+                          color={
+                            data?.barangay?.isRegistered
+                              ? "bg-success/10 text-success"
+                              : "bg-error/10 text-error"
+                          }
+                          className="px-2!"
+                        />
+                      )}
+                    </div>
+                    {isLoading ? (
+                      <Skeleton width={130} />
+                    ) : (
+                      <p className="text-gray-600 text-sm">
+                        {`${data?.barangay?.municipality}, ${data?.barangay?.province}`}
+                      </p>
+                    )}
+                    <p className="text-gray-600 text-sm pb-2">
+                      {isLoading ? (
+                        <Skeleton width={80} />
+                      ) : (
+                        data?.barangay?.contactNumber
                       )}
                     </p>
-                    {isLoading ? (
-                      <Skeleton width={50} />
-                    ) : (
-                      <Badge
-                        label={
-                          data?.barangay?.isRegistered
-                            ? "Registered"
-                            : "Unregistered"
-                        }
-                        color={
-                          data?.barangay?.isRegistered
-                            ? "bg-success/10 text-success"
-                            : "bg-error/10 text-error"
-                        }
-                        className="px-2!"
-                      />
-                    )}
                   </div>
-                  {isLoading ? (
-                    <Skeleton width={130} />
-                  ) : (
-                    <p className="text-gray-600 text-sm">
-                      {`${data?.barangay?.municipality}, ${data?.barangay?.province}`}
-                    </p>
-                  )}
-                  <p className="text-gray-600 text-sm pb-2">
-                    {isLoading ? (
-                      <Skeleton width={80} />
-                    ) : (
-                      data?.barangay?.contactNumber
-                    )}
-                  </p>
                 </div>
-              </div>
-            </Card>
+              </Card>
+            )}
           </div>
         </div>
       </PageContent>

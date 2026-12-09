@@ -51,7 +51,7 @@ export const AwardRankingView = ({ url, searchable }) => {
   if (isLoading && !data) return <Spinner />;
   if (isError) {
     return (
-      <Card className="shadow-none! new-border">
+      <Card className="shadow-none! new-border items-center justify-center">
         <Error handleRefetchCount={() => setRefetchCount((prev) => prev + 1)} />
       </Card>
     );

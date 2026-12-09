@@ -72,8 +72,10 @@ export default function BarangayAccountDetailsPage() {
   const [sitiosRefetchCount, setSitiosRefetchCount] = useState(0);
 
   const handleRefetchCount = () => setRefetchCount((prev) => prev + 1);
-  const handleStaffRefetchCount = () => setStaffRefetchCount((prev) => prev + 1);
-  const handleSitiosRefetchCount = () => setSitiosRefetchCount((prev) => prev + 1);
+  const handleStaffRefetchCount = () =>
+    setStaffRefetchCount((prev) => prev + 1);
+  const handleSitiosRefetchCount = () =>
+    setSitiosRefetchCount((prev) => prev + 1);
 
   const {
     data: staffData,
@@ -93,7 +95,6 @@ export default function BarangayAccountDetailsPage() {
     refetchCount: sitiosRefetchCount,
   });
 
-  
   useEffect(() => {
     const fetchBarangay = async () => {
       try {
@@ -141,179 +142,179 @@ export default function BarangayAccountDetailsPage() {
     <Page className="bg-bg!">
       <AdminTopBar title="Barangay Details" />
       <PageContent className="md:pl-70! md:p-6 md:gap-7">
-        <div className="grid grid-cols-1 gap-3">
-          {/* Header card — always visible, independent of loading/error state */}
-          <Card className="flex flex-row items-center gap-4 shadow-none! new-border">
-            <button
-              onClick={() => router.back()}
-              className="flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-50 transition-colors"
-            >
-              <ArrowLeftIcon className="h-4 w-4 text-gray-500" />
-            </button>
+        {/* Header card — always visible, independent of loading/error state */}
+        <Card className="flex flex-row items-center gap-4 shadow-none! new-border">
+          <button
+            onClick={() => router.back()}
+            className="flex items-center justify-center w-9 h-9 rounded-lg hover:bg-gray-50 transition-colors"
+          >
+            <ArrowLeftIcon className="h-4 w-4 text-gray-500" />
+          </button>
 
-            <div className="flex flex-row gap-4 items-center flex-1">
-              <div className="border p-3 border-gray-200 rounded-lg md:flex items-center hidden bg-surface">
-                <BuildingOffice2Icon className="w-6 stroke-admin-accent" />
-              </div>
-              <div className="flex flex-col flex-1">
-                <h2 className="font-semibold text-xl">
-                  {barangay?.name ? `Barangay ${barangay.name}` : "Barangay Details"}
-                </h2>
-                <p className="text-sm text-gray-500">
-                  {barangay?.municipality && barangay?.province
-                    ? `${barangay.municipality}, ${barangay.province}`
-                    : "View barangay account details"}
-                </p>
-              </div>
+          <div className="flex flex-row gap-4 items-center flex-1">
+            <div className="border p-3 border-gray-200 rounded-lg md:flex items-center hidden bg-surface">
+              <BuildingOffice2Icon className="w-6 stroke-admin-accent" />
             </div>
+            <div className="flex flex-col flex-1">
+              <h2 className="font-semibold text-xl">
+                {barangay?.name
+                  ? `Barangay ${barangay.name}`
+                  : "Barangay Details"}
+              </h2>
+              <p className="text-sm text-gray-500">
+                {barangay?.municipality && barangay?.province
+                  ? `${barangay.municipality}, ${barangay.province}`
+                  : "View barangay account details"}
+              </p>
+            </div>
+          </div>
 
-            <Link
-              href={`/barangay-accounts/${id}/edit`}
-              className="flex md:hidden items-center text-sm text-admin-accent hover:underline hover:cursor-pointer"
-            >
-              Edit
-            </Link>
-            <Link
-              href={`/barangay-accounts/${id}/edit`}
-              className="hidden md:flex items-center gap-1.5 py-3 px-4 text-sm text-white rounded-lg hover:cursor-pointer gradient-button-admin transition-all duration-200 ease-in-out"
-            >
-              <PencilSquareIcon className="w-4 h-4" />
-              Edit
-            </Link>
-          </Card>
+          <Link
+            href={`/barangay-accounts/${id}/edit`}
+            className="flex md:hidden items-center text-sm text-admin-accent hover:underline hover:cursor-pointer"
+          >
+            Edit
+          </Link>
+          <Link
+            href={`/barangay-accounts/${id}/edit`}
+            className="hidden md:flex items-center gap-1.5 py-3 px-4 text-sm text-white rounded-lg hover:cursor-pointer gradient-button-admin transition-all duration-200 ease-in-out"
+          >
+            <PencilSquareIcon className="w-4 h-4" />
+            Edit
+          </Link>
+        </Card>
 
-          {isLoading ? (
-            <div className="flex items-center justify-center h-full">
-              <Spinner />
-            </div>
-          ) : isError ? (
-            <div className="flex items-center justify-center h-full">
-              <Error handleRefetchCount={handleRefetchCount} />
-            </div>
-          ) : isNotFound ? (
-            <div className="flex items-center justify-center h-full">
-              <Error
-                text="Barangay not found"
-                subtext="This barangay may have been removed, or the link is incorrect."
-                buttonLabel="Back to barangays"
-                handleRefetchCount={() => router.push("/barangay-accounts")}
+        {isLoading ? (
+          <div className="flex items-center justify-center h-full">
+            <Spinner />
+          </div>
+        ) : isError ? (
+          <div className="flex items-center justify-center h-full">
+            <Error handleRefetchCount={handleRefetchCount} />
+          </div>
+        ) : isNotFound ? (
+          <div className="flex items-center justify-center h-full">
+            <Error
+              text="Barangay not found"
+              subtext="This barangay may have been removed, or the link is incorrect."
+              buttonLabel="Back to barangays"
+              handleRefetchCount={() => router.push("/barangay-accounts")}
+            />
+          </div>
+        ) : (
+          <>
+            {/* Basic Information */}
+            <Card className="flex flex-col items-start gap-4 shadow-none! new-border">
+              <CardHeader
+                title="Basic Information"
+                subtitle="Core details about the barangay"
               />
-            </div>
-          ) : (
-            <>
-              {/* Basic Information */}
+
+              <LabelValue name="Barangay name" value={barangay?.name} />
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+                <LabelValue
+                  name="Municipality"
+                  value={barangay?.municipality}
+                />
+                <LabelValue name="Province" value={barangay?.province} />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+                <LabelValue name="Zip code" value={barangay?.zipCode} />
+                <LabelValue
+                  name="Contact number"
+                  value={barangay?.contactNumber}
+                />
+              </div>
+              <LabelValue
+                name="Registered on"
+                value={formatDate(barangay?.createdAt)}
+              />
+            </Card>
+
+            {/* Sitios */}
+            <SitiosSection
+              barangayId={id}
+              sitios={sitiosData?.sitios}
+              isLoading={isSitiosLoading}
+              isError={isSitiosError}
+              handleRefetchCount={handleSitiosRefetchCount}
+            />
+
+            {/* Theme and Modules */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <Card className="flex flex-col items-start gap-4 shadow-none! new-border">
                 <CardHeader
-                  title="Basic Information"
-                  subtitle="Core details about the barangay"
+                  title="Theme"
+                  subtitle="Color theme assigned to this barangay"
                 />
-
-                <LabelValue name="Barangay name" value={barangay?.name} />
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-                  <LabelValue
-                    name="Municipality"
-                    value={barangay?.municipality}
-                  />
-                  <LabelValue name="Province" value={barangay?.province} />
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-                  <LabelValue name="Zip code" value={barangay?.zipCode} />
-                  <LabelValue
-                    name="Contact number"
-                    value={barangay?.contactNumber}
-                  />
-                </div>
                 <LabelValue
-                  name="Registered on"
-                  value={formatDate(barangay?.createdAt)}
+                  name="Theme preset"
+                  value={theme?.name ?? "Not set"}
                 />
               </Card>
 
-              {/* Sitios */}
-              <SitiosSection
-                barangayId={id}
-                sitios={sitiosData?.sitios}
-                isLoading={isSitiosLoading}
-                isError={isSitiosError}
-                handleRefetchCount={handleSitiosRefetchCount}
-              />
+              <Card className="flex flex-col items-start gap-1 shadow-none! new-border">
+                <CardHeader
+                  title="Modules"
+                  subtitle="Modules enabled for this barangay"
+                />
+                <div className="flex flex-wrap gap-1.5 w-full pt-3">
+                  {MODULE_LABELS.map((module) => (
+                    <ModuleTag
+                      key={module.key}
+                      label={module.label}
+                      enabled={barangay?.[module.key]}
+                    />
+                  ))}
+                </div>
+              </Card>
+            </div>
 
-              {/* Theme and Modules */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <Card className="flex flex-col items-start gap-4 shadow-none! new-border">
-                  <CardHeader
-                    title="Theme"
-                    subtitle="Color theme assigned to this barangay"
-                  />
-                  <LabelValue
-                    name="Theme preset"
-                    value={theme?.name ?? "Not set"}
-                  />
-                </Card>
-
-                <Card className="flex flex-col items-start gap-1 shadow-none! new-border">
-                  <CardHeader
-                    title="Modules"
-                    subtitle="Modules enabled for this barangay"
-                  />
-                  <div className="flex flex-wrap gap-1.5 w-full pt-3">
-                    {MODULE_LABELS.map((module) => (
-                      <ModuleTag
-                        key={module.key}
-                        label={module.label}
-                        enabled={barangay?.[module.key]}
-                      />
-                    ))}
+            {/* Staff Accounts */}
+            <Card className="flex flex-col items-start gap-4 shadow-none! new-border">
+              <div className="flex flex-row items-center justify-between border-b border-gray-100 pb-3 w-full">
+                <div className="flex flex-row gap-4 items-center">
+                  <div className="new-border p-3 rounded-xl md:flex items-center hidden bg-surface">
+                    <UserGroupIcon className="w-6 stroke-admin-accent" />
                   </div>
-                </Card>
+                  <div className="flex flex-col">
+                    <h3 className="font-semibold text-base md:text-base text-text-primary">
+                      Staff Accounts
+                    </h3>
+                    <p className="text-xs text-gray-400">
+                      Manage this barangay&apos;s staff logins
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsStaffModalOpen(true)}
+                  className="flex md:hidden items-center text-sm text-admin-accent hover:underline hover:cursor-pointer"
+                >
+                  Add staff
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsStaffModalOpen(true)}
+                  className="hidden md:flex flex-row items-center gap-1.5 py-3 px-4 text-sm text-white rounded-lg hover:cursor-pointer gradient-button-admin transition-all duration-200 ease-in-out text-nowrap"
+                >
+                  <PlusIcon className="w-4 h-4" />
+                  Add staff
+                </button>
               </div>
 
-              {/* Staff Accounts */}
-              <Card className="flex flex-col items-start gap-4 shadow-none! new-border">
-                <div className="flex flex-row items-center justify-between border-b border-gray-100 pb-3 w-full">
-                  <div className="flex flex-row gap-4 items-center">
-                    <div className="new-border p-3 rounded-xl md:flex items-center hidden bg-surface">
-                      <UserGroupIcon className="w-6 stroke-admin-accent" />
-                    </div>
-                    <div className="flex flex-col">
-                      <h3 className="font-semibold text-base md:text-base text-text-primary">
-                        Staff Accounts
-                      </h3>
-                      <p className="text-xs text-gray-400">
-                        Manage this barangay&apos;s staff logins
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setIsStaffModalOpen(true)}
-                    className="flex md:hidden items-center text-sm text-admin-accent hover:underline hover:cursor-pointer"
-                  >
-                    Add staff
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIsStaffModalOpen(true)}
-                    className="hidden md:flex flex-row items-center gap-1.5 py-3 px-4 text-sm text-white rounded-lg hover:cursor-pointer gradient-button-admin transition-all duration-200 ease-in-out text-nowrap"
-                  >
-                    <PlusIcon className="w-4 h-4" />
-                    Add staff
-                  </button>
-                </div>
-
-                <StaffTable
-                  barangayId={id}
-                  accounts={staffData?.accounts}
-                  isLoading={isStaffLoading}
-                  isError={isStaffError}
-                  handleRefetchCount={handleStaffRefetchCount}
-                />
-              </Card>
-            </>
-          )}
-        </div>
+              <StaffTable
+                barangayId={id}
+                accounts={staffData?.accounts}
+                isLoading={isStaffLoading}
+                isError={isStaffError}
+                handleRefetchCount={handleStaffRefetchCount}
+              />
+            </Card>
+          </>
+        )}
       </PageContent>
 
       <AddStaffModal

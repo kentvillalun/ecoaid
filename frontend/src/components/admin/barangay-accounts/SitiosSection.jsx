@@ -12,7 +12,8 @@ import {
 
 // Neutral gray — sitios aren't an on/off state like Modules, so they don't
 // use the MODULE_STATE_STYLES on/off palette.
-const SITIO_PILL_STYLE = "bg-[#f3f4f6] text-[#374151] dark:bg-gray-100 dark:text-gray-700";
+const SITIO_PILL_STYLE =
+  "bg-[#f3f4f6] text-[#374151] dark:bg-gray-100 dark:text-gray-700";
 
 const SitioPill = ({ sitio, isSelected, onSelect }) => (
   <button
@@ -124,7 +125,15 @@ export const SitiosSection = ({
           <p className="text-xs text-gray-400">Loading sitios...</p>
         )}
         {isError && (
-          <p className="text-xs text-red-400">Unable to load sitios.</p>
+          <div className="text-xs text-red-400">
+            Unable to load sitios.{" "}
+            <button
+              className="text-accent font-semibold"
+              onClick={handleRefetchCount}
+            >
+              Try again.
+            </button>
+          </div>
         )}
         {!isLoading && !isError && sitios?.length === 0 && (
           <p className="text-xs text-gray-400 italic">

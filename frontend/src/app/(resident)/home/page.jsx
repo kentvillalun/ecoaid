@@ -465,7 +465,7 @@ export default function HomePage() {
               <Error
                 buttonLabel={"Try again"}
                 buttonClassName="py-2! px-6! text-sm!"
-                subtext={"We coudn't load your requests"}
+                subtext={"We couldn't load your requests"}
                 handleRefetchCount={handleRefetchCount}
               />
             ) : requestData?.requests?.length === 0 ? (
