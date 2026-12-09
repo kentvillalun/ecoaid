@@ -166,22 +166,33 @@ export default function RewardInventoryPage() {
 
   const itemFilterOptions = hasPrograms
     ? [
-        { value: "ALL", label: "All Programs", count: rewardItems?.length ?? 0 },
+        {
+          value: "ALL",
+          label: "All Programs",
+          count: rewardItems?.length ?? 0,
+        },
         ...programsData.programs.map((p) => ({
           value: p.id,
           label: p.name,
-          count: rewardItems?.filter((item) => item.programId === p.id).length ?? 0,
+          count:
+            rewardItems?.filter((item) => item.programId === p.id).length ?? 0,
         })),
       ]
     : [{ value: "ALL", label: "No programs yet", disabled: true }];
 
   const releaseFilterOptions = hasPrograms
     ? [
-        { value: "ALL", label: "All Programs", count: rewardReleases?.length ?? 0 },
+        {
+          value: "ALL",
+          label: "All Programs",
+          count: rewardReleases?.length ?? 0,
+        },
         ...programsData.programs.map((p) => ({
           value: p.id,
           label: p.name,
-          count: rewardReleases?.filter((entry) => entry.programId === p.id).length ?? 0,
+          count:
+            rewardReleases?.filter((entry) => entry.programId === p.id)
+              .length ?? 0,
         })),
       ]
     : [{ value: "ALL", label: "No programs yet", disabled: true }];
@@ -373,8 +384,8 @@ export default function RewardInventoryPage() {
                           text={"No reward items yet"}
                           subtext={
                             itemSearch.trim()
-                    ? "No items match your search."
-                    : "No items in inventory. Please Add Item to get started."
+                              ? "No items match your search."
+                              : "No items in inventory. Please Add Item to get started."
                           }
                         />
                       </td>
@@ -465,15 +476,16 @@ export default function RewardInventoryPage() {
                 handleRefetchCount={handleRewardItemsRefetchCount}
               />
             ) : filteredRewardItems?.length === 0 ? (
-              <Empty
-                className="p-5!"
-                text={"No reward items yet"}
-                subtext={
-                  itemSearch.trim()
-                    ? "No items match your search."
-                    : "No items in inventory. Please Add Item to get started."
-                }
-              />
+              <div className="flex items-center justify-center">
+                <Empty
+                  text={"No reward items yet"}
+                  subtext={
+                    itemSearch.trim()
+                      ? "No items match your search."
+                      : "No items in inventory. Please Add Item to get started."
+                  }
+                />
+              </div>
             ) : (
               itemPagination.shownRows.map((item) => (
                 <Card
@@ -582,9 +594,11 @@ export default function RewardInventoryPage() {
                       <td colSpan={HISTORY_HEADERS.length}>
                         <Empty
                           text={"No releases yet"}
-                          subtext={releaseSearch.trim()
-                    ? "No releases match your search."
-                    : "No rewards have been distributed yet."}
+                          subtext={
+                            releaseSearch.trim()
+                              ? "No releases match your search."
+                              : "No rewards have been distributed yet."
+                          }
                         />
                       </td>
                     </tr>
@@ -674,9 +688,11 @@ export default function RewardInventoryPage() {
             ) : filteredRewardReleases?.length === 0 ? (
               <Empty
                 text={"No releases yet"}
-                subtext={releaseSearch.trim()
+                subtext={
+                  releaseSearch.trim()
                     ? "No releases match your search."
-                    : "No rewards have been distributed yet."}
+                    : "No rewards have been distributed yet."
+                }
               />
             ) : (
               releasePagination.shownRows.map((entry) => (
