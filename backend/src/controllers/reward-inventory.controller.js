@@ -164,6 +164,7 @@ const getRewardItems = async (req, res) => {
         program: {
           select: {
             name: true,
+            isActive: true,
           },
         },
         category: true,
@@ -191,6 +192,7 @@ const getRewardItems = async (req, res) => {
         id: r.id,
         programId: r.programId,
         programName: r.program.name,
+        programIsActive: r.program.isActive,
         category: r.category,
         name: r.name,
         pointCost: r.pointCost,

@@ -135,6 +135,7 @@ export const config = {
     "/leaderboard/:path*",
     "/program-funds/:path*",
     "/reward-inventory/:path*",
+    "/sms-history/:path*",
     "/admin-dashboard/:path*",
     "/barangay-accounts/:path*",
     

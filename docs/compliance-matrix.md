@@ -14,7 +14,7 @@ Legend: `[x]` done, `[~]` built but not fully checked, `[ ]` not started, `[?]` 
 
 ## 1. Dashboard
 
-**Panel items: 12 done, 1 built but unchecked (12), 1 not started (13), 1 deferred (7).** Nothing else from the panel is open.
+**Panel items: 12 done, 2 built but unchecked (7, 12), 1 not started (13).** Nothing else from the panel is open.
 
 ### 1.1 Needs attention
 
@@ -24,7 +24,7 @@ Legend: `[x]` done, `[~]` built but not fully checked, `[ ]` not started, `[?]` 
 |---|------|-------|----------------|
 | 13 | Enhance the app logo | `[ ]` not started | A design decision (which logo), then swap it in the login pages, sidebar, favicon and app icon |
 | 12 | Per-user light and dark theme | `[~]` built, pushed | Check on the live site and a phone. Known gap: in light mode the small buttons inside the green card (staff dashboard, resident home) are hard to read. Details: `docs/intent/2026-12-09-dark-mode/` |
-| 7 | SMS for points and announcements (panel: optional) | `[?]` deferred | Build after the final implementation, only if the stakeholders want it. Still to decide: triggers (points milestone, new announcement) and opt-out. Semaphore already replied that SMS may be used in any part of the app (section 8) |
+| 7 | SMS for points and announcements (panel: optional) | `[~]` built Dec 13, not deployed | Apply migration `20261213145532_add_sms_broadcast` to production, then check the live site and a phone. `docs/intent/2026-12-13-sms-notifications/` |
 
 **B. Built, but not checked on the live site or a phone**
 
@@ -157,8 +157,8 @@ What was planned and built for each item, in item order. Keep these short. Go de
 - Done Nov 25. What was built is in section 2.
 
 **7. SMS**
-- Deferred (Dec 9): the panel marked it optional, so it is an additional feature for after the final implementation, built only if the stakeholders want it. The provider is not a blocker: Semaphore replied that SMS may be used in any part of the app. Still to decide: the triggers (points milestone, new announcement) and whether residents can opt out.
-- Idea: optional SMS announcement. Program announcements (the "announce" toggle on Create Program) and manual posts on the announcements page could also text residents. The announce confirm modal (item 11) would then show the SMS recipient count.
+- Built Dec 13: staff press a button to text residents about a reward (those with enough points) or an announcement; nothing is automatic. A confirm window shows the text, recipients and estimated credits, and every send is kept in SMS history. Rules: business-rules section 31.
+- Not built: texting from the Create Program "announce" toggle, opt-out, editing the text, delivery receipts.
 
 **8. Decimal formatting**
 - Find the 15 files that bypass `formatCurrency` (search for `toFixed`, `toLocaleString`, `₱`). Add a plain-number helper (kg and other floats, 2 decimals). Right-align everything that shows money, not only table columns. Where a card or summary makes right-alignment look wrong, decide when building.
@@ -205,7 +205,7 @@ Not from the panel. Do these only after items 1 to 15, and build once on the Res
 
 ## 5. Order of work
 
-Final implementation is 2026-12-10. Remaining order: check the built items on the live site and a phone (1.1 B), decide the logo (item 13), then SMS only if the stakeholders want it (item 7).
+Remaining order: check the built items on the live site and a phone (1.1 B), then decide the logo (item 13).
 
 Push-test checklist for `3e2893e` (on `ecoaid_demo`; `DATABASE_URL` was checked on 2026-11-19 and points to local `ecoaid_demo`; never Neon; for phone testing, run both servers locally and expose only the frontend through a tunnel; use the blank-SMS-key guard when testing signup): middle name on every screen, Edit Resident (no change, sitio only, no middle name, no sitio), resident profile edit, decline modal, approve and schedule, name search, OTP screen.
 

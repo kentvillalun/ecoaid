@@ -55,6 +55,8 @@ Tracks price offers per material type from multiple junkshops; junkshops and the
 ## Announcements and Notifications
 Staff (CAPTAIN, SECRETARY, SK) post announcements by category; residents read them once verified. Notifications are created only as a side effect of pickup-request status changes; there is no endpoint for a client to create one.
 
+SMS notices (`/sms`) are sent only when staff press a button. This module reads rewards, announcements, residents and points, and writes only `SmsBroadcast`.
+
 ---
 
 ## Residents (staff side)

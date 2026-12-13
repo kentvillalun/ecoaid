@@ -1,7 +1,7 @@
 export const PRIVACY = {
   title: "EcoAid Privacy Policy",
   subtitle: "Please review before continuing",
-  lastUpdated: "December 9, 2026",
+  lastUpdated: "December 13, 2026",
   intro:
     "This policy explains what personal information EcoAid collects, why, who can see it, and what choices you have. It follows the Data Privacy Act of 2012 (Republic Act No. 10173).",
   sections: [
@@ -69,7 +69,7 @@ export const PRIVACY = {
           items: [
             "Cloudinary stores photos and barangay logos you upload.",
             "Anthropic (Claude) receives the photo you submit so it can suggest what material it shows. It is used for nothing else.",
-            "Semaphore delivers one-time codes to your mobile number by SMS.",
+            "Semaphore delivers one-time codes and barangay notices to your mobile number by SMS. Notices are announcements and rewards you can claim; a reward notice includes your first name and points. These notices cannot be turned off in the app; ask your barangay if you have concerns.",
             "Hosting and database providers store the system and its data.",
           ],
         },

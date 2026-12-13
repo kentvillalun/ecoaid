@@ -18,6 +18,7 @@ import announcementRoute from "./routes/announcement.route.js";
 import leaderboardRoute from "./routes/leaderboard.route.js";
 import programFundsRoute from "./routes/program-funds.route.js";
 import rewardInventoryRoute from "./routes/reward-inventory.route.js"
+import smsRoute from "./routes/sms.route.js";
 import settingsRoute from "./routes/settings.route.js"
 import barangayRoute from "./routes/barangay.route.js"
 import notificationRoute from "./routes/notification.route.js"
@@ -58,6 +59,7 @@ app.use("/announcements", announcementRoute);
 app.use("/leaderboard", leaderboardRoute);
 app.use("/program-funds", programFundsRoute);
 app.use("/rewards", rewardInventoryRoute);
+app.use("/sms", smsRoute);
 app.use("/settings", settingsRoute);
 app.use("/barangay", barangayRoute)
 app.use("/notifications", notificationRoute)

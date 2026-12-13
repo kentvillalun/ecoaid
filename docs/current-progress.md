@@ -308,7 +308,7 @@
 - **Barangay logo** — Captain or Secretary uploads, replaces or removes it on Settings (`PATCH /api/settings/logo`, Cloudinary links only, no migration); shown in the staff sidebar and the resident Barangay Contact card. Pushed to `main`; a real upload and the live site are not yet confirmed. Rules: `docs/business-rules.md` section 29.
 - **Input cleaning and legal documents** — the backend cleans typed text before saving (spacing, names, phone numbers saved as plain 09xxxxxxxxx, other formats rejected by the backend; no regex; passwords and ids untouched), and the Terms & Conditions were rewritten with a separate Privacy Policy, both on signup and the resident Settings page. No migration; old records keep their spacing. Rules: `docs/business-rules.md` section 30. Not yet checked: signup with a real OTP, light mode, a phone, the live site. Needs a read by a barangay official or the adviser before the wording is final.
 - **States audit and fixes** — loading, error and empty states checked on staff, resident and Super Admin pages at 390px and 768px; off-center error blocks, a resident Award Rankings page that never left the spinner when the request failed, and "coudn't" typos fixed (`6780387`, `cef9eca`, in production). Smaller findings were left; see `PROGRESS.md` open items.
-- **Item 7, SMS** — deferred: an optional feature for after the final implementation, only if the stakeholders want it.
+- **Item 7, SMS** — built Dec 13 (see `PROGRESS.md`); not deployed yet.
 - **Known gaps** — in light mode the small buttons inside the green card (staff dashboard, resident home) are hard to read; not every window and toast was viewed in dark mode.
 
 ---

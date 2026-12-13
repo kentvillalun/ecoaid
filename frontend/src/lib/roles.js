@@ -17,6 +17,7 @@ export const ROLE_MATRIX = [
   { route: "/junkshop-sales", roles: ["CAPTAIN", "SECRETARY", "TREASURER"] },
   { route: "/program-funds", roles: ["CAPTAIN", "SECRETARY", "TREASURER", "SK"] },
   { route: "/announcements", roles: ["CAPTAIN", "SECRETARY", "SK"] },
+  { route: "/sms-history", roles: ["CAPTAIN", "SECRETARY", "SK"] },
   { route: "/leaderboard", roles: ["CAPTAIN", "SECRETARY", "SK", "TREASURER"] },
   { route: "/reports", roles: ["CAPTAIN", "SECRETARY", "TREASURER", "SK", "COLLECTOR"] },
   { route: "/settings", roles: ["CAPTAIN", "SECRETARY"] },

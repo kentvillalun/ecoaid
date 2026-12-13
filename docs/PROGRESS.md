@@ -6,6 +6,18 @@ This file tracks completed work, known technical debt, and open items across ses
 
 ---
 
+## 2026-12-13
+
+### Completed
+
+- **Item 7, SMS notices** (branch `feat/sms-notices`): staff text residents about rewards and announcements, with a confirm window and SMS history; Privacy Policy updated. One migration (`20261213145532_add_sms_broadcast`). Tested end to end on `ecoaid_demo`, including real texts to one test number; the credit estimate matched. Not deployed.
+
+### Open items
+
+- Production: `npx prisma migrate deploy` before the new backend runs; do not set `SMS_DRY_RUN`.
+
+---
+
 ## 2026-12-09
 
 ### Context

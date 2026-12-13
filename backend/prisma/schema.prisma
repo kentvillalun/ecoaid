@@ -89,6 +89,7 @@ model Barangay {
   pickupRequests PickupRequests[]
   beneficiaries Beneficiary[]
   leaderboardAwards LeaderboardAward[]
+  smsBroadcasts SmsBroadcast[]
 }
 
 enum RedemptionMode {
@@ -719,4 +720,34 @@ model LeaderboardAwardWinner {
   createdAt DateTime @default(now())
 
   @@index([awardId])
+}
+
+enum SmsKind {
+  REWARD
+  ANNOUNCEMENT
+}
+
+// targetId is not a relation, so deleting the item or announcement keeps the history
+model SmsBroadcast {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  barangayId String @db.Uuid
+  barangay Barangay @relation(fields: [barangayId], references: [id])
+
+  kind SmsKind
+  targetId String @db.Uuid
+  title String
+  message String
+
+  recipientCount Int
+  sentCount Int @default(0)
+  failedCount Int @default(0)
+  finishedAt DateTime?
+
+  performedBy String
+  performedByRole String
+
+  createdAt DateTime @default(now())
+
+  @@index([barangayId, createdAt])
 }

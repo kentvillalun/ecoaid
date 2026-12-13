@@ -45,3 +45,37 @@ export const getResidentProgramBalance = async (residentId, programId) => {
 
   return pointsEarned - pointsSpent;
 };
+
+// the same formula for every resident of a program, in two queries
+export const getProgramBalances = async (programId) => {
+  const [items, releases] = await Promise.all([
+    prisma.redemptionTransactionItem.findMany({
+      where: { redemptionTransaction: { programId } },
+      select: {
+        amount: true,
+        currentValue: true,
+        redemptionTransaction: { select: { residentId: true } },
+      },
+    }),
+    prisma.rewardRelease.findMany({
+      where: { programId },
+      select: {
+        residentId: true,
+        quantity: true,
+        rewardItem: { select: { pointCost: true } },
+      },
+    }),
+  ]);
+
+  const balances = {};
+  items.forEach((item) => {
+    const id = item.redemptionTransaction.residentId;
+    balances[id] = (balances[id] ?? 0) + item.amount * item.currentValue;
+  });
+  releases.forEach((release) => {
+    const spent = release.quantity * release.rewardItem.pointCost;
+    balances[release.residentId] = (balances[release.residentId] ?? 0) - spent;
+  });
+
+  return balances;
+};

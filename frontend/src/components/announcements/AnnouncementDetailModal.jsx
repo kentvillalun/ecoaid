@@ -8,7 +8,11 @@ import { Badge } from "@/components/ui/Badge";
 import { formatDate } from "@/lib/formatDate";
 import { useMutation } from "@/hooks/useMutation";
 import { toast } from "sonner";
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { useFetch } from "@/hooks/useFetch";
+import { DrawerContext } from "@/app/(barangay)/BarangayLayoutClient";
+import { SmsConfirmModal } from "@/components/sms/SmsConfirmModal";
+import { SMS_ROLES, lastSentText } from "@/lib/sms";
 
 const CATEGORY_COLORS = {
   EVENT: "bg-blue-50 text-blue-700",
@@ -35,6 +39,17 @@ export function AnnouncementDetailModal({
 }) {
   const [isConfirming, setIsConfirming] = useState(false);
   const { makeRequest, errorMessageRef, isLoading } = useMutation();
+  const [isTexting, setIsTexting] = useState(false);
+  const { role } = useContext(DrawerContext);
+  const canSendSms = SMS_ROLES.includes(role);
+  const [smsRefetchCount, setSmsRefetchCount] = useState(0);
+  const { data: smsData } = useFetch({
+    url: isOpen && canSendSms ? "/api/sms/history" : "",
+    refetchCount: smsRefetchCount,
+  });
+  const lastSms = smsData?.broadcasts.find(
+    (b) => b.targetId === announcement?.id,
+  );
 
   if (!isOpen) return null;
 
@@ -127,6 +142,21 @@ export function AnnouncementDetailModal({
             />
           </div>
         </div>
+
+        {canSendSms && (
+          <div className="flex flex-row items-center justify-between gap-3">
+            <p className="text-xs text-gray-400">
+              {lastSms ? lastSentText(lastSms) : "Not sent as SMS yet"}
+            </p>
+            <button
+              type="button"
+              className="gradient-button text-sm font-medium px-4 py-2 rounded-lg cursor-pointer"
+              onClick={() => setIsTexting(true)}
+            >
+              Send as SMS
+            </button>
+          </div>
+        )}
       </div>
     </Modal>,
     document.body,
@@ -163,6 +193,14 @@ export function AnnouncementDetailModal({
     <>
       {main}
       {summary}
+      {isTexting && (
+        <SmsConfirmModal
+          kind="ANNOUNCEMENT"
+          targetId={announcement.id}
+          onClose={() => setIsTexting(false)}
+          onSent={() => setSmsRefetchCount((prev) => prev + 1)}
+        />
+      )}
     </>
   );
 }

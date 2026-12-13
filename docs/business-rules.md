@@ -4,6 +4,8 @@
 
 All materials are sorted immediately during collection or intake. No delayed sorting.
 
+This is by design: finalizing a collection, a manual intake or a redemption transaction puts the materials into the MRF inventory right away, so no one has to sort and re-enter them later. A barangay that already sorts by hand after its Sunday collection and only tracks who contributed can keep using pickups and Manual Intake as they are. A barangay that wants points per resident uses a Continuous redemption program (a value per material, in each material's unit) and records redemption transactions instead; points are calculated for the resident and the stock goes in at the same moment.
+
 ---
 
 ## 2. Contribution / Intake as the Core Entity
@@ -118,6 +120,8 @@ Program Funds tracks expenses, income/proceeds, and profits. Plant distribution 
 ## 15. Junkshop Sales
 
 The barangay sells recyclables to junkshops. Receipts from these sales are recorded as income in Program Funds. Junkshops, including their price lists, can be edited in Settings.
+
+A material is counted either by weight or by piece (its unit), and a sale uses the unit on the junkshop's price list. Set each material's unit, and its price on each junkshop list, to how the barangay actually counts and sells it.
 
 ---
 
@@ -258,3 +262,13 @@ Full spec: `docs/intent/2026-12-08-leaderboard-reward/spec.md`.
 - Passwords, usernames, codes, links, ids, numbers and dates are never changed.
 - Text saved before this change is not rewritten.
 - The Terms & Conditions and the Privacy Policy are two separate documents. Both are shown on signup and on the resident Settings page; their wording is in `docs/intent/2026-12-09-input-cleaning/legal-text.md`. Keep the "last updated" date in step when either changes.
+
+---
+
+## 31. SMS Notices
+
+- Nothing is texted automatically. Captain, Secretary and SK press "Text residents" on a reward item or "Send as SMS" on an announcement, and confirm the text, the number of residents and the estimated credits.
+- Only residents of the barangay who are active, verified and have a valid `09xxxxxxxxx` number receive a text. For a reward, their points in that program must also cover its cost, the item must be in stock and the program active.
+- The server writes the text; staff cannot edit it. A reward text carries the resident's first name and points and the item's cost. An announcement is shortened to 306 characters.
+- Every send is recorded (SMS history). "Residents" and "Failed" count what Semaphore accepted or refused, not what reached the phone. A send still unfinished after 30 minutes shows as Interrupted.
+- With `SMS_DRY_RUN=true` or no API key, texts are logged and not sent. Production must not set it.

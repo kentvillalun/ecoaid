@@ -13,6 +13,7 @@ import {
   ClipboardDocumentCheckIcon,
   WalletIcon,
   TrophyIcon,
+  ChatBubbleLeftRightIcon,
 } from "@heroicons/react/24/solid";
 import {
   HomeIcon as DashboardIcon,
@@ -28,6 +29,7 @@ import {
   ClipboardDocumentCheckIcon as RewardsIcon,
   WalletIcon as ProgramFundsIcon,
   TrophyIcon as LeaderboardIcon,
+  ChatBubbleLeftRightIcon as SmsHistoryIcon,
   XMarkIcon,
   ChevronDownIcon,
 } from "@heroicons/react/24/outline";
@@ -170,6 +172,12 @@ export const Sidebar = () => {
           label: "Announcements",
           href: "/announcements",
           solidIcon: MegaphoneIcon,
+        },
+        {
+          icon: SmsHistoryIcon,
+          label: "SMS history",
+          href: "/sms-history",
+          solidIcon: ChatBubbleLeftRightIcon,
         },
       ],
     },

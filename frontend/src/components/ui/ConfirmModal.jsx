@@ -16,6 +16,7 @@ export const ConfirmModal = ({
   cancelLabel = "Go Back",
   tone = "default",
   isLoading = false,
+  disabled = false,
   children,
 }) => (
   <Modal
@@ -28,7 +29,7 @@ export const ConfirmModal = ({
     confirmLabel={isLoading ? "Please wait..." : confirmLabel}
     cancelLabel={cancelLabel}
     confirmClassName={tone === "danger" ? "gradient-button-red" : "gradient-button"}
-    confirmDisabled={isLoading}
+    confirmDisabled={isLoading || disabled}
     modalClassName="lg:min-w-[40%] lg:max-w-[40%]"
   >
     {children}

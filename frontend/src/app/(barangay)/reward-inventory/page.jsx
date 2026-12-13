@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { Inter } from "next/font/google";
 import { Page } from "@/components/layout/Page";
 import { PageContent } from "@/components/layout/PageContent";
@@ -36,6 +36,9 @@ import { SearchInput } from "@/components/ui/SearchInput";
 import { Pagination, ShowMore } from "@/components/ui/Pagination";
 import { usePagination } from "@/hooks/usePagination";
 import { matches } from "@/lib/paginate";
+import { DrawerContext } from "@/app/(barangay)/BarangayLayoutClient";
+import { SmsConfirmModal } from "@/components/sms/SmsConfirmModal";
+import { SMS_ROLES, lastSentText } from "@/lib/sms";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -82,6 +85,16 @@ export default function RewardInventoryPage() {
   const [releaseToDelete, setReleaseToDelete] = useState(null);
   const [editingItem, setEditingItem] = useState(null);
   const [deletingItem, setDeletingItem] = useState(null);
+  const [textingItem, setTextingItem] = useState(null);
+  const { role } = useContext(DrawerContext);
+  const canSendSms = SMS_ROLES.includes(role);
+  const [smsRefetchCount, setSmsRefetchCount] = useState(0);
+  const { data: smsData } = useFetch({
+    url: canSendSms ? "/api/sms/history" : "",
+    refetchCount: smsRefetchCount,
+  });
+  const lastSms = (itemId) =>
+    smsData?.broadcasts.find((b) => b.targetId === itemId);
   const [summaryRefetchCount, setSummaryRefetchCount] = useState(0);
   const {
     isLoading: isSummaryLoading,
@@ -421,6 +434,15 @@ export default function RewardInventoryPage() {
                         </td>
                         <td className="p-4 text-nowrap">
                           <div className="flex flex-row items-center justify-end gap-2">
+                            {canSendSms && item.programIsActive && item.available > 0 && (
+                              <button
+                                type="button"
+                                className="px-3 py-1.5 text-xs font-medium rounded-lg text-accent hover:bg-gray-100 cursor-pointer"
+                                onClick={() => setTextingItem(item)}
+                              >
+                                Text residents
+                              </button>
+                            )}
                             <button
                               type="button"
                               className="px-3 py-1.5 text-xs font-medium rounded-lg text-admin-accent hover:bg-gray-100 cursor-pointer"
@@ -438,6 +460,11 @@ export default function RewardInventoryPage() {
                               </button>
                             )}
                           </div>
+                          {lastSms(item.id) && (
+                            <p className="text-xs text-gray-400 text-right pt-1">
+                              {lastSentText(lastSms(item.id))}
+                            </p>
+                          )}
                         </td>
                       </tr>
                     ))
@@ -516,7 +543,21 @@ export default function RewardInventoryPage() {
                       {formatDate(item.createdAt)}
                     </p>
                   </div>
+                  {lastSms(item.id) && (
+                    <p className="text-xs text-gray-400">
+                      {lastSentText(lastSms(item.id))}
+                    </p>
+                  )}
                   <div className="flex flex-row items-center justify-end gap-2 w-full">
+                    {canSendSms && item.programIsActive && item.available > 0 && (
+                      <button
+                        type="button"
+                        className="px-3 py-1.5 text-xs font-medium rounded-lg border border-gray-200 text-accent hover:bg-gray-100 cursor-pointer"
+                        onClick={() => setTextingItem(item)}
+                      >
+                        Text residents
+                      </button>
+                    )}
                     <button
                       type="button"
                       className="px-3 py-1.5 text-xs font-medium rounded-lg border border-gray-200 text-admin-accent hover:bg-gray-100 cursor-pointer"
@@ -777,6 +818,15 @@ export default function RewardInventoryPage() {
               handleRewardItemsRefetchCount();
               handleSummaryRefetchCount();
             }}
+          />
+        )}
+
+        {textingItem && (
+          <SmsConfirmModal
+            kind="REWARD"
+            targetId={textingItem.id}
+            onClose={() => setTextingItem(null)}
+            onSent={() => setSmsRefetchCount((prev) => prev + 1)}
           />
         )}
 

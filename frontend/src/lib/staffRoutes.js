@@ -14,6 +14,7 @@ export const BARANGAY_ROUTES = [
   "/leaderboard",
   "/program-funds",
   "/reward-inventory",
+  "/sms-history",
 ];
 
 export const SUPER_ADMIN_ROUTES = ["/admin-dashboard", "/barangay-accounts"];
