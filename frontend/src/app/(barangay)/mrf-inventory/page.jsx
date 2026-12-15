@@ -411,7 +411,7 @@ export default function MaterialStockPage() {
       value={search}
       onChange={setSearch}
       placeholder="Search material"
-      className="grid grid-cols-1 md:grid-cols-2"
+      className="grid grid-cols-1 md:grid-cols-1 lg:grid-cols-2"
     >
       <div className="grid grid-cols-2 items-center gap-2 w-full order-first md:order-last">
         <DropdownFilter

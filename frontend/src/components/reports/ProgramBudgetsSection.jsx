@@ -68,6 +68,7 @@ export const ProgramBudgetsSection = ({ dateRange, setDateRange }) => {
       <ReportStats
         isLoading={isLoading}
         isError={isError}
+        className="md:grid-cols-2 lg:grid-cols-4"
         stats={[
           { label: "Total budget", value: formatCurrency(totals?.budget) },
           {

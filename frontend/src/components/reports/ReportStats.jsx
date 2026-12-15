@@ -1,6 +1,7 @@
 "use client";
 
 import { Card } from "@/components/ui/Card";
+import { twMerge } from "tailwind-merge";
 
 // Small summary cards above a report table. stats: [{ label, value, note }]
 // value is already formatted; it shows "—" while loading or on error.
@@ -10,8 +11,8 @@ const DESKTOP_COLUMNS = {
   4: "md:grid-cols-4",
 };
 
-export const ReportStats = ({ stats, isLoading, isError }) => (
-  <div className={`grid grid-cols-2 gap-3 ${DESKTOP_COLUMNS[stats.length] ?? "md:grid-cols-4"}`}>
+export const ReportStats = ({ stats, isLoading, isError, className = '' }) => (
+  <div className={`grid grid-cols-2 gap-3 ${twMerge(DESKTOP_COLUMNS[stats.length] ?? "md:grid-cols-2", className)} `}>
     {stats.map((stat) => (
       <Card
         key={stat.label}
