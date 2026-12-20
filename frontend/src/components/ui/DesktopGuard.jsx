@@ -1,17 +1,15 @@
-import Image from "next/image";
+import { LogoWithName } from "@/components/branding/LogoWithName";
 
 export const DesktopGuard = () => {
   return (
     <main className="hidden lg:flex h-svh w-full items-center justify-center bg-dark">
       <div className="text-center flex flex-col items-center gap-4">
-        <div className="max-w-40 relative w-full aspect-3/1">
-          <Image
-            src="/ecoaid-logo/white-logo-wordmark.svg"
-            alt="EcoAid logo"
-            fill
-            priority
-          />
-        </div>
+        <LogoWithName
+          onDark
+          logoSize="max-w-16"
+          nameSize="text-5xl"
+          className="justify-center"
+        />
         <div>
           <p className="text-lg font-semibold text-white">
             Designed for Mobile

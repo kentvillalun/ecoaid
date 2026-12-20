@@ -9,10 +9,10 @@ import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Page } from "@/components/layout/Page";
 import { API_BASE_URL } from "@/lib/config";
-import Image from "next/image";
 import { DesktopGuard } from "@/components/ui/DesktopGuard";
 import { motion } from "motion/react";
 import { LogoCircle } from "@/components/branding/LogoCircle";
+import { LogoWithName } from "@/components/branding/LogoWithName";
 import { ButtonSpinner } from "@/components/ui/buttonSpinner";
 
 const inter = Inter({
@@ -122,14 +122,12 @@ export default function LoginPage() {
           <div
             className={`flex flex-col items-center w-full max-w-md gap-25 p-2 justify-center`}
           >
-            <div className="max-w-55 relative w-full aspect-square">
-              <Image
-                src="/ecoaid-logo/white-logo-wordmark.svg"
-                alt="EcoAid logo"
-                fill
-                priority
-              />
-            </div>
+            <LogoWithName
+              onDark
+              logoSize="max-w-20"
+              nameSize="text-6xl"
+              className="justify-center"
+            />
             <div className=""></div>
           </div>
         </main>

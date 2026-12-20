@@ -1,5 +1,3 @@
-import Image from "next/image";
-
 export const Empty = ({ text, subtext, className = "", textClassName = "", subtextClassName = '' }) => {
   return (
     <div
@@ -8,14 +6,6 @@ export const Empty = ({ text, subtext, className = "", textClassName = "", subte
       {/* <p className="text-sm font-medium uppercase tracking-[0.2em] text-cta-color text-center">
             EcoAid
           </p> */}
-      {/* <div className="max-w-20 relative w-full aspect-3/1">
-        <Image
-          src="/ecoaid-logo/ecoaid-wordmark.svg"
-          alt="EcoAid logo"
-          fill
-          priority
-        />
-      </div> */}
       {/* mobile: compact text; md and up: original larger heading */}
       <h1 className={`text-sm font-medium text-dark md:text-xl md:font-semibold md:text-text-primary text-center ${textClassName}`} >
         {text}

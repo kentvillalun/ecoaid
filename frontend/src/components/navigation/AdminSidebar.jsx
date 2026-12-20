@@ -115,7 +115,7 @@ export const AdminSidebar = () => {
           <div className="flex flex-row justify-start gap-2 border-b border-b-border pb-4">
             <Logo />
             <div className="flex flex-col gap-0">
-              <p className="font-baloo text-xl text-dark font-medium leading-none">
+              <p className="font-baloo text-xl text-dark font-semibold leading-none">
                 ecoaid
               </p>
               <p className="text-text-secondary text-xs">Super Admin Portal</p>
