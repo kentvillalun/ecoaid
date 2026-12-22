@@ -12,7 +12,6 @@ export const LandingNav = () => {
   const headerRef = useRef(null);
   const toggleRef = useRef(null);
 
-  // Escape or a tap outside closes the mobile menu
   useEffect(() => {
     if (!isMenuOpen) return;
 

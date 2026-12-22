@@ -200,13 +200,6 @@ body {
   }
 }
 
-/* landing page: the moving screenshot row, one of its three copies per loop */
-@keyframes app-screens {
-  to {
-    transform: translateX(calc(-100% / 3));
-  }
-}
-
 .gradient-button {
   background-image: linear-gradient(
     to bottom,

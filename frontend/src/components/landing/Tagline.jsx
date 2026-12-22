@@ -6,8 +6,6 @@ import { TAGLINE } from "@/lib/landingContent";
 
 const WORD_COUNT = TAGLINE.join(" ").split(" ").length;
 
-// Goes from faded to full color during its own slice of the scroll.
-// With reduced motion the class wins, so the word is never faded.
 const Word = ({ word, index, progress }) => {
   const opacity = useTransform(
     progress,

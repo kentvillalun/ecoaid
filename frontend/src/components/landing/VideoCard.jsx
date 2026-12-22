@@ -1,4 +1,4 @@
-"use client"; // needed to read HOW_IT_WORKS_VIDEO_ID from a client file
+"use client";
 
 import {
   HOW_IT_WORKS_VIDEO_ID,

@@ -2,7 +2,6 @@ import Image from "next/image";
 import { Reveal } from "./Reveal";
 import { STEPS } from "@/lib/landingContent";
 
-// Card widths on desktop: 2 + 4, then 3 + 3 of 6 columns
 const SPANS = ["lg:col-span-2", "lg:col-span-4", "lg:col-span-3", "lg:col-span-3"];
 
 export const HowItWorks = () => {
@@ -50,7 +49,6 @@ export const HowItWorks = () => {
                 ))}
               </ul>
 
-              {/* the phone runs off the bottom of the card */}
               {step.image && (
                 <Image
                   src={step.image}

@@ -2,8 +2,6 @@
 
 import { MotionConfig, motion } from "motion/react";
 
-// Rises from below, grows from 95% and fades in once, when it scrolls into view.
-// Reduced motion keeps the fade and drops the movement.
 export const Reveal = ({ children, className = "" }) => {
   return (
     <MotionConfig reducedMotion="user">

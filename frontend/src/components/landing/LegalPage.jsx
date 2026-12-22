@@ -1,8 +1,6 @@
 import { LandingNav } from "./LandingNav";
 import { LandingFooter } from "./LandingFooter";
 
-// Public Terms and Privacy pages. content: { title, lastUpdated, intro, sections },
-// see lib/termsContent.js
 export const LegalPage = ({ content }) => {
   return (
     <div className="light-only min-h-dvh flex flex-col bg-bg text-text-primary font-(family-name:--font-geist-sans)">

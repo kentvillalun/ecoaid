@@ -5,7 +5,7 @@ export const HERO_TEXT =
   "Ecoaid is a barangay recycling system. Request a pickup from your phone, track every kilo you contribute, and trade your recyclables for rewards in barangay programs.";
 
 // Where a barangay that wants to use Ecoaid can write
-export const CONTACT_EMAIL = "villalunkent03@gmail.com";
+export const CONTACT_EMAIL = "ecoaid.ph@gmail.com";
 
 // "/#" so they also work from the Terms and Privacy pages
 export const NAV_LINKS = [

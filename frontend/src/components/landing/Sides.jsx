@@ -9,7 +9,6 @@ export const Sides = () => {
   const [activeId, setActiveId] = useState(SIDES[0].id);
   const active = SIDES.find((side) => side.id === activeId);
 
-  // The nav links open a tab through the URL: #for-residents or #for-barangay
   useEffect(() => {
     const selectFromHash = () => {
       const id = window.location.hash.slice(1);
@@ -21,13 +20,11 @@ export const Sides = () => {
     return () => window.removeEventListener("hashchange", selectFromHash);
   }, []);
 
-  // Keep the URL on the open tab, so its nav link works again after a switch
   const selectTab = (id) => {
     setActiveId(id);
     window.history.replaceState(null, "", `#${id}`);
   };
 
-  // Arrow keys move between the two tabs
   const handleKeyDown = (e) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
     const other = SIDES.find((side) => side.id !== activeId);
