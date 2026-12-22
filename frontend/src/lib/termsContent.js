@@ -1,23 +1,23 @@
 export const TERMS = {
-  title: "EcoAid Terms & Conditions",
+  title: "Ecoaid Terms & Conditions",
   subtitle: "Please review before continuing",
   lastUpdated: "December 9, 2026",
   intro:
-    "Welcome to EcoAid, a barangay-based recycling management system that helps residents and barangay officials manage recyclable materials. By creating an account and using this system, you agree to these Terms and Conditions. How we handle your personal information is explained separately in the Privacy Policy.",
+    "Welcome to Ecoaid, a barangay-based recycling management system that helps residents and barangay officials manage recyclable materials. By creating an account and using this system, you agree to these Terms and Conditions. How we handle your personal information is explained separately in the Privacy Policy.",
   sections: [
     {
       heading: "1. Acceptance of Terms",
       blocks: [
         {
           type: "p",
-          text: "By registering and using EcoAid, you confirm that you have read, understood, and agreed to these Terms and Conditions and the Privacy Policy. If you do not agree, you may not register or use the system.",
+          text: "By registering and using Ecoaid, you confirm that you have read, understood, and agreed to these Terms and Conditions and the Privacy Policy. If you do not agree, you may not register or use the system.",
         },
       ],
     },
     {
       heading: "2. Purpose of the System",
       blocks: [
-        { type: "p", text: "EcoAid is intended to:" },
+        { type: "p", text: "Ecoaid is intended to:" },
         {
           type: "ul",
           items: [
@@ -71,7 +71,7 @@ export const TERMS = {
         {
           type: "ul",
           items: [
-            "Staff accounts are created by the EcoAid system administrators for a specific barangay.",
+            "Staff accounts are created by the Ecoaid system administrators for a specific barangay.",
             "Staff may only view and manage the records of their own barangay, according to their role.",
             "A barangay may deactivate an account for misuse, and reactivate it later.",
           ],
@@ -96,7 +96,7 @@ export const TERMS = {
       blocks: [
         {
           type: "p",
-          text: "EcoAid is a student-developed system and may undergo maintenance, updates, or temporary downtime. The developers are not responsible for interruptions beyond reasonable control.",
+          text: "Ecoaid is a student-developed system and may undergo maintenance, updates, or temporary downtime. The developers are not responsible for interruptions beyond reasonable control.",
         },
       ],
     },
@@ -105,7 +105,7 @@ export const TERMS = {
       blocks: [
         {
           type: "p",
-          text: "EcoAid and its developers are not liable for:",
+          text: "Ecoaid and its developers are not liable for:",
         },
         {
           type: "ul",
@@ -131,7 +131,7 @@ export const TERMS = {
       blocks: [
         {
           type: "p",
-          text: "For concerns or questions, contact your barangay administrators or the EcoAid system administrators.",
+          text: "For concerns or questions, contact your barangay administrators or the Ecoaid system administrators.",
         },
       ],
     },

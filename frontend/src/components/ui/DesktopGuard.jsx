@@ -15,7 +15,7 @@ export const DesktopGuard = () => {
             Designed for Mobile
           </p>
           <p className="text-sm text-white mt-1 max-w-xs">
-            EcoAid's resident experience is optimized for mobile and tablet
+            Ecoaid's resident experience is optimized for mobile and tablet
             devices. For the best experience, please open this page on your
             phone or tablet.
           </p>

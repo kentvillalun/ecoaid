@@ -1,6 +1,6 @@
 # New EcoAid logo: plan (2026-12-21)
 
-Status: draft, waiting for Kent's yes. Builds on [intent.md](intent.md) and [spec.md](spec.md).
+Status: built and merged to `main`, December 21, 2026. Builds on [intent.md](intent.md) and [spec.md](spec.md).
 
 Mentor mode: Kent writes the code (steps 2 to 7). Claude does the Figma export (step 1), the checks (step 8) and the docs (step 10), and reviews the diff.
 
@@ -55,7 +55,7 @@ All paths are under `frontend/` unless noted. Nothing is committed or pushed unl
 - [ ] Network tab: one small icon file, no old logo file requested.
 - [ ] Stop the servers started for the check.
 
-## Step 9: delete the old files (only with Kent's go-ahead)
+## Step 9: delete the old files (skipped: Kent chose to keep them, Dec 21)
 
 - [ ] Ask Kent, then delete the nine files in `public/ecoaid-logo/`, `public/logo-labeled.svg`, `public/logo-solo.svg` and `public/onboarding/Ecoprofit logo.svg`.
 - [ ] Re-run the grep and the build.

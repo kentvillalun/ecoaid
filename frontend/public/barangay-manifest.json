@@ -1,6 +1,6 @@
 {
-  "name": "EcoAid",
-  "short_name": "EcoAid",
+  "name": "Ecoaid",
+  "short_name": "Ecoaid",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",
@@ -20,5 +20,35 @@
   "display": "standalone",
   "start_url": "/barangay/login",
   "scope": "/",
-  "description": "EcoAid turns waste materials into worth through a Community Buyback and management platform."
+  "description": "Ecoaid turns waste materials into worth through a Community Buyback and management platform.",
+  "screenshots": [
+    {
+      "src": "/landing/shot-barangay-dashboard.webp",
+      "sizes": "900x1951",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Your barangay, on one page"
+    },
+    {
+      "src": "/landing/shot-barangay-redemption.webp",
+      "sizes": "900x1951",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Run barangay programs"
+    },
+    {
+      "src": "/landing/shot-barangay-funds.webp",
+      "sizes": "900x1951",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Track barangay funds"
+    },
+    {
+      "src": "/landing/shot-barangay-reports.webp",
+      "sizes": "900x1951",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Barangay reports"
+    }
+  ]
 }

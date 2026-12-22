@@ -86,7 +86,8 @@
   --orange-ink: var(--color-orange-600);
 }
 
-.dark {
+/* the landing page (.light-only) stays light on a dark device */
+.dark:not(:has(.light-only)) {
   color-scheme: dark;
 
   --color-bg: #101311;
@@ -192,6 +193,20 @@ body {
   overscroll-behavior: none;
 }
 
+/* landing page: its nav links scroll to a section */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.light-only) {
+    scroll-behavior: smooth;
+  }
+}
+
+/* landing page: the moving screenshot row, one of its three copies per loop */
+@keyframes app-screens {
+  to {
+    transform: translateX(calc(-100% / 3));
+  }
+}
+
 .gradient-button {
   background-image: linear-gradient(
     to bottom,
@@ -222,6 +237,15 @@ body {
     var(--color-accent),
     var(--color-accent-dark)
   );
+}
+
+/* behind the landing page hero and app screens: the greens of the Canva poster */
+.gradient-hero {
+  background-image:
+    radial-gradient(75% 60% at 55% 100%, #7cf374, transparent),
+    radial-gradient(50% 45% at 0% 55%, #a0f59c, transparent),
+    radial-gradient(50% 50% at 100% 60%, #8ff48c, transparent),
+    linear-gradient(to bottom, #ffffff 12%, #b0f7ad 65%);
 }
 
 .gradient-card-admin {

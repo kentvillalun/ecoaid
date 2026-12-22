@@ -20,10 +20,10 @@ const baloo = Baloo_2({
 
 
 export const metadata = {
-  title: "EcoAid",
-  description: "EcoAid is a barangay waste management system that allows residents to contribute recyclable materials and enables the barangay to manage collections, track inventory, run redemption programs, and monitor finances.",
+  title: "Ecoaid",
+  description: "Ecoaid is a barangay waste management system that allows residents to contribute recyclable materials and enables the barangay to manage collections, track inventory, run redemption programs, and monitor finances.",
   appleWebApp: {
-    title: "EcoAid"
+    title: "Ecoaid"
   },
   
 };

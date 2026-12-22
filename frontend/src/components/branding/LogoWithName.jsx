@@ -6,7 +6,7 @@ export const LogoWithName = ({ nameSize = "text-xl", logoSize = "max-w-10", clas
       <div className={`${logoSize} relative w-full aspect-square`}>
         <Image
           src="/brand/ecoaid-icon.svg"
-          alt="EcoAid logo"
+          alt="Ecoaid logo"
           fill
           priority
         />

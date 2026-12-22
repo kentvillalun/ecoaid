@@ -3,9 +3,9 @@ import AdminLayoutClient from "./AdminLayoutClient";
 
 export const metadata = {
   manifest: "/admin-manifest.json",
-  title: "EcoAid",
+  title: "Ecoaid",
   appleWebApp: {
-    title: "EcoAid"
+    title: "Ecoaid"
   }
 
 }

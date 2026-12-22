@@ -1,6 +1,6 @@
 # New EcoAid logo: spec (2026-12-21)
 
-Status: draft, waiting for Kent's yes.
+Status: built and merged to `main`, December 21, 2026.
 
 ## The logo
 

@@ -55,6 +55,11 @@ export async function proxy(request) {
 
   const residentPayload = await getResidentPayload(residentToken);
 
+  // Already logged in -> skip the landing page
+  if (pathname === "/" && residentPayload) {
+    return NextResponse.redirect(new URL("/home", request.url));
+  }
+
   // Already logged in -> skip the login page
   if (pathname === "/login") {
     if (residentPayload) {

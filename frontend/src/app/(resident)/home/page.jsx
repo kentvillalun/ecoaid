@@ -120,7 +120,7 @@ export default function HomePage() {
     else router.push("/programs");
   };
 
-  // the "How EcoAid works" video card; a new key so residents who closed the
+  // the "How Ecoaid works" video card; a new key so residents who closed the
   // old FAQ banner still see the video once
   const [showBanner, setShowBanner] = useState(false);
   const [isVideoOpen, setIsVideoOpen] = useState(false);
@@ -191,7 +191,7 @@ export default function HomePage() {
           </Card>
         )}
 
-        {/* How EcoAid works video */}
+        {/* How Ecoaid works video */}
         <AnimatePresence>
           {showBanner && (
             <motion.div
@@ -207,7 +207,7 @@ export default function HomePage() {
                 <div className="relative w-28 shrink-0 aspect-video rounded-lg overflow-hidden bg-black">
                   <Image
                     src={howItWorksThumbnail}
-                    alt="How EcoAid works"
+                    alt="How Ecoaid works"
                     fill
                     sizes="112px"
                     className="object-cover"
@@ -220,7 +220,7 @@ export default function HomePage() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm text-dark font-medium">
-                    New to EcoAid? Watch how it works
+                    New to Ecoaid? Watch how it works
                   </p>
                   <p className="text-xs text-text-primary">
                     A {HOW_IT_WORKS_VIDEO_LENGTH} tour of the app

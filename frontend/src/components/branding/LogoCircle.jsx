@@ -6,7 +6,7 @@ export const LogoCircle = () => {
       <div className="w-8.5 relative aspect-square ">
         <Image
           src="/brand/ecoaid-emblem.svg"
-          alt="EcoAid logo"
+          alt="Ecoaid logo"
           fill
           priority
         />

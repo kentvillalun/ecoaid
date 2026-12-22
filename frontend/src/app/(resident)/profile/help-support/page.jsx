@@ -113,7 +113,7 @@ You get a notification whenever your request moves to a new status.`,
       <PageContent className="md:p-4! md:mt-16!">
         <div className="">
           <div className="font-medium pt-3 text-sm flex flex-col gap-2">
-            <h2 className="">How EcoAid works</h2>
+            <h2 className="">How Ecoaid works</h2>
             <HowItWorksVideo />
           </div>
 

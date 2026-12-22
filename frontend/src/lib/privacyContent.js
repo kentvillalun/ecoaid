@@ -1,16 +1,16 @@
 export const PRIVACY = {
-  title: "EcoAid Privacy Policy",
+  title: "Ecoaid Privacy Policy",
   subtitle: "Please review before continuing",
   lastUpdated: "December 13, 2026",
   intro:
-    "This policy explains what personal information EcoAid collects, why, who can see it, and what choices you have. It follows the Data Privacy Act of 2012 (Republic Act No. 10173).",
+    "This policy explains what personal information Ecoaid collects, why, who can see it, and what choices you have. It follows the Data Privacy Act of 2012 (Republic Act No. 10173).",
   sections: [
     {
       heading: "1. Who is responsible",
       blocks: [
         {
           type: "p",
-          text: "EcoAid is operated for your barangay by its barangay administrators, with the EcoAid system administrators running the platform. For questions or requests about your data, contact your barangay administrators.",
+          text: "Ecoaid is operated for your barangay by its barangay administrators, with the Ecoaid system administrators running the platform. For questions or requests about your data, contact your barangay administrators.",
         },
       ],
     },
@@ -54,7 +54,7 @@ export const PRIVACY = {
           type: "ul",
           items: [
             "Barangay staff of your own barangay can see your records, according to their role (Captain, Secretary, Treasurer, SK, Collector).",
-            "The EcoAid system administrators can see account setup details to manage barangays and staff.",
+            "The Ecoaid system administrators can see account setup details to manage barangays and staff.",
             "Other residents can see only your name and rank on leaderboards.",
             "We do not sell your information or use it for advertising.",
           ],
@@ -84,7 +84,7 @@ export const PRIVACY = {
       blocks: [
         {
           type: "p",
-          text: "EcoAid keeps a login cookie so you stay signed in, and small settings such as your Light or Dark choice and whether you have seen the introduction. We do not use advertising or tracking cookies.",
+          text: "Ecoaid keeps a login cookie so you stay signed in, and small settings such as your Light or Dark choice and whether you have seen the introduction. We do not use advertising or tracking cookies.",
         },
       ],
     },

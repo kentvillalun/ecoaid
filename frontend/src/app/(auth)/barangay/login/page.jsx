@@ -197,7 +197,7 @@ export default function BarangayLoginPage() {
           </form>
         </div>
         <p className="text-xs text-gray-400">
-          EcoAid &copy; 2026 — Bararangay Recycling Management
+          Ecoaid &copy; 2026 — Bararangay Recycling Management
         </p>
       </div>
     </main>

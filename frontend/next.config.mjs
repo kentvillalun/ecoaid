@@ -16,7 +16,7 @@ const nextConfig = {
         hostname: "res.cloudinary.com"
       },
       {
-        // thumbnail of the "How EcoAid works" YouTube video
+        // thumbnail of the "How Ecoaid works" YouTube video
         protocol: "https",
         hostname: "i.ytimg.com"
       }

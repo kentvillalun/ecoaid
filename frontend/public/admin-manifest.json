@@ -1,6 +1,6 @@
 {
-  "name": "EcoAid",
-  "short_name": "EcoAid",
+  "name": "Ecoaid",
+  "short_name": "Ecoaid",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",
@@ -20,5 +20,5 @@
   "display": "standalone",
   "start_url": "/admin/login",
   "scope": "/",
-  "description": "EcoAid turns waste materials into worth through a Community Buyback and management platform."
+  "description": "Ecoaid turns waste materials into worth through a Community Buyback and management platform."
 }

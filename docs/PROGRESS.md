@@ -6,6 +6,20 @@ This file tracks completed work, known technical debt, and open items across ses
 
 ---
 
+## 2026-12-21
+
+### Completed
+
+- **Item 13, new logo** (branch `feat/new-logo`, merged to `main`): `Logo`, `LogoWithName` and `LogoCircle` use two small vector files in `public/brand/` (`ecoaid-icon.svg`, `ecoaid-emblem.svg`) instead of the ~790 KB raster-in-SVG files. The wordmark is live text (new `onDark` prop for the login splash and "Designed for Mobile"). Playwright on `ecoaid_demo`: 78 of 78 checks in light and dark mode.
+
+### Open items
+
+- Favicon and installed-app icons: Kent, in the favicon generator, same file names.
+- Old logo files kept on purpose (`public/ecoaid-logo/`, `logo-labeled.svg`, `logo-solo.svg`, `onboarding/Ecoprofit logo.svg`); unused, safe to delete later.
+- Debt: manifest screenshots in `public/screenshots/` show the old UI; the three "ecoaid" wordmark copies (two sidebars, `LogoWithName`) can drift; not checked on a real phone or a live theme switch.
+
+---
+
 ## 2026-12-13
 
 ### Completed

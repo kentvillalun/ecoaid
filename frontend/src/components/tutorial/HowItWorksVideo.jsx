@@ -6,11 +6,14 @@ import { AnimatePresence, motion } from "motion/react";
 import { PlayIcon } from "@heroicons/react/24/solid";
 import { XMarkIcon } from "@heroicons/react/24/outline";
 
-// The EcoAid explainer, hosted as an unlisted video on the EcoAid YouTube channel
+// The Ecoaid explainer, hosted as an unlisted video on the Ecoaid YouTube channel
 export const HOW_IT_WORKS_VIDEO_ID = "5vb6wDmds-0";
+// Also written as "54 seconds" in landing/VideoCard.jsx: change both
 export const HOW_IT_WORKS_VIDEO_LENGTH = "0:54";
 
 export const howItWorksThumbnail = `https://i.ytimg.com/vi/${HOW_IT_WORKS_VIDEO_ID}/hqdefault.jpg`;
+// 1280 x 720, for the wide player on the landing page
+const largeThumbnail = `https://i.ytimg.com/vi/${HOW_IT_WORKS_VIDEO_ID}/maxresdefault.jpg`;
 
 // youtube-nocookie and rel=0: no tracking cookies until played, and fewer unrelated videos at the end
 const embedUrl = `https://www.youtube-nocookie.com/embed/${HOW_IT_WORKS_VIDEO_ID}?autoplay=1&rel=0&playsinline=1`;
@@ -18,7 +21,7 @@ const embedUrl = `https://www.youtube-nocookie.com/embed/${HOW_IT_WORKS_VIDEO_ID
 const Player = () => (
   <iframe
     src={embedUrl}
-    title="How EcoAid works"
+    title="How Ecoaid works"
     allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
     // YouTube refuses to play embeds that do not send the page's origin (error 153)
     referrerPolicy="strict-origin-when-cross-origin"
@@ -26,21 +29,21 @@ const Player = () => (
   />
 );
 
-const Thumbnail = ({ onPlay }) => (
+const Thumbnail = ({ onPlay, isLarge }) => (
   <button
     type="button"
     onClick={onPlay}
     className="relative w-full h-full hover:cursor-pointer group"
-    aria-label="Play the How EcoAid works video"
+    aria-label="Play the How Ecoaid works video"
   >
     <Image
-      src={howItWorksThumbnail}
-      alt="How EcoAid works"
+      src={isLarge ? largeThumbnail : howItWorksThumbnail}
+      alt="How Ecoaid works"
       fill
       sizes="(max-width: 768px) 100vw, 640px"
       className="object-cover"
     />
-    <span className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors" />
+    <span className={`absolute inset-0 transition-colors group-hover:bg-black/10 ${isLarge ? "bg-black/0" : "bg-black/20"}`} />
     <span className="absolute inset-0 flex items-center justify-center">
       <span className="w-14 h-14 rounded-full gradient-button flex items-center justify-center shadow-lg">
         <PlayIcon className="w-6 fill-white ml-0.5" />
@@ -53,12 +56,16 @@ const Thumbnail = ({ onPlay }) => (
 );
 
 // Inline video: shows the thumbnail and only loads YouTube when tapped
-export const HowItWorksVideo = () => {
+export const HowItWorksVideo = ({ isLarge = false }) => {
   const [isPlaying, setIsPlaying] = useState(false);
 
   return (
     <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-black">
-      {isPlaying ? <Player /> : <Thumbnail onPlay={() => setIsPlaying(true)} />}
+      {isPlaying ? (
+        <Player />
+      ) : (
+        <Thumbnail onPlay={() => setIsPlaying(true)} isLarge={isLarge} />
+      )}
     </div>
   );
 };

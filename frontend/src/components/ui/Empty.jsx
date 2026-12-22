@@ -4,7 +4,7 @@ export const Empty = ({ text, subtext, className = "", textClassName = "", subte
       className={`flex flex-col items-center justify-center min-h-full p-15 gap-1 text-center ${className}`}
     >
       {/* <p className="text-sm font-medium uppercase tracking-[0.2em] text-cta-color text-center">
-            EcoAid
+            Ecoaid
           </p> */}
       {/* mobile: compact text; md and up: original larger heading */}
       <h1 className={`text-sm font-medium text-dark md:text-xl md:font-semibold md:text-text-primary text-center ${textClassName}`} >

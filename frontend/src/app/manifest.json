@@ -1,7 +1,32 @@
 {
+  "id": "/",
   "name": "Ecoaid",
   "short_name": "Ecoaid",
+  "description": "Ecoaid turns waste materials into worth through a Community Buyback and management platform.",
+  "start_url": "/login",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "en",
+  "theme_color": "#092517",
+  "background_color": "#092517",
+  "categories": [
+    "utilities",
+    "lifestyle"
+  ],
   "icons": [
+    {
+      "src": "/web-app-manifest-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/web-app-manifest-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
     {
       "src": "/web-app-manifest-192x192.png",
       "sizes": "192x192",
@@ -15,7 +40,76 @@
       "purpose": "maskable"
     }
   ],
-  "theme_color": "#ffffff",
-  "background_color": "#ffffff",
-  "display": "standalone"
+  "screenshots": [
+    {
+      "src": "/landing/shot-your-points.webp",
+      "sizes": "900x1951",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Your points, at a glance"
+    },
+    {
+      "src": "/landing/shot-snap-to-identify.webp",
+      "sizes": "900x1951",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Snap to identify"
+    },
+    {
+      "src": "/landing/shot-request-a-pickup.webp",
+      "sizes": "900x1951",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Request a pickup"
+    },
+    {
+      "src": "/landing/shot-redeem-rewards.webp",
+      "sizes": "900x1951",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Redeem rewards"
+    },
+    {
+      "src": "/landing/shot-see-the-standings.webp",
+      "sizes": "900x1951",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "See the standings"
+    },
+    {
+      "src": "/landing/shot-barangay-updates.webp",
+      "sizes": "900x1951",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Barangay updates"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Scan recyclables",
+      "short_name": "Scan",
+      "description": "Take a photo and start a pickup request",
+      "url": "/capture",
+      "icons": [
+        {
+          "src": "/web-app-manifest-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "My requests",
+      "short_name": "Requests",
+      "description": "See your ongoing and past pickup requests",
+      "url": "/requests",
+      "icons": [
+        {
+          "src": "/web-app-manifest-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
 }

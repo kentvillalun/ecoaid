@@ -309,6 +309,7 @@
 - **Input cleaning and legal documents** — the backend cleans typed text before saving (spacing, names, phone numbers saved as plain 09xxxxxxxxx, other formats rejected by the backend; no regex; passwords and ids untouched), and the Terms & Conditions were rewritten with a separate Privacy Policy, both on signup and the resident Settings page. No migration; old records keep their spacing. Rules: `docs/business-rules.md` section 30. Not yet checked: signup with a real OTP, light mode, a phone, the live site. Needs a read by a barangay official or the adviser before the wording is final.
 - **States audit and fixes** — loading, error and empty states checked on staff, resident and Super Admin pages at 390px and 768px; off-center error blocks, a resident Award Rankings page that never left the spinner when the request failed, and "coudn't" typos fixed (`6780387`, `cef9eca`, in production). Smaller findings were left; see `PROGRESS.md` open items.
 - **Item 7, SMS** — built Dec 13 (see `PROGRESS.md`); not deployed yet.
+- **Item 13, new logo** — the app now shows the new EcoAid logo (one dark-container icon for light and dark mode, live Baloo 2 wordmark, emblem in the auth-page circle). Merged and pushed to `main`; not confirmed on the live site or a phone. Favicon and installed-app icons are still to be replaced by Kent; old logo files are kept but unused. See `docs/intent/2026-12-21-logo-rollout/`.
 - **Known gaps** — in light mode the small buttons inside the green card (staff dashboard, resident home) are hard to read; not every window and toast was viewed in dark mode.
 
 ---
@@ -357,7 +358,7 @@ Post-defense revisions. The panel's items are tracked in `docs/compliance-matrix
 
 ## In Progress
 
-- **Post-defense revisions** — the final defense passed. As of Dec 9, 12 of the 15 items in `docs/compliance-matrix.md` are done; 12 (dark mode) is built and waits for a live check, 13 (logo) is not started, and 7 (SMS, optional) is deferred until after the final implementation.
+- **Post-defense revisions** — the final defense passed. As of Dec 9, 12 of the 15 items in `docs/compliance-matrix.md` are done; 12 (dark mode) is built and waits for a live check, 13 (logo) is built and waits for the favicon and a live check, and 7 (SMS, optional) is deferred until after the final implementation.
 
 - Nothing else is in progress. The resident's points are now shown on the home screen and on each program card (below).
 - **Field evaluation / pilot** (planned Nov 8, 2026; the pilot-test fixes were merged on Nov 10, the outcome is not recorded here yet; real barangay, one or more days): real operations (recycling activity, scheduled Sunday pickup, MRF sorting, 5–10 residents submitting photo requests) plus scripted scenarios for junkshop sales/beautification and reports; the logbook is run in parallel and compared with the app.

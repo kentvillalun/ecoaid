@@ -21,7 +21,7 @@ export default function SettingsPage() {
       <PageContent className="md:pl-70! md:p-6 md:gap-7">
         <BarangayHeaderCard
           title="Settings"
-          subtitle="Manage your barangay's EcoAid configuration"
+          subtitle="Manage your barangay's Ecoaid configuration"
         />
 
         {/* Junkshops */}

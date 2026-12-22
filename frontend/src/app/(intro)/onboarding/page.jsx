@@ -259,7 +259,7 @@ export default function OnboardingPage() {
                             transition={{ duration: 0.5, delay: 0.35 }}
                           >
                             <h2 className="text-xl font-semibold text-center text-text-primary">
-                              How EcoAid Works
+                              How Ecoaid Works
                             </h2>
                           </motion.div>
 

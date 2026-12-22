@@ -2,7 +2,7 @@
 
 Post-defense panel revisions. This file is the single place to see what is done and what is next, so a new chat can pick up from here without the old conversations.
 
-> Last updated: 2026-12-09. Goal: 100% of the panel's recommendations, ideally before the December Christmas break, because the finished system is needed for the internship paperwork. No exact deadline has been given. Ask the adviser for the revision deadline and what "100%" means for the paperwork.
+> Last updated: 2026-12-21. Goal: 100% of the panel's recommendations, ideally before the December Christmas break, because the finished system is needed for the internship paperwork. No exact deadline has been given. Ask the adviser for the revision deadline and what "100%" means for the paperwork.
 
 **Working style:** the maintainer writes the code. The AI assistant acts as a senior developer (review, risks, explanations, plans) and writes code only for repetitive work when the maintainer asks. Nothing is committed unless asked. One item at a time, planned only as deep as needed right before building it.
 
@@ -14,7 +14,7 @@ Legend: `[x]` done, `[~]` built but not fully checked, `[ ]` not started, `[?]` 
 
 ## 1. Dashboard
 
-**Panel items: 12 done, 2 built but unchecked (7, 12), 1 not started (13).** Nothing else from the panel is open.
+**Panel items: 12 done, 3 built but unchecked (7, 12, 13).** Nothing else from the panel is open.
 
 ### 1.1 Needs attention
 
@@ -22,7 +22,7 @@ Legend: `[x]` done, `[~]` built but not fully checked, `[ ]` not started, `[?]` 
 
 | # | Item | State | What is needed |
 |---|------|-------|----------------|
-| 13 | Enhance the app logo | `[ ]` not started | A design decision (which logo), then swap it in the login pages, sidebar, favicon and app icon |
+| 13 | Enhance the app logo | `[~]` built Dec 21, merged and pushed | In-app logo done. Kent still makes the favicon and installed-app icons in the favicon generator (same file names, no manifest edit). Check the live site and a phone. Details: `docs/intent/2026-12-21-logo-rollout/` |
 | 12 | Per-user light and dark theme | `[~]` built, pushed | Check on the live site and a phone. Known gap: in light mode the small buttons inside the green card (staff dashboard, resident home) are hard to read. Details: `docs/intent/2026-12-09-dark-mode/` |
 | 7 | SMS for points and announcements (panel: optional) | `[~]` built Dec 13, not deployed | Apply migration `20261213145532_add_sms_broadcast` to production, then check the live site and a phone. `docs/intent/2026-12-13-sms-notifications/` |
 
@@ -32,6 +32,7 @@ Legend: `[x]` done, `[~]` built but not fully checked, `[ ]` not started, `[?]` 
 |------|----------------|
 | Dark mode (item 12) | Live site, phone, other color presets |
 | Search and pagination | Light mode, color presets, a real phone, ticked collection requests across pages. On standings a resident's own rank can sit behind "Show more" |
+| New EcoAid logo (item 13) | Live site, a real phone, switching theme live. Playwright passed 78 of 78 on `ecoaid_demo` (light and dark) |
 | Barangay logo | One real upload, light mode, live site |
 | Input cleaning, Terms and Privacy Policy | Signup with a real OTP, both legal pages in light mode, a phone, live site. Not tested: leaderboard, pickup notes, program funds, redemption programs, reward items, Super Admin |
 | Resident history beneficiary | Phone, live site |
@@ -181,7 +182,7 @@ What was planned and built for each item, in item order. Keep these short. Go de
 - Built Dec 9: Light, Dark or System for every user, saved on the device per account (no migration), separate from the barangay color preset. Rules: `docs/business-rules.md` section 28.
 
 **13. Logo**
-- Decide on the design. Then swap it in the login pages, sidebar, favicon and app icon.
+- Built Dec 21. One logo for both themes: dark green container with the mint emblem (`public/brand/ecoaid-icon.svg`); the wordmark is live Baloo 2 SemiBold text, white on the two always-dark screens. The green circle on the auth pages stays and holds the emblem (`ecoaid-emblem.svg`). Old logo files in `public/ecoaid-logo/` and three loose files are kept, unused. Not done here: favicon and installed-app icons (Kent), the old manifest screenshots in `public/screenshots/`. Docs: `docs/intent/2026-12-21-logo-rollout/`.
 
 **14. Sidebar categories**
 - Done Nov 21. Standalone: Dashboard, Residents, Collection Requests, Redemption, Reports. Collapsible groups (closed by default, the group with the active page opens automatically): Materials (Manual Intake, Inventory), Finance, Community. Groups with no visible items for a role are hidden. Reports is a heading-style parent with four subitems (seven since Dec 7). Not yet tested: the mobile drawer for Reports, and the Collector, SK and Treasurer roles.
@@ -205,7 +206,7 @@ Not from the panel. Do these only after items 1 to 15, and build once on the Res
 
 ## 5. Order of work
 
-Remaining order: check the built items on the live site and a phone (1.1 B), then decide the logo (item 13).
+Remaining order: check the built items on the live site and a phone (1.1 B), then make the favicon and app icons (item 13, Kent) and check the new logo on a phone.
 
 Push-test checklist for `3e2893e` (on `ecoaid_demo`; `DATABASE_URL` was checked on 2026-11-19 and points to local `ecoaid_demo`; never Neon; for phone testing, run both servers locally and expose only the frontend through a tunnel; use the blank-SMS-key guard when testing signup): middle name on every screen, Edit Resident (no change, sitio only, no middle name, no sitio), resident profile edit, decline modal, approve and schedule, name search, OTP screen.
 

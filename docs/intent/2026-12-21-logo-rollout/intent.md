@@ -1,5 +1,5 @@
 # Intent: new EcoAid logo across the app
-Author: Kent (Haru). Status: draft, waiting for Kent's yes. December 21, 2026.
+Author: Kent (Haru). Status: built and merged to `main`, December 21, 2026. December 21, 2026.
 
 ## Problem
 
@@ -43,7 +43,7 @@ Author: Kent (Haru). Status: draft, waiting for Kent's yes. December 21, 2026.
 2. **Large-screen card:** the "Designed for Mobile" card on `DesktopGuard` uses the icon with the white wordmark. Same for the resident login splash.
 3. **Wordmark:** Baloo 2 SemiBold (600). The app already loads 600, 700 and 800, so today's `font-medium` renders as 600 anyway. No font change.
 4. **Favicon and app icons:** Kent does them with the favicon generator (see "Not in scope").
-5. **Retire the old logo files** after the swap: the nine in `public/ecoaid-logo/`, `public/logo-labeled.svg`, `public/logo-solo.svg` and `public/onboarding/Ecoprofit logo.svg`. Nothing is deleted without Kent's go-ahead.
+5. **Retire the old logo files** after the swap (changed Dec 21: Kent kept them, unused, to delete later): the nine in `public/ecoaid-logo/`, `public/logo-labeled.svg`, `public/logo-solo.svg` and `public/onboarding/Ecoprofit logo.svg`. Nothing is deleted without Kent's go-ahead.
 
 Items 3 and 5 were recommended by Claude and accepted when Kent moved on. Say so if one should change.
 

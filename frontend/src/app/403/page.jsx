@@ -5,7 +5,7 @@ export default function Forbidden() {
       <div className="max-w-md">
         {/* <LockClosedIcon className="mx-auto h-10 w-10 text-accent" /> */}
         <p className="mt-3 text-sm font-medium uppercase tracking-[0.2em] text-accent">
-          EcoAid
+          Ecoaid
         </p>
         <h1 className="mt-3 text-3xl font-semibold text-text-primary">
           Access Denied

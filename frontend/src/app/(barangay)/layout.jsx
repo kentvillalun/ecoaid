@@ -5,9 +5,9 @@ import { PortalAppearance } from "@/components/ui/PortalAppearance";
 
 export const metadata = {
   manifest: "/barangay-manifest.json",
-  title: "EcoAid",
+  title: "Ecoaid",
   appleWebApp: {
-    title: "EcoAid"
+    title: "Ecoaid"
   }
 
 }

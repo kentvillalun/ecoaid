@@ -5,7 +5,7 @@ export default function NotFound() {
     <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-bg px-6 text-center">
       <div className="max-w-md">
         <p className="text-sm font-medium uppercase tracking-[0.2em] text-accent">
-          EcoAid
+          Ecoaid
         </p>
         <h1 className="mt-3 text-3xl font-semibold text-text-primary">
           Page not available yet

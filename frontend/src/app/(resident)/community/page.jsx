@@ -99,7 +99,7 @@ export default function CommunityPage() {
             `${data?.barangay?.name}, ${data?.barangay?.municipality}`
           )
         }
-        subtitle={"EcoAid Program"}
+        subtitle={"Ecoaid Program"}
         action={"notification"}
         className="shadow-none! bg-bg!"
       />

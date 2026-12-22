@@ -10,7 +10,6 @@ export const RESIDENT_ROUTES = [
   "/standings",
   "/notifications",
   "/programs",
-  "/",
 ];
 
 // "/home" and "/home/..." match, but "/homepage" does not.
